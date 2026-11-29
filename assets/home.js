@@ -947,7 +947,7 @@
         el('b2b-protocol').textContent = protocol;
         el('b2b-wa-link').href = waUrl;
         var b2bThanks = el('b2b-thanks-link');
-        if (b2bThanks) b2bThanks.href = '/atacado/obrigado?protocolo=' + encodeURIComponent(protocol) + '&loja=' + encodeURIComponent(loja);
+        if (b2bThanks) b2bThanks.href = '/atacado-obrigado?protocolo=' + encodeURIComponent(protocol) + '&loja=' + encodeURIComponent(loja);
         el('b2b-success-box').style.display = 'block';
       } finally {
         state.isSubmittingB2B = false;

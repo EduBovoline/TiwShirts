@@ -631,7 +631,7 @@
             }
           } catch {}
 
-          window.location.href = applyData.thank_you_url || (`/parceiros/obrigado?codigo=${encodeURIComponent(code)}&status=${applyData.auto_activated ? 'aprovado' : 'pendente'}`);
+          window.location.href = applyData.thank_you_url || (`/parceiros-obrigado?codigo=${encodeURIComponent(code)}&status=${applyData.auto_activated ? 'aprovado' : 'pendente'}`);
           return;
         }
 
@@ -655,7 +655,7 @@
             email,
           };
           localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-          window.location.href = applyData.thank_you_url || (`/parceiros/obrigado?codigo=${encodeURIComponent(code)}&status=pendente`);
+          window.location.href = applyData.thank_you_url || (`/parceiros-obrigado?codigo=${encodeURIComponent(code)}&status=pendente`);
           return;
         }
 

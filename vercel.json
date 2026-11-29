@@ -1,16 +1,15 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/rastreio", "destination": "/minha-conta", "permanent": true }
+    { "source": "/rastreio", "destination": "/minha-conta", "permanent": true },
+    { "source": "/parceiros/obrigado", "destination": "/parceiros-obrigado", "permanent": true },
+    { "source": "/atacado/obrigado", "destination": "/atacado-obrigado", "permanent": true },
+    { "source": "/materiais", "destination": "/materiais-parceiros", "permanent": true }
   ],
   "rewrites": [
     { "source": "/manual", "destination": "/manual.html" },
     { "source": "/manualdousuario-cannabis", "destination": "/manual.html" },
-    { "source": "/manualdousuario-cannabis.html", "destination": "/manual.html" },
-    { "source": "/parceiros/obrigado", "destination": "/parceiros-obrigado.html" },
-    { "source": "/atacado/obrigado", "destination": "/atacado-obrigado.html" },
-    { "source": "/materiais-parceiros", "destination": "/materiais-parceiros.html" },
-    { "source": "/materiais", "destination": "/materiais-parceiros.html" }
+    { "source": "/manualdousuario-cannabis.html", "destination": "/manual.html" }
   ],
   "headers": [
     {

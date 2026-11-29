@@ -353,7 +353,7 @@ module.exports = async (req, res) => {
         auto_activated: Boolean(autoActivatedCoupon),
         code: requestedCode,
         share_url: buildShareUrl(requestedCode),
-        thank_you_url: `${siteUrl}/parceiros/obrigado?codigo=${encodeURIComponent(requestedCode)}&status=${thankStatus}`,
+        thank_you_url: `${siteUrl}/parceiros-obrigado?codigo=${encodeURIComponent(requestedCode)}&status=${thankStatus}`,
         request: savedRow,
         wa_notify_manager: `https://wa.me/5515981512083?text=${encodeURIComponent(
           `Fala TiwShirts! Acabei de enviar meu cadastro de parceiro com o código *${requestedCode}* (${partnerName} · ${email}).`
