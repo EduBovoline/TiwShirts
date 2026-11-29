@@ -621,7 +621,7 @@ a, button, [role="button"], summary { touch-action: manipulation; }
   <section id="atacado" style="padding:80px 5vw;border-top:1px solid rgba(255,255,255,0.08);background:linear-gradient(180deg, rgba(45,90,39,0.08) 0%, transparent 100%);text-align:center;">
     <div class="fade-up" style="font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:0.2em;color:#C5A880;margin-bottom:10px;">ATACADO B2B · LOJAS E HEADSHOPS</div>
     <h3 class="fade-up" style="font-family:'Lemon Milk',sans-serif;font-weight:600;font-size:clamp(24px,3.5vw,36px);margin:0 0 14px;text-transform:uppercase;">CONDIÇÕES COMERCIAIS PARA LOJISTAS</h3>
-    <p class="fade-up" style="font-size:14px;color:#8E8E93;max-width:640px;margin:0 auto 24px;line-height:1.7;">Markup de 2.01x com mais de 100% de margem líquida no balcão. Grade completa nas três linhas oficiais e apresentação pronta pra vitrine. Cadastre sua loja para receber a Lâmina Comercial e a tabela de fornecimento.</p>
+    <p class="fade-up" style="font-size:14px;color:#8E8E93;max-width:640px;margin:0 auto 24px;line-height:1.7;">Markup de 2.01x com mais de 100% de margem bruta sobre o custo no balcão. Grade completa nas três linhas oficiais e apresentação pronta pra vitrine. Cadastre sua loja para receber a Lâmina Comercial e a tabela de fornecimento.</p>
     <button class="fade-up" onClick="{{ openB2bModal }}" style="display:inline-flex;align-items:center;gap:10px;padding:16px 36px;background:#2D5A27;color:#F5F5F5;border:none;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.1em;font-weight:500;cursor:pointer;">SOLICITAR CATÁLOGO DE ATACADO →</button>
   </section>
 
@@ -744,7 +744,7 @@ a, button, [role="button"], summary { touch-action: manipulation; }
             <div style="padding:10px;background:#090909;border:1px solid rgba(255,255,255,0.08);border-radius:4px;">
               <div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#C5A880;letter-spacing:0.08em;margin-bottom:6px;">SIMULAR FRETE &amp; PRAZO (MELHOR ENVIO)</div>
               <div style="display:flex;gap:6px;">
-                <input id="modal-cep-input" type="text" placeholder="Seu CEP (8 dígitos)" onInput="{{ handleModalCepInput }}" style="flex:1;background:#050505;border:1px solid rgba(255,255,255,0.14);color:#F5F5F5;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;outline:none;" />
+                <input id="modal-cep-input" data-clarity-mask="true" type="text" placeholder="Seu CEP (8 dígitos)" onInput="{{ handleModalCepInput }}" style="flex:1;background:#050505;border:1px solid rgba(255,255,255,0.14);color:#F5F5F5;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;outline:none;" />
                 <button type="button" onClick="{{ calculateModalShipping }}" style="padding:7px 11px;background:rgba(197,168,128,0.16);border:1px solid rgba(197,168,128,0.38);color:#C5A880;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;">{{ shippingCalcLabel }}</button>
               </div>
               <sc-if value="{{ hasShippingOptions }}" hint-placeholder-val="{{ false }}">
@@ -846,7 +846,7 @@ a, button, [role="button"], summary { touch-action: manipulation; }
               <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#8E8E93;">{{ shippingDestinationLabel }}</div>
             </div>
             <div style="display:flex;gap:8px;">
-              <input id="cart-cep" type="text" required aria-label="CEP" placeholder="Digite seu CEP (8 dígitos) *" onInput="{{ handleCepInput }}" style="flex:1;background:#080808;border:1px solid rgba(255,255,255,0.15);color:#F5F5F5;padding:9px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;" />
+              <input id="cart-cep" data-clarity-mask="true" type="text" required aria-label="CEP" placeholder="Digite seu CEP (8 dígitos) *" onInput="{{ handleCepInput }}" style="flex:1;background:#080808;border:1px solid rgba(255,255,255,0.15);color:#F5F5F5;padding:9px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;" />
               <button type="button" onClick="{{ calculateShipping }}" style="padding:9px 14px;background:rgba(197,168,128,0.16);border:1px solid rgba(197,168,128,0.4);color:#C5A880;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">{{ shippingCalcLabel }}</button>
             </div>
             <sc-if value="{{ hasShippingOptions }}" hint-placeholder-val="{{ false }}">
@@ -1011,7 +1011,7 @@ a, button, [role="button"], summary { touch-action: manipulation; }
             </div>
         </sc-if>
 
-        <form onSubmit="{{ submitB2B }}" style="display:flex;flex-direction:column;gap:14px;">
+        <form data-clarity-mask="true" onSubmit="{{ submitB2B }}" style="display:flex;flex-direction:column;gap:14px;">
           <div>
             <label for="b2b-nome" style="display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#C5A880;letter-spacing:0.05em;margin-bottom:6px;">NOME DO RESPONSÁVEL *</label>
             <input id="b2b-nome" type="text" required placeholder="Seu nome" style="width:100%;background:#080808;border:1px solid rgba(255,255,255,0.15);color:#F5F5F5;padding:12px 14px;font-family:'Inter',sans-serif;font-size:14px;outline:none;" />
@@ -1186,6 +1186,8 @@ class Component extends DCLogic {
     pixCopied: false,
     pixConfirmed: false,
     checkoutResult: null,
+    isSubmittingCheckout: false,
+    isSubmittingB2B: false,
     appliedCoupon: null,
     couponError: "",
     couponLoading: false,
@@ -1529,19 +1531,8 @@ class Component extends DCLogic {
     trackClarity("pix_confirmed");
     const order = this.state.checkoutResult;
     if (order) {
-      try {
-        fetch(BACKEND_URL + "/api/orders", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ order_id: order.orderId, status: "pagamento_informado" }),
-        }).catch(() => {});
-      } catch (e) {}
-
       const waUrl = order.waUrl || ("https://wa.me/5515981512083?text=" + encodeURIComponent(
-        "Olá TiwShirts! Acabei de realizar o pagamento Pix do pedido *" + order.orderId + "* (R$ " + Number(order.total || 0).toFixed(2).replace(".", ",") + ").\n" +
-        "Cliente: " + (order.name || "") + "\n" +
-        "Endereço: " + (order.address || "") + ", CEP " + (order.cep || "") + "\n\n" +
-        "Segue o comprovante de pagamento!"
+        "Olá TiwShirts! Acabei de realizar o pagamento Pix do pedido *" + order.orderId + "* (R$ " + Number(order.total || 0).toFixed(2).replace(".", ",") + ").\n\nSegue o comprovante de pagamento!"
       ));
       try {
         window.open(waUrl, "_blank");
@@ -1558,45 +1549,51 @@ class Component extends DCLogic {
 
   submitB2B = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    const nome = document.getElementById("b2b-nome") ? document.getElementById("b2b-nome").value : "";
-    const loja = document.getElementById("b2b-loja") ? document.getElementById("b2b-loja").value : "";
-    const email = document.getElementById("b2b-email") ? document.getElementById("b2b-email").value : "";
-    const cidade = document.getElementById("b2b-cidade") ? document.getElementById("b2b-cidade").value : "";
-    const zap = document.getElementById("b2b-zap") ? document.getElementById("b2b-zap").value : "";
-
-    let protocol = "B2B-" + Math.floor(10000 + Math.random() * 90000);
-    let waUrl = "https://wa.me/5515981512083?text=" + encodeURIComponent(
-      "Olá TiwShirts! Sou " + nome + ", da loja " + loja + " em " + cidade + ".\n" +
-      "Acabei de baixar a Lâmina B2B (Protocolo " + protocol + ").\n" +
-      "WhatsApp: " + zap + " | E-mail: " + email + "\n" +
-      "Gostaria de consultar a grade e pedido de atacado (múltiplos de 12 peças)."
-    );
-
+    if (this.state.isSubmittingB2B) return;
+    this.setState({ isSubmittingB2B: true });
     try {
-      const res = await fetch(BACKEND_URL + "/api/b2b", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, loja, email, cidade, zap }),
-      });
-      const data = await res.json();
-      if (data && data.protocol) protocol = data.protocol;
-      if (data && data.wa_url) waUrl = data.wa_url;
-    } catch (err) {}
+      const nome = document.getElementById("b2b-nome") ? document.getElementById("b2b-nome").value : "";
+      const loja = document.getElementById("b2b-loja") ? document.getElementById("b2b-loja").value : "";
+      const email = document.getElementById("b2b-email") ? document.getElementById("b2b-email").value : "";
+      const cidade = document.getElementById("b2b-cidade") ? document.getElementById("b2b-cidade").value : "";
+      const zap = document.getElementById("b2b-zap") ? document.getElementById("b2b-zap").value : "";
 
-    const link = document.createElement("a");
-    link.href = "assets/Lamina_Comercial_Atacado_TiwShirts.pdf";
-    link.download = "Lamina_Comercial_Atacado_TiwShirts.pdf";
-    link.target = "_blank";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      let protocol = "B2B-" + Math.floor(10000 + Math.random() * 90000);
+      let waUrl = "https://wa.me/5515981512083?text=" + encodeURIComponent(
+        "Olá TiwShirts! Sou " + nome + ", da loja " + loja + " em " + cidade + ".\n" +
+        "Acabei de baixar a Lâmina B2B (Protocolo " + protocol + ").\n" +
+        "WhatsApp: " + zap + " | E-mail: " + email + "\n" +
+        "Gostaria de consultar a grade e pedido de atacado (múltiplos de 12 peças)."
+      );
 
-    try {
-      window.open(waUrl, "_blank");
-    } catch (errOpen) {}
+      try {
+        const res = await fetch(BACKEND_URL + "/api/b2b", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, loja, email, cidade, zap }),
+        });
+        const data = await res.json();
+        if (data && data.protocol) protocol = data.protocol;
+        if (data && data.wa_url) waUrl = data.wa_url;
+      } catch (err) {}
 
-    trackClarity("b2b_lead_submitted");
-    this.setState({ b2bSuccess: true, b2bProtocol: protocol, b2bWaUrl: waUrl });
+      const link = document.createElement("a");
+      link.href = "assets/Lamina_Comercial_Atacado_TiwShirts.pdf";
+      link.download = "Lamina_Comercial_Atacado_TiwShirts.pdf";
+      link.target = "_blank";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      try {
+        window.open(waUrl, "_blank");
+      } catch (errOpen) {}
+
+      trackClarity("b2b_lead_submitted");
+      this.setState({ b2bSuccess: true, b2bProtocol: protocol, b2bWaUrl: waUrl });
+    } finally {
+      this.setState({ isSubmittingB2B: false });
+    }
   };
 
   addToCart = () => {
@@ -1758,6 +1755,8 @@ class Component extends DCLogic {
 
   submitCheckout = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (this.state.isSubmittingCheckout) return;
+
     const name = (document.getElementById("cart-nome") && document.getElementById("cart-nome").value) || "";
     const cpf = (document.getElementById("cart-cpf") && document.getElementById("cart-cpf").value) || "";
     const email = (document.getElementById("cart-email") && document.getElementById("cart-email").value) || "";
@@ -1783,29 +1782,18 @@ class Component extends DCLogic {
     }));
     if (!items.length) return;
 
-    let selectedShipping = (this.state.shippingOptions && this.state.shippingOptions[this.state.selectedShippingIdx]) || null;
-    if (!selectedShipping && String(cep).replace(/\D/g, "").length === 8) {
-      await this.calculateShipping();
-      selectedShipping = (this.state.shippingOptions && this.state.shippingOptions[this.state.selectedShippingIdx]) || null;
-    }
-
-    const applied = this.state.appliedCoupon;
-    const discountPct = applied ? (Number(applied.discount_pct) || 0) : 0;
-    const couponCode = applied ? applied.code : null;
-
-    let subtotalCents = 0;
-    let totalCents = 0;
-    this.state.cart.forEach((c) => {
-      const unitCents = Math.round((Number(c.price) || 139) * 100);
-      const discUnitCents = Math.round((unitCents * (100 - discountPct)) / 100);
-      subtotalCents += unitCents * c.qty;
-      totalCents += discUnitCents * c.qty;
-    });
-    const shippingCents = selectedShipping ? Math.round((Number(selectedShipping.price) || 0) * 100) : 0;
-    const totalAmount = Number(((totalCents + shippingCents) / 100).toFixed(2));
-    const customer = { name, cpf, email, phone, cep, address };
-
+    this.setState({ isSubmittingCheckout: true, checkoutResult: null });
     try {
+      let selectedShipping = (this.state.shippingOptions && this.state.shippingOptions[this.state.selectedShippingIdx]) || null;
+      if (!selectedShipping && String(cep).replace(/\D/g, "").length === 8) {
+        await this.calculateShipping();
+        selectedShipping = (this.state.shippingOptions && this.state.shippingOptions[this.state.selectedShippingIdx]) || null;
+      }
+
+      const applied = this.state.appliedCoupon;
+      const couponCode = applied ? applied.code : null;
+      const customer = { name, cpf, email, phone, cep, address };
+
       const res = await fetch(BACKEND_URL + "/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1818,72 +1806,53 @@ class Component extends DCLogic {
           lgpd_accepted: lgpdAccepted,
         }),
       });
-      const data = await res.json();
-      if (data && data.success) {
-        const finalTotal = data.total != null ? Number(data.total) : totalAmount;
-        const pixCode = data.pix_code || buildLocalPixPayload(finalTotal, data.order_nsu || data.order_id);
-        const pixQrUrl = data.pix_qr_url || ("https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=" + encodeURIComponent(pixCode));
-        const checkoutUrl = data.checkout_url || data.init_point || buildLocalInfinitePayUrl(this.infinitepayHandle, data.order_id, items, customer, discountPct, data.order_nsu || data.order_id);
-        const waUrl = data.wa_url || ("https://wa.me/5515981512083?text=" + encodeURIComponent("Olá TiwShirts! Pedido " + data.order_id + " gerado via Pix no valor de R$ " + finalTotal.toFixed(2).replace(".", ",") + (couponCode ? " (Cupom " + couponCode + ")" : "") + ". Segue o comprovante!"));
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.success) {
+        const finalTotal = Number(data.total || 0);
         const resultObj = {
           type: "success",
           orderId: data.order_id,
           total: finalTotal,
           paymentMethod,
-          pixCode,
-          pixQrUrl,
-          checkoutUrl,
-          initPoint: checkoutUrl,
-          waUrl,
-          name,
-          email,
-          phone,
-          cep,
-          address,
+          pixCode: data.pix_code || "",
+          pixQrUrl: data.pix_qr_url || "",
+          checkoutUrl: data.checkout_url || data.init_point || "",
+          initPoint: data.checkout_url || data.init_point || "",
+          waUrl: data.wa_url || "",
         };
-        try { localStorage.setItem("tiw_last_order", JSON.stringify(resultObj)); } catch (e) {}
+        try {
+          localStorage.setItem("tiw_last_order", JSON.stringify({
+            type: "success",
+            orderId: resultObj.orderId,
+            total: resultObj.total,
+            paymentMethod,
+            checkoutUrl: resultObj.checkoutUrl,
+            waUrl: resultObj.waUrl,
+          }));
+        } catch (e) {}
         trackClarity("order_created");
         if (paymentMethod === "pix") trackClarity("pix_generated");
         this.setState({ cart: [], checkoutResult: resultObj, pixConfirmed: false });
-        if (paymentMethod === "card" && checkoutUrl) {
-          window.location.href = checkoutUrl;
+        if (paymentMethod === "card" && resultObj.checkoutUrl) {
+          window.location.href = resultObj.checkoutUrl;
         }
         return;
-      } else if (data && data.error) {
-        this.setState({ checkoutResult: { type: "error", message: data.error } });
-        return;
       }
+      this.setState({
+        checkoutResult: {
+          type: "error",
+          message: (data && data.error) || "Não foi possível registrar seu pedido agora. Tente novamente ou finalize pelo WhatsApp (15 98151-2083).",
+        },
+      });
     } catch (err) {
-      // Fallback local imediato com Pix EMV + URL InfinitePay
-    }
-
-    const orderId = "TIW-" + Date.now().toString(36).toUpperCase().slice(-4) + "-" + Math.floor(100 + Math.random() * 900);
-    const orderNsu = couponCode ? (orderId + "-" + couponCode).slice(0, 50) : orderId;
-    const pixCode = buildLocalPixPayload(totalAmount, orderNsu);
-    const pixQrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=" + encodeURIComponent(pixCode);
-    const checkoutUrl = buildLocalInfinitePayUrl(this.infinitepayHandle, orderId, items, customer, discountPct, orderNsu);
-    const resultObj = {
-      type: "success",
-      orderId,
-      total: totalAmount,
-      paymentMethod,
-      pixCode,
-      pixQrUrl,
-      checkoutUrl,
-      initPoint: checkoutUrl,
-      waUrl: "https://wa.me/5515981512083?text=" + encodeURIComponent("Olá TiwShirts! Pedido " + orderId + " gerado via Pix no valor de R$ " + totalAmount.toFixed(2).replace(".", ",") + (couponCode ? " (Cupom " + couponCode + ")" : "") + ". Segue o comprovante!"),
-      name,
-      email,
-      phone,
-      cep,
-      address,
-    };
-    try { localStorage.setItem("tiw_last_order", JSON.stringify(resultObj)); } catch (e) {}
-    trackClarity("order_created");
-    if (paymentMethod === "pix") trackClarity("pix_generated");
-    this.setState({ cart: [], checkoutResult: resultObj, pixConfirmed: false });
-    if (paymentMethod === "card" && checkoutUrl) {
-      window.location.href = checkoutUrl;
+      this.setState({
+        checkoutResult: {
+          type: "error",
+          message: "Falha de conexão ao registrar seu pedido. Tente novamente ou finalize pelo WhatsApp (15 98151-2083).",
+        },
+      });
+    } finally {
+      this.setState({ isSubmittingCheckout: false });
     }
   };
 
@@ -2355,7 +2324,7 @@ class Component extends DCLogic {
     const pixCopiedLabel = this.state.pixCopied ? "✓ CÓDIGO PIX COPIADO!" : "COPIAR CÓDIGO PIX";
     const step2Style = { color: this.state.pixConfirmed ? "#4ade80" : "#f59e0b" };
     const step2Label = this.state.pixConfirmed
-      ? "✓ 2. Pagamento informado · Pedido em separação"
+      ? "✓ 2. Comprovante enviado · Aguardando conferência"
       : "● 2. Aguardando confirmação do pagamento";
 
     const shareLabel = this.state.shareCopied ? "✓ LINK COPIADO" : "↗ COMPARTILHAR";

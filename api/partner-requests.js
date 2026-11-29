@@ -20,6 +20,7 @@ const {
   anonHeaders,
   serviceOrAnonHeaders,
   getStaffContext,
+  randomCode,
   parseBody,
   sbFetch,
   normalizeCouponCode,
@@ -105,8 +106,8 @@ module.exports = async (req, res) => {
     if (req.method === 'GET' && req.query && req.query.invite_token) {
       const tok = String(req.query.invite_token || '').trim();
       const invRes = await sbFetch(
-        `/rest/v1/tiw_partner_invites?token=eq.${encodeURIComponent(tok)}&used_at=is.null&select=*&limit=1`,
-        { headers: anonHeaders() }
+        `/rest/v1/tiw_partner_invites?token=eq.${encodeURIComponent(tok)}&used_at=is.null&select=id,suggested_code,partner_name,discount_pct,commission_pct,tier,auto_approve&limit=1`,
+        { headers: serviceOrAnonHeaders() }
       );
       const inv = invRes.ok && Array.isArray(invRes.data) ? invRes.data[0] : null;
       if (!inv) {
@@ -151,15 +152,21 @@ module.exports = async (req, res) => {
         });
       }
 
-      // Verifica se veio de um Convite VIP válido
+      // Verifica se veio de um Convite VIP válido (via service role)
       let inviteRow = null;
       if (inviteToken) {
         const invRes = await sbFetch(
           `/rest/v1/tiw_partner_invites?token=eq.${encodeURIComponent(inviteToken)}&used_at=is.null&select=*&limit=1`,
-          { headers: anonHeaders() }
+          { headers: serviceOrAnonHeaders() }
         );
         if (invRes.ok && Array.isArray(invRes.data) && invRes.data[0]) {
           inviteRow = invRes.data[0];
+          if (inviteRow.partner_email && inviteRow.partner_email.toLowerCase().trim() !== email) {
+            return res.status(403).json({
+              success: false,
+              error: 'Este convite VIP foi emitido para outro endereço de e-mail.',
+            });
+          }
         }
       }
 
@@ -201,47 +208,58 @@ module.exports = async (req, res) => {
 
       const savedRow = insRes.ok && Array.isArray(insRes.data) ? insRes.data[0] : null;
 
-      // Se houver SERVICE_ROLE_KEY e Convite VIP com auto_approve, já ativa o cupom na hora!
+      // Se houver SERVICE_ROLE_KEY e Convite VIP com auto_approve, consome convite atomicamente antes de ativar
       let autoActivatedCoupon = null;
       if (inviteRow && inviteRow.auto_approve && process.env.SUPABASE_SERVICE_ROLE_KEY) {
         const svcHeaders = serviceOrAnonHeaders({ Prefer: 'return=representation' });
-        const cpCreate = await sbFetch('/rest/v1/tiw_coupons', {
-          method: 'POST',
-          headers: svcHeaders,
-          body: {
-            code: requestedCode,
-            partner_name: partnerName,
-            discount_pct: Number(inviteRow.discount_pct || 10),
-            commission_pct: Number(inviteRow.commission_pct || 10),
-            active: true,
-          },
-        });
-        if (cpCreate.ok && Array.isArray(cpCreate.data) && cpCreate.data[0]) {
-          autoActivatedCoupon = cpCreate.data[0];
-          await sbFetch('/rest/v1/tiw_coupon_partners', {
+        const claimInv = await sbFetch(
+          `/rest/v1/tiw_partner_invites?id=eq.${encodeURIComponent(inviteRow.id)}&used_at=is.null`,
+          {
+            method: 'PATCH',
+            headers: svcHeaders,
+            body: { used_at: new Date().toISOString(), used_by_email: email },
+          }
+        );
+        const claimed = claimInv.ok && Array.isArray(claimInv.data) && claimInv.data[0];
+        if (claimed) {
+          const cpCreate = await sbFetch('/rest/v1/tiw_coupons', {
             method: 'POST',
-            headers: serviceOrAnonHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+            headers: svcHeaders,
             body: {
-              coupon_id: autoActivatedCoupon.id,
-              user_id: authUser ? authUser.user.id : null,
-              partner_email: email,
-              partner_phone: whatsapp,
-              partner_pix: pixKey,
-              tier,
-              notes: instagram || null,
+              code: requestedCode,
+              partner_name: partnerName,
+              discount_pct: Number(inviteRow.discount_pct || 10),
+              commission_pct: Number(inviteRow.commission_pct || 10),
+              active: true,
             },
           });
-          await sbFetch(`/rest/v1/tiw_partner_invites?id=eq.${encodeURIComponent(inviteRow.id)}`, {
-            method: 'PATCH',
-            headers: serviceOrAnonHeaders({ Prefer: 'return=minimal' }),
-            body: { used_at: new Date().toISOString(), used_by_email: email, coupon_id: autoActivatedCoupon.id },
-          });
-          if (savedRow && savedRow.id) {
-            await sbFetch(`/rest/v1/tiw_partner_requests?id=eq.${savedRow.id}`, {
+          if (cpCreate.ok && Array.isArray(cpCreate.data) && cpCreate.data[0]) {
+            autoActivatedCoupon = cpCreate.data[0];
+            await sbFetch('/rest/v1/tiw_coupon_partners', {
+              method: 'POST',
+              headers: serviceOrAnonHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+              body: {
+                coupon_id: autoActivatedCoupon.id,
+                user_id: authUser ? authUser.user.id : null,
+                partner_email: email,
+                partner_phone: whatsapp,
+                partner_pix: pixKey,
+                tier,
+                notes: instagram || null,
+              },
+            });
+            await sbFetch(`/rest/v1/tiw_partner_invites?id=eq.${encodeURIComponent(inviteRow.id)}`, {
               method: 'PATCH',
               headers: serviceOrAnonHeaders({ Prefer: 'return=minimal' }),
-              body: { status: 'aprovado', coupon_id: autoActivatedCoupon.id, reviewed_at: new Date().toISOString() },
+              body: { coupon_id: autoActivatedCoupon.id },
             });
+            if (savedRow && savedRow.id) {
+              await sbFetch(`/rest/v1/tiw_partner_requests?id=eq.${savedRow.id}`, {
+                method: 'PATCH',
+                headers: serviceOrAnonHeaders({ Prefer: 'return=minimal' }),
+                body: { status: 'aprovado', coupon_id: autoActivatedCoupon.id, reviewed_at: new Date().toISOString() },
+              });
+            }
           }
         }
       }
@@ -384,7 +402,7 @@ module.exports = async (req, res) => {
         }
         const tierKey = TIER_PRESETS[body.tier] ? body.tier : '10_10';
         const preset = TIER_PRESETS[tierKey];
-        const token = 'VIP-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Date.now().toString(36).toUpperCase().slice(-4);
+        const token = 'VIP-' + randomCode(6);
         const suggestedCode = body.suggested_code ? normalizeCouponCode(body.suggested_code) : null;
 
         const invRes = await sbFetch('/rest/v1/tiw_partner_invites', {
@@ -422,14 +440,52 @@ module.exports = async (req, res) => {
         });
       }
 
-      // Parceiro solicita Saque Pix
+      // Parceiro solicita Saque Pix (posse, saldo e duplicidade validados no servidor)
       if (body.action === 'request_payout') {
         const code = normalizeCouponCode(body.coupon_code);
-        const amount = Number(body.amount || 0);
         const pixKey = String(body.pix_key || '').trim();
-        if (!code || amount <= 0 || !pixKey) {
-          return res.status(400).json({ success: false, error: 'Informe o cupom, valor disponível e chave Pix.' });
+        if (!code || !pixKey) {
+          return res.status(400).json({ success: false, error: 'Informe o cupom e a chave Pix.' });
         }
+
+        const [dashRes, ordRes, pendingRes] = await Promise.all([
+          sbFetch('/rest/v1/rpc/get_my_partner_dashboard', { method: 'POST', headers: userHeaders, body: {} }),
+          sbFetch('/rest/v1/rpc/get_my_partner_orders', { method: 'POST', headers: userHeaders, body: {} }),
+          sbFetch(
+            `/rest/v1/tiw_payout_requests?coupon_code=eq.${encodeURIComponent(code)}&status=eq.solicitado&select=id&limit=1`,
+            { headers: userHeaders }
+          ),
+        ]);
+
+        const ownedCoupon = Array.isArray(dashRes.data)
+          ? dashRes.data.find((c) => normalizeCouponCode(c.code) === code)
+          : null;
+        if (!ownedCoupon) {
+          return res.status(403).json({ success: false, error: 'Cupom não vinculado à sua conta.' });
+        }
+        if (pendingRes.ok && Array.isArray(pendingRes.data) && pendingRes.data.length > 0) {
+          return res.status(409).json({ success: false, error: 'Já existe uma solicitação de saque em andamento para este cupom.' });
+        }
+
+        let serverAmount = Number(ownedCoupon.commission_pending || 0);
+        if (ordRes.ok && Array.isArray(ordRes.data)) {
+          serverAmount = Number(
+            ordRes.data
+              .filter(
+                (o) =>
+                  normalizeCouponCode(o.coupon_code) === code &&
+                  ['pago', 'producao', 'enviado', 'entregue'].includes(o.status) &&
+                  o.commission_status === 'pendente'
+              )
+              .reduce((acc, o) => acc + Number(o.commission_amount || 0), 0)
+              .toFixed(2)
+          );
+        }
+
+        if (serverAmount <= 0) {
+          return res.status(400).json({ success: false, error: 'Sem saldo pendente disponível para saque neste cupom.' });
+        }
+
         const payIns = await sbFetch('/rest/v1/tiw_payout_requests', {
           method: 'POST',
           headers: { ...userHeaders, Prefer: 'return=representation' },
@@ -437,7 +493,7 @@ module.exports = async (req, res) => {
             user_id: auth.user.id,
             partner_email: auth.email,
             coupon_code: code,
-            amount,
+            amount: serverAmount,
             pix_key: pixKey,
             status: 'solicitado',
           },
@@ -451,8 +507,8 @@ module.exports = async (req, res) => {
           });
         }
         await dispatchCommEvent('affiliate.payout_requested', {
-          subject: `Solicitação de Saque Pix: ${code} (R$ ${amount.toFixed(2)})`,
-          staffSummary: `💸 *SAQUE SOLICITADO*: Cupom *${code}* (${auth.email}) pediu R$ ${amount.toFixed(2).replace('.', ',')} no Pix: \`${pixKey}\``,
+          subject: `Solicitação de Saque Pix: ${code} (R$ ${serverAmount.toFixed(2)})`,
+          staffSummary: `💸 *SAQUE SOLICITADO*: Cupom *${code}* (${auth.email}) pediu R$ ${serverAmount.toFixed(2).replace('.', ',')} no Pix: \`${pixKey}\``,
         });
         return res.status(201).json({ success: true, payout: Array.isArray(payIns.data) ? payIns.data[0] : payIns.data });
       }
@@ -513,25 +569,30 @@ module.exports = async (req, res) => {
 
       if (body.action === 'pay_payout') {
         const payoutId = Number(body.id);
-        const pRes = await sbFetch(`/rest/v1/tiw_payout_requests?id=eq.${payoutId}&select=*&limit=1`, { headers });
-        const pr = pRes.ok && Array.isArray(pRes.data) ? pRes.data[0] : null;
-        if (!pr) return res.status(404).json({ success: false, error: 'Solicitação de saque não encontrada.' });
+        if (!Number.isInteger(payoutId) || payoutId <= 0) {
+          return res.status(400).json({ success: false, error: 'ID de saque inválido.' });
+        }
+        const claimRes = await sbFetch(
+          `/rest/v1/tiw_payout_requests?id=eq.${payoutId}&status=eq.solicitado`,
+          {
+            method: 'PATCH',
+            headers: { ...headers, Prefer: 'return=representation' },
+            body: { status: 'pago', paid_at: new Date().toISOString(), receipt_note: body.receipt_note || 'Pago via Pix' },
+          }
+        );
+        const pr = claimRes.ok && Array.isArray(claimRes.data) ? claimRes.data[0] : null;
+        if (!pr) {
+          return res.status(409).json({ success: false, error: 'Solicitação de saque não encontrada ou já liquidada.' });
+        }
 
-        await Promise.all([
-          sbFetch(`/rest/v1/tiw_payout_requests?id=eq.${payoutId}`, {
+        await sbFetch(
+          `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(pr.coupon_code)}&status=in.(pago,producao,enviado,entregue)&commission_status=eq.pendente`,
+          {
             method: 'PATCH',
             headers: { ...headers, Prefer: 'return=minimal' },
-            body: { status: 'pago', paid_at: new Date().toISOString(), receipt_note: body.receipt_note || 'Pago via Pix' },
-          }),
-          sbFetch(
-            `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(pr.coupon_code)}&status=in.(pago,producao,enviado)&commission_status=eq.pendente`,
-            {
-              method: 'PATCH',
-              headers: { ...headers, Prefer: 'return=minimal' },
-              body: { commission_status: 'pago', commission_paid_at: new Date().toISOString() },
-            }
-          ),
-        ]);
+            body: { commission_status: 'pago', commission_paid_at: new Date().toISOString() },
+          }
+        );
 
         const comm = await dispatchCommEvent(
           'affiliate.payout_paid',

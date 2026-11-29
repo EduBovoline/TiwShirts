@@ -9,6 +9,9 @@ const {
   WHATSAPP_TIW,
   setCors,
   anonHeaders,
+  serviceOrAnonHeaders,
+  randomCode,
+  assertSafeHttpsUrl,
   parseBody,
   sbFetch,
   isMissingTableError,
@@ -26,7 +29,11 @@ const VERTICAL_LABELS = {
 
 async function classifyIntentWithJev(state) {
   const apiKey = (process.env.TYPESAFE_API_KEY || '').trim();
-  if (!apiKey) return fallbackClassify(state);
+  const isHealthVertical = ['medico_prescritor', 'associacao_pacientes'].includes(
+    String((state && state.requested_vertical) || '').trim()
+  );
+  // LGPD Art. 11: não enviar relatos ligados a saúde para API externa fora do Brasil
+  if (!apiKey || isHealthVertical) return fallbackClassify(state);
 
   const questions = {
     vertical_destino: {
@@ -62,6 +69,7 @@ async function classifyIntentWithJev(state) {
         Authorization: `Bearer ${apiKey}`,
         'User-Agent': 'TiwShirts-LeadRouter/1.0',
       },
+      signal: AbortSignal.timeout(5000),
       body: JSON.stringify({
         model: 'jev-latest',
         state,
@@ -214,52 +222,61 @@ module.exports = async (req, res) => {
       }
     } catch {}
 
-    const protocol = 'TIW-IND-' + Date.now().toString(36).toUpperCase().slice(-5);
+    const protocol = 'TIW-IND-' + randomCode(3);
 
-    // 3. Registra consentimento LGPD e encaminhamento em public.tiw_referrals
-    try {
-      await sbFetch('/rest/v1/tiw_referrals', {
-        method: 'POST',
-        headers: anonHeaders({ Prefer: 'return=minimal' }),
-        body: {
-          protocol,
-          partner_id: matchedPartner ? matchedPartner.id : null,
-          vertical: finalVertical,
-          user_name: userName,
-          user_whatsapp: userWhatsapp,
-          user_email: userEmail,
-          city_uf: cityUf,
-          intent_summary: intentSummary,
-          source_page: sourcePage,
-          utm_source: 'tiwshirts_indica',
-          utm_medium: 'referral',
-          utm_campaign: matchedPartner ? matchedPartner.slug : finalVertical,
-          lgpd_consent: true,
-          lgpd_notice_version: 'v1-2026',
-          jev_engine: jev.engine,
-          jev_classification: jev,
-          status: matchedPartner ? 'encaminhado' : 'novo',
-        },
+    // 3. Registra consentimento LGPD e encaminhamento em public.tiw_referrals (fail-closed)
+    const refRes = await sbFetch('/rest/v1/tiw_referrals', {
+      method: 'POST',
+      headers: serviceOrAnonHeaders({ Prefer: 'return=minimal' }),
+      body: {
+        protocol,
+        partner_id: matchedPartner ? matchedPartner.id : null,
+        vertical: finalVertical,
+        user_name: userName,
+        user_whatsapp: userWhatsapp,
+        user_email: userEmail,
+        city_uf: cityUf,
+        intent_summary: intentSummary,
+        source_page: sourcePage,
+        utm_source: 'tiwshirts_indica',
+        utm_medium: 'referral',
+        utm_campaign: matchedPartner ? matchedPartner.slug : finalVertical,
+        lgpd_consent: true,
+        lgpd_notice_version: 'art11-v2-2026',
+        jev_engine: jev.engine,
+        jev_classification: jev,
+        status: matchedPartner ? 'encaminhado' : 'novo',
+      },
+    });
+    if (!refRes.ok && !isMissingTableError(refRes)) {
+      console.error('Erro ao registrar consentimento /indica:', refRes.status);
+      return res.status(503).json({
+        success: false,
+        error: 'Não foi possível registrar seu consentimento LGPD agora. Tente novamente em instantes.',
       });
-    } catch {}
+    }
 
-    // 4. Dispara webhook de atribuição do parceiro (se houver)
+    // 4. Dispara webhook de atribuição do parceiro (se houver e URL segura HTTPS)
     if (matchedPartner && matchedPartner.webhook_url) {
-      fetch(matchedPartner.webhook_url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'User-Agent': 'TiwShirts-LeadRouter/1.0' },
-        body: JSON.stringify({
-          event: 'tiwshirts.referral.created',
-          protocol,
-          vertical: finalVertical,
-          partner_slug: matchedPartner.slug,
-          user_name: userName,
-          user_whatsapp: userWhatsapp,
-          city_uf: cityUf,
-          source_page: sourcePage,
-          lgpd_consent: true,
-        }),
-      }).catch(() => {});
+      try {
+        const safePartnerWebhook = assertSafeHttpsUrl(matchedPartner.webhook_url);
+        await fetch(safePartnerWebhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'User-Agent': 'TiwShirts-LeadRouter/1.0' },
+          signal: AbortSignal.timeout(4000),
+          body: JSON.stringify({
+            event: 'tiwshirts.referral.created',
+            protocol,
+            vertical: finalVertical,
+            partner_slug: matchedPartner.slug,
+            user_name: userName,
+            user_whatsapp: userWhatsapp,
+            city_uf: cityUf,
+            source_page: sourcePage,
+            lgpd_consent: true,
+          }),
+        }).catch(() => {});
+      } catch {}
     }
 
     const trackedDestination = matchedPartner
@@ -275,7 +292,7 @@ module.exports = async (req, res) => {
 
     const waTarget = (matchedPartner && matchedPartner.whatsapp) ? matchedPartner.whatsapp.replace(/\D/g, '') : WHATSAPP_TIW;
 
-    dispatchCommEvent('indica.routed', {
+    await dispatchCommEvent('indica.routed', {
       subject: `Novo encaminhamento /indica · ${protocol}`,
       staffSummary: `🌿 *LEAD HUB /INDICA* (${VERTICAL_LABELS[finalVertical] || finalVertical}): ${userName} (${userWhatsapp}) · "${intentSummary.slice(0, 120)}"`,
       recipientPhone: userWhatsapp,

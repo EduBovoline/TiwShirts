@@ -7,7 +7,10 @@ const {
   WHATSAPP_TIW,
   setCors,
   anonHeaders,
-  adminHeaders,
+  serviceOrAnonHeaders,
+  getStaffContext,
+  randomCode,
+  safeTimingEqual,
   parseBody,
   sbFetch,
   isMissingTableError,
@@ -15,6 +18,8 @@ const {
 } = require('./_supabase');
 const { quoteShippingOptions } = require('./shipping');
 const { dispatchCommEvent } = require('./_comms');
+
+const ALLOWED_ORDER_STATUSES = ['aguardando_pagamento', 'pago', 'producao', 'enviado', 'entregue', 'cancelado'];
 
 const LINE_PRICES = {
   pf: 139.0,
@@ -133,11 +138,15 @@ async function createInfinitePayCheckout({ handle, orderId, orderNsu, items, shi
   let checkoutUrl = `https://checkout.infinitepay.io/${encodeURIComponent(cleanHandle)}?${queryParams.toString()}`;
 
   try {
+    const webhookSecret = (process.env.INFINITEPAY_WEBHOOK_SECRET || '').trim();
+    const webhookUrl = webhookSecret
+      ? `${baseUrl}/api/orders?webhook=infinitepay&secret=${encodeURIComponent(webhookSecret)}`
+      : `${baseUrl}/api/orders?webhook=infinitepay`;
     const apiPayload = {
       handle: cleanHandle,
       order_nsu: nsu,
       redirect_url: redirectUrl,
-      webhook_url: `${baseUrl}/api/orders?webhook=infinitepay`,
+      webhook_url: webhookUrl,
       items: infiniteItems.map((i) => ({
         quantity: i.quantity,
         price: i.price,
@@ -169,6 +178,7 @@ async function createInfinitePayCheckout({ handle, orderId, orderNsu, items, shi
     const resp = await fetch(endpoint, {
       method: 'POST',
       headers,
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify(apiPayload),
     });
     if (resp && resp.ok) {
@@ -185,38 +195,54 @@ async function createInfinitePayCheckout({ handle, orderId, orderNsu, items, shi
 }
 
 module.exports = async (req, res) => {
-  setCors(res, 'GET, POST, PATCH, DELETE, OPTIONS');
+  setCors(res, 'GET, POST, PATCH, DELETE, OPTIONS', req);
   if (req.method === 'OPTIONS') return res.status(204).end();
 
-  // GET: Consultar pedidos registrados (somente admin autenticado)
+  // GET: Consultar pedidos registrados (somente equipe autorizada)
   if (req.method === 'GET') {
-    const headers = adminHeaders(req);
-    if (!headers) {
+    const staff = await getStaffContext(req);
+    if (!staff) {
       return res.status(401).json({ success: false, error: 'Autenticação administrativa necessária.' });
     }
+    if (!['admin', 'gestor_loja', 'gestor_parceiros'].includes(staff.role)) {
+      return res.status(403).json({ success: false, error: 'Permissão insuficiente para consultar pedidos.' });
+    }
     try {
-      const result = await sbFetch('/rest/v1/tiw_orders?select=*&order=created_at.desc', { headers });
+      const result = await sbFetch('/rest/v1/tiw_orders?select=*&order=created_at.desc', { headers: staff.headers });
       if (!result.ok) {
         const status = result.status === 401 || result.status === 403 ? result.status : 500;
         return res.status(status).json({ success: false, error: 'Erro ao consultar pedidos.' });
       }
       return res.status(200).json({ success: true, orders: Array.isArray(result.data) ? result.data : [] });
     } catch (e) {
-      return res.status(500).json({ success: false, error: e.message });
+      return res.status(500).json({ success: false, error: 'Erro interno ao consultar pedidos.' });
     }
   }
 
-  // PATCH: Atualizar status do pedido ou comissão (somente admin autenticado)
+  // PATCH: Atualizar status do pedido ou comissão (somente Gestor da Loja / Parceiros / Admin)
   if (req.method === 'PATCH') {
-    const headers = adminHeaders(req);
-    if (!headers) {
+    const staff = await getStaffContext(req);
+    if (!staff) {
       return res.status(401).json({ success: false, error: 'Autenticação administrativa necessária.' });
+    }
+    if (!['admin', 'gestor_loja', 'gestor_parceiros'].includes(staff.role)) {
+      return res.status(403).json({ success: false, error: 'Permissão insuficiente para alterar pedidos.' });
     }
     try {
       const body = parseBody(req);
       const { order_id, status, commission_status, tracking_code } = body;
       if (!order_id) return res.status(400).json({ success: false, error: 'order_id obrigatório' });
+      if (status && !ALLOWED_ORDER_STATUSES.includes(status)) {
+        return res.status(400).json({ success: false, error: 'Status de pedido inválido.' });
+      }
+      if (commission_status && !['pendente', 'pago', 'cancelado', 'sem_comissao'].includes(commission_status)) {
+        return res.status(400).json({ success: false, error: 'Status de comissão inválido.' });
+      }
+      if (status && !['admin', 'gestor_loja'].includes(staff.role)) {
+        return res.status(403).json({ success: false, error: 'Apenas Gestor da Loja ou Admin altera status operacional.' });
+      }
 
+      const headers = staff.headers;
       const patchData = {};
       if (status) patchData.status = status;
       if (tracking_code !== undefined) {
@@ -275,7 +301,7 @@ module.exports = async (req, res) => {
               order_id,
               total: 'R$ ' + Number(updatedOrder.total || 0).toFixed(2).replace('.', ','),
               tracking_code: tracking_code || updatedOrder.tracking_code || 'em breve',
-              action_url: `https://tiwshirts.space/minha-conta?pedido=${encodeURIComponent(order_id)}`,
+              action_url: `https://tiwshirts.space/rastreio?pedido=${encodeURIComponent(order_id)}`,
             },
           },
           { headers }
@@ -284,31 +310,43 @@ module.exports = async (req, res) => {
 
       return res.status(200).json({ success: true, order_id, ...patchData, comm: commResult });
     } catch (e) {
-      return res.status(500).json({ success: false, error: e.message });
+      return res.status(e.statusCode || 500).json({ success: false, error: e.statusCode === 400 ? e.message : 'Erro interno ao atualizar pedido.' });
     }
   }
 
-  // DELETE: Excluir pedido (ex.: pedido de teste — somente admin autenticado)
+  // DELETE: Excluir pedido de teste não pago (somente Admin + guarda fiscal de 5 anos)
   if (req.method === 'DELETE') {
-    const headers = adminHeaders(req);
-    if (!headers) {
+    const staff = await getStaffContext(req);
+    if (!staff) {
       return res.status(401).json({ success: false, error: 'Autenticação administrativa necessária.' });
     }
-    const orderId = (req.query && req.query.order_id) || '';
+    if (!staff.isAdmin) {
+      return res.status(403).json({ success: false, error: 'Apenas o Admin Geral pode excluir pedidos.' });
+    }
+    const orderId = String((req.query && req.query.order_id) || '').trim();
     if (!orderId) {
       return res.status(400).json({ success: false, error: 'order_id obrigatório para exclusão.' });
     }
     try {
-      const delRes = await sbFetch(`/rest/v1/tiw_orders?order_id=eq.${encodeURIComponent(orderId)}`, {
-        method: 'DELETE',
-        headers: { ...headers, Prefer: 'return=minimal' },
-      });
+      const delRes = await sbFetch(
+        `/rest/v1/tiw_orders?order_id=eq.${encodeURIComponent(orderId)}&status=in.(aguardando_pagamento,cancelado)`,
+        {
+          method: 'DELETE',
+          headers: { ...staff.headers, Prefer: 'return=representation' },
+        }
+      );
       if (!delRes.ok) {
         return res.status(delRes.status).json({ success: false, error: 'Erro ao excluir pedido.' });
       }
+      if (!Array.isArray(delRes.data) || delRes.data.length === 0) {
+        return res.status(409).json({
+          success: false,
+          error: 'Pedido não encontrado ou já pago/enviado (bloqueado pela guarda fiscal de 5 anos).',
+        });
+      }
       return res.status(200).json({ success: true, deleted_order_id: orderId });
     } catch (e) {
-      return res.status(500).json({ success: false, error: e.message });
+      return res.status(500).json({ success: false, error: 'Erro interno ao excluir pedido.' });
     }
   }
 
@@ -319,64 +357,92 @@ module.exports = async (req, res) => {
   try {
     const body = parseBody(req);
 
-    // Webhook da InfinitePay
+    // Webhook da InfinitePay (fail-closed + idempotência + baixa de estoque)
     if (req.query && req.query.webhook === 'infinitepay') {
+      const expectedSecret = (process.env.INFINITEPAY_WEBHOOK_SECRET || '').trim();
+      const providedSecret = String((req.query && req.query.secret) || req.headers['x-webhook-secret'] || '');
+      if (!expectedSecret || !safeTimingEqual(providedSecret, expectedSecret)) {
+        return res.status(401).json({ success: false, error: 'Webhook não autorizado.' });
+      }
+
       const rawNsu = body.order_nsu || body.order_id || '';
-      const orderNsu = String(rawNsu).match(/^(TIW-[A-Z0-9]+-[A-Z0-9]+)/i)
-        ? String(rawNsu).match(/^(TIW-[A-Z0-9]+-[A-Z0-9]+)/i)[1]
-        : rawNsu;
-      const secretOk = !process.env.INFINITEPAY_WEBHOOK_SECRET || req.query.secret === process.env.INFINITEPAY_WEBHOOK_SECRET;
-      if (orderNsu && secretOk && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-        try {
-          const svcHeaders = {
-            apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=representation',
-          };
-          const upd = await sbFetch(`/rest/v1/tiw_orders?order_id=eq.${encodeURIComponent(orderNsu)}`, {
+      const orderMatch = String(rawNsu).match(/^(TIW-[A-Z0-9]+-[A-Z0-9]+)/i);
+      const orderNsu = orderMatch ? orderMatch[1].toUpperCase() : String(rawNsu).trim();
+      if (!orderNsu) {
+        return res.status(400).json({ success: false, error: 'order_nsu ausente.' });
+      }
+      if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        return res.status(503).json({ success: false, error: 'Service key indisponível.' });
+      }
+
+      try {
+        const svcHeaders = serviceOrAnonHeaders({ Prefer: 'return=representation' });
+        const upd = await sbFetch(
+          `/rest/v1/tiw_orders?order_id=eq.${encodeURIComponent(orderNsu)}&status=eq.aguardando_pagamento`,
+          {
             method: 'PATCH',
             headers: svcHeaders,
             body: { status: 'pago' },
-          });
-          const paidOrder = upd.ok && Array.isArray(upd.data) ? upd.data[0] : null;
-          if (paidOrder) {
-            const cust = paidOrder.customer || {};
-            await dispatchCommEvent(
-              'order.paid',
-              {
-                subject: `Pagamento confirmado! Obrigado pelo pedido ${orderNsu} · TiwShirts`,
-                staffSummary: `✅ *PAGAMENTO CONFIRMADO (Webhook InfinitePay)* · Pedido *${orderNsu}* (${cust.name || 'Cliente'}) · R$ ${Number(paidOrder.total || 0).toFixed(2).replace('.', ',')}`,
-                recipientPhone: cust.phone,
-                recipientEmail: cust.email,
-                vars: {
-                  name: cust.name || 'Cliente',
-                  order_id: orderNsu,
-                  total: 'R$ ' + Number(paidOrder.total || 0).toFixed(2).replace('.', ','),
-                  action_url: `https://tiwshirts.space/obrigado?pedido=${encodeURIComponent(orderNsu)}&status=pago`,
-                },
-              },
-              { headers: svcHeaders }
-            ).catch(() => {});
           }
-        } catch (e) {}
+        );
+        if (!upd.ok) {
+          console.error('Erro ao atualizar pedido via webhook:', upd.status);
+          return res.status(500).json({ success: false, error: 'Falha ao confirmar pedido.' });
+        }
+
+        const paidOrder = Array.isArray(upd.data) ? upd.data[0] : null;
+        if (paidOrder) {
+          // Baixa atômica best-effort do estoque de peças prontas
+          await sbFetch('/rest/v1/rpc/decrement_tiw_inventory', {
+            method: 'POST',
+            headers: svcHeaders,
+            body: { p_items: paidOrder.items || [] },
+          }).catch(() => {});
+
+          const cust = paidOrder.customer || {};
+          await dispatchCommEvent(
+            'order.paid',
+            {
+              subject: `Pagamento confirmado! Obrigado pelo pedido ${orderNsu} · TiwShirts`,
+              staffSummary: `✅ *PAGAMENTO CONFIRMADO (Webhook InfinitePay)* · Pedido *${orderNsu}* (${cust.name || 'Cliente'}) · R$ ${Number(paidOrder.total || 0).toFixed(2).replace('.', ',')}`,
+              recipientPhone: cust.phone,
+              recipientEmail: cust.email,
+              vars: {
+                name: cust.name || 'Cliente',
+                order_id: orderNsu,
+                total: 'R$ ' + Number(paidOrder.total || 0).toFixed(2).replace('.', ','),
+                action_url: `https://tiwshirts.space/obrigado?pedido=${encodeURIComponent(orderNsu)}&status=pago`,
+              },
+            },
+            { headers: svcHeaders }
+          ).catch(() => {});
+        }
+        return res.status(200).json({
+          success: true,
+          received: true,
+          updated: Boolean(paidOrder),
+          order_nsu: orderNsu,
+        });
+      } catch (e) {
+        console.error('Erro inesperado no webhook InfinitePay:', e.message);
+        return res.status(500).json({ success: false, error: 'Erro interno no webhook.' });
       }
-      return res.status(200).json({
-        success: true,
-        received: true,
-        order_nsu: orderNsu || null,
-      });
     }
 
     const { customer, items, payment_method, coupon_code, shipping, lgpd_accepted } = body;
-    if (lgpd_accepted === false) {
+    if (lgpd_accepted !== true) {
       return res.status(400).json({
         success: false,
         error: 'É obrigatório aceitar a Política de Privacidade (LGPD) e os Termos de Troca (CDC) para finalizar o pedido.',
       });
     }
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ success: false, error: 'Carrinho vazio.' });
+    if (!Array.isArray(items) || items.length === 0 || items.length > 30) {
+      return res.status(400).json({ success: false, error: 'Carrinho inválido ou vazio.' });
+    }
+
+    const cleanCustomerCep = String((customer && customer.cep) || '').replace(/\D/g, '');
+    if (cleanCustomerCep.length !== 8) {
+      return res.status(400).json({ success: false, error: 'Informe um CEP válido com 8 dígitos para calcular o frete.' });
     }
 
     let validCoupon = null;
@@ -395,61 +461,74 @@ module.exports = async (req, res) => {
     let subtotalCents = 0;
     let totalCents = 0;
 
-    const normalizedItems = items.map((it) => {
-      const sku = String(it.sku || '');
+    const normalizedItems = [];
+    for (const it of items) {
+      const sku = String((it && it.sku) || '').trim();
       const parts = sku.split('_');
-      const lineId = parts[1] || 'pf';
-      const unitPrice = Number(LINE_PRICES[lineId] || it.price || 139.0);
-      const qty = Math.max(1, Number(it.qty) || 1);
+      const lineId = parts[1];
+      if (!sku || !lineId || !Object.prototype.hasOwnProperty.call(LINE_PRICES, lineId)) {
+        return res.status(400).json({ success: false, error: 'SKU ou modelagem inválida no carrinho.' });
+      }
+      const qty = Number(it.qty);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 50) {
+        return res.status(400).json({ success: false, error: 'Quantidade inválida no carrinho (1 a 50 por item).' });
+      }
+      const unitPrice = LINE_PRICES[lineId];
       const unitCents = Math.round(unitPrice * 100);
       const discountedUnitCents = Math.round((unitCents * (100 - discountPct)) / 100);
 
       subtotalCents += unitCents * qty;
       totalCents += discountedUnitCents * qty;
 
-      return {
+      normalizedItems.push({
         sku,
         qty,
         unit_price: Number((discountedUnitCents / 100).toFixed(2)),
         original_unit_price: Number((unitCents / 100).toFixed(2)),
         discounted_unit_cents: discountedUnitCents,
-        name: it.name || 'Camiseta TiwShirts',
-        fit: it.fit || 'Linha Clássica 30.1',
-        size: it.size || 'M',
-        lead: it.lead || null,
-      };
-    });
+        name: String(it.name || 'Camiseta TiwShirts').slice(0, 80),
+        fit: LINE_NAMES[lineId],
+        size: String(it.size || 'M').slice(0, 12),
+        lead: it.lead ? String(it.lead).slice(0, 60) : null,
+      });
+    }
 
     const subtotal = Number((subtotalCents / 100).toFixed(2));
     const productsTotal = Number((totalCents / 100).toFixed(2));
     const discountAmount = Number((subtotal - productsTotal).toFixed(2));
 
-    // Validação estrita de frete no servidor (nunca confia no shipping.price enviado pelo navegador)
+    // Validação estrita de frete no servidor (obrigatório com CEP 8 dígitos)
     let shippingAmount = 0;
     let shippingInfo = null;
-    const cleanCustomerCep = String((customer && customer.cep) || '').replace(/\D/g, '');
-    if (cleanCustomerCep.length === 8) {
-      try {
-        const serverQuote = await quoteShippingOptions({
-          to_cep: cleanCustomerCep,
-          items: normalizedItems,
-        });
-        if (serverQuote && serverQuote.success && Array.isArray(serverQuote.options) && serverQuote.options.length > 0) {
-          const requestedServiceId = shipping ? Number(shipping.service_id || shipping.id) : null;
-          const matched = (requestedServiceId
-            ? serverQuote.options.find((opt) => Number(opt.service_id) === requestedServiceId)
-            : null) || serverQuote.options[0];
-          shippingAmount = Number(Number(matched.price || 0).toFixed(2));
-          shippingInfo = {
-            service_id: Number(matched.service_id || matched.id || 1),
-            name: String(matched.name || ''),
-            company: String(matched.company || 'Correios'),
-            price: shippingAmount,
-            delivery_days: Number(matched.delivery_days || 5),
-            verified_server_side: true,
-          };
-        }
-      } catch (e) {}
+    try {
+      const serverQuote = await quoteShippingOptions({
+        to_cep: cleanCustomerCep,
+        items: normalizedItems,
+      });
+      if (serverQuote && serverQuote.success && Array.isArray(serverQuote.options) && serverQuote.options.length > 0) {
+        const requestedServiceId = shipping ? Number(shipping.service_id || shipping.id) : null;
+        const matched = (requestedServiceId
+          ? serverQuote.options.find((opt) => Number(opt.service_id) === requestedServiceId)
+          : null) || serverQuote.options[0];
+        shippingAmount = Number(Number(matched.price || 0).toFixed(2));
+        shippingInfo = {
+          service_id: Number(matched.service_id || matched.id || 1),
+          name: String(matched.name || ''),
+          company: String(matched.company || 'Correios'),
+          price: shippingAmount,
+          delivery_days: Number(matched.delivery_days || 5),
+          verified_server_side: true,
+        };
+      }
+    } catch (e) {
+      console.error('Erro ao cotar frete server-side:', e.message);
+    }
+
+    if (!shippingInfo || shippingAmount <= 0) {
+      return res.status(503).json({
+        success: false,
+        error: 'Não foi possível validar o frete para este CEP agora. Tente novamente em instantes.',
+      });
     }
 
     const total = Number((productsTotal + shippingAmount).toFixed(2));
@@ -457,7 +536,7 @@ module.exports = async (req, res) => {
     const commissionStatus = validCoupon ? 'pendente' : 'sem_comissao';
 
     const ts = Date.now().toString(36).toUpperCase().slice(-4);
-    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const rand = randomCode(2);
     const orderId = `TIW-${ts}-${rand}`;
     const orderNsu = validCoupon ? `${orderId}-${validCoupon.code}`.slice(0, 50) : orderId;
 
@@ -477,12 +556,12 @@ module.exports = async (req, res) => {
     });
 
     const customerData = {
-      name: (customer && customer.name) || '',
-      email: (customer && customer.email) || '',
-      phone: (customer && customer.phone) || '',
-      cpf: (customer && customer.cpf) || '',
-      address: (customer && customer.address) || '',
-      cep: (customer && customer.cep) || '',
+      name: String((customer && customer.name) || '').trim(),
+      email: String((customer && customer.email) || '').trim(),
+      phone: String((customer && customer.phone) || '').trim(),
+      cpf: String((customer && customer.cpf) || '').trim(),
+      address: String((customer && customer.address) || '').trim(),
+      cep: cleanCustomerCep,
       shipping: shippingInfo,
       lgpd_accepted: true,
       lgpd_accepted_at: new Date().toISOString(),
@@ -510,23 +589,37 @@ module.exports = async (req, res) => {
       commission_status: commissionStatus,
     };
 
+    const dbWriteHeaders = serviceOrAnonHeaders({ Prefer: 'return=minimal' });
+    let persisted = false;
     try {
       const insertRes = await sbFetch('/rest/v1/tiw_orders', {
         method: 'POST',
-        headers: anonHeaders({ Prefer: 'return=minimal' }),
+        headers: dbWriteHeaders,
         body: extendedRecord,
       });
 
-      // Fallback caso as novas colunas ainda não tenham sido migradas no Supabase
-      if (!insertRes.ok && (insertRes.status === 400 || isMissingTableError(insertRes))) {
-        await sbFetch('/rest/v1/tiw_orders', {
+      if (insertRes.ok) {
+        persisted = true;
+      } else if (insertRes.status === 400 || isMissingTableError(insertRes)) {
+        const baseRes = await sbFetch('/rest/v1/tiw_orders', {
           method: 'POST',
-          headers: anonHeaders({ Prefer: 'return=minimal' }),
+          headers: dbWriteHeaders,
           body: baseRecord,
         });
+        persisted = Boolean(baseRes.ok);
+        if (!baseRes.ok) console.error('Erro fallback baseRecord tiw_orders:', baseRes.status);
+      } else {
+        console.error('Erro ao gravar pedido no Supabase:', insertRes.status);
       }
     } catch (dbErr) {
-      console.error('Erro ao gravar pedido no Supabase:', dbErr);
+      console.error('Exceção ao gravar pedido no Supabase:', dbErr.message);
+    }
+
+    if (!persisted) {
+      return res.status(503).json({
+        success: false,
+        error: 'Não foi possível registrar seu pedido no servidor agora. Tente novamente ou finalize pelo WhatsApp (15 98151-2083).',
+      });
     }
 
     const itemsSummary = normalizedItems.map((i) => `• ${i.qty}x ${i.name} (${i.fit}, ${i.size})`).join('\n');
@@ -546,7 +639,7 @@ module.exports = async (req, res) => {
     );
     const waUrl = `https://wa.me/${WHATSAPP_TIW}?text=${waPixText}`;
 
-    dispatchCommEvent('order.created', {
+    await dispatchCommEvent('order.created', {
       subject: `Recebemos seu pedido ${orderId} · TiwShirts`,
       staffSummary: `🛒 *NOVO PEDIDO ${orderId}*: R$ ${total.toFixed(2).replace('.', ',')} (${String(payment_method || 'pix').toUpperCase()}) · ${customerData.name}${validCoupon ? ` · Cupom ${validCoupon.code}` : ''}`,
       recipientPhone: customerData.phone,
@@ -586,6 +679,9 @@ module.exports = async (req, res) => {
       created_at: new Date().toISOString(),
     });
   } catch (err) {
-    return res.status(500).json({ success: false, error: err.message || 'Erro ao criar pedido' });
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      error: err.statusCode === 400 ? err.message : 'Erro interno ao criar pedido.',
+    });
   }
 };

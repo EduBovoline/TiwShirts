@@ -466,6 +466,16 @@
     const phone = document.getElementById('ck-phone').value.trim();
     const cep = document.getElementById('ck-cep').value.trim();
     const address = document.getElementById('ck-address').value.trim();
+    const lgpdEl = document.getElementById('ck-lgpd');
+    const lgpdAccepted = lgpdEl ? Boolean(lgpdEl.checked) : false;
+
+    if (!lgpdAccepted) {
+      if (errBox) {
+        errBox.textContent = 'Confirme o aceite da Política de Privacidade (LGPD) e Trocas (CDC) para finalizar o pedido.';
+        errBox.style.display = 'block';
+      }
+      return;
+    }
 
     if (cep.replace(/\D/g, '').length === 8 && !state.shippingOptions.length) {
       await window.tiwQuoteShipping('ck-cep');
@@ -498,6 +508,7 @@
           shipping: ship,
           coupon_code: state.coupon ? state.coupon.code : null,
           payment_method: state.paymentMethod,
+          lgpd_accepted: lgpdAccepted,
         }),
       });
       const data = await resp.json();

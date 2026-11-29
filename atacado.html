@@ -336,6 +336,7 @@
                 <textarea id="b2b-desc" rows="2" placeholder="Marcas que já trabalha, público da região..."></textarea>
               </div>
               <button type="submit" id="b2b-submit-btn" class="btn-primary">LIBERAR CATÁLOGO + MONTAR GRADE NO WHATSAPP →</button>
+              <div style="font-size:11px;color:var(--muted);line-height:1.45;margin-top:4px;">Ao enviar, você concorda com nossa <a href="/politicas" style="color:var(--sand);">Política de Privacidade (LGPD)</a>. Em compras interestaduais B2B, eventual DIFAL/ST na entrada estadual corre por conta do lojista destinatário.</div>
             </form>
           </div>
 
@@ -437,12 +438,22 @@
           out.innerHTML = '<span style="color:var(--danger);">Não foi possível cotar para este CEP.</span>';
           return;
         }
+        const escHtml = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         const dest = data.destination && data.destination.city ? data.destination.city + '/' + data.destination.uf : cep;
-        out.innerHTML = '<div style="margin-bottom:4px;color:var(--sand);">Caixa ' + qty + ' potes → ' + dest + ':</div>' +
-          data.options.slice(0, 3).map((o) => `<div>• <strong>${o.company} ${o.name}:</strong> <span style="color:var(--green);">${fmt(o.price)}</span> (até ${o.delivery_days}d úteis)</div>`).join('');
+        out.innerHTML = '<div style="margin-bottom:4px;color:var(--sand);">Caixa ' + Number(qty) + ' potes → ' + escHtml(dest) + ':</div>' +
+          data.options.slice(0, 3).map((o) => `<div>• <strong>${escHtml(o.company)} ${escHtml(o.name)}:</strong> <span style="color:var(--green);">${fmt(o.price)}</span> (até ${Number(o.delivery_days || 0)}d úteis)</div>`).join('');
       } catch (e) {
         out.innerHTML = '<span style="color:var(--danger);">Erro ao consultar frete.</span>';
       }
+    }
+
+    function escB2B(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function safeB2BHref(u) {
+      const s = String(u || '').trim();
+      return /^https:\/\//i.test(s) || s.startsWith('/assets/') ? s : '#';
     }
 
     async function submitB2BLead(e) {
@@ -496,14 +507,14 @@
 
         resEl.innerHTML = `
           <div class="ok-panel">
-            <h3>✓ CADASTRO REGISTRADO · ${data.protocol}</h3>
+            <h3>✓ CADASTRO REGISTRADO · ${escB2B(data.protocol)}</h3>
             <p>${isPriority
-              ? 'Perfil aprovado com prioridade para atacado independente! Seu kit de <strong>' + data.kit.total_qty + ' peças (' + fmt(data.kit.total_b2b) + ')</strong> já está pré-montado para fecharmos a grade no WhatsApp.'
+              ? 'Perfil aprovado com prioridade para atacado independente! Seu kit de <strong>' + Number(data.kit.total_qty) + ' peças (' + fmt(data.kit.total_b2b) + ')</strong> já está pré-montado para fecharmos a grade no WhatsApp.'
               : 'Cadastro recebido! Baixe abaixo a Lâmina Comercial oficial com tabela completa e política de atacado.'
             }</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              ${isPriority ? `<a href="${data.wa_url}" target="_blank" rel="noopener" class="btn-light">FECHAR GRADE NO WHATSAPP ↗</a>` : ''}
-              <a href="${data.pdf_url}" target="_blank" rel="noopener" class="btn-sand">BAIXAR LÂMINA PDF ↓</a>
+              ${isPriority ? `<a href="${escB2B(safeB2BHref(data.wa_url))}" target="_blank" rel="noopener" class="btn-light">FECHAR GRADE NO WHATSAPP ↗</a>` : ''}
+              <a href="${escB2B(safeB2BHref(data.pdf_url))}" target="_blank" rel="noopener" class="btn-sand">BAIXAR LÂMINA PDF ↓</a>
             </div>
           </div>
         `;

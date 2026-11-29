@@ -233,6 +233,16 @@
             </div>
           </div>
 
+          <div class="field">
+            <label for="ap-doc">CPF ou CNPJ <span class="muted" style="text-transform:none;">(necessário p/ saque Pix &amp; NFS-e)</span></label>
+            <input id="ap-doc" type="text" placeholder="000.000.000-00 ou 00.000.000/0001-00" />
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;font-size:11.5px;color:var(--text-dim);line-height:1.45;cursor:pointer;">
+            <input id="ap-lgpd" type="checkbox" required style="margin-top:2px;accent-color:#4ade80;" />
+            <span>Li e aceito os Termos do Programa 10+10 e a <a href="/politicas" target="_blank" style="color:var(--sand);">Política de Privacidade (LGPD)</a>, ciente de que repasses via Pix exigem documentação fiscal (MEI/PJ ou RPA).</span>
+          </label>
+
           <button type="submit" class="btn btn-green" style="width:100%;padding:13px;" id="ap-btn">Cadastrar e Garantir Meu Cupom →</button>
         </form>
 
@@ -383,7 +393,7 @@
           <div class="card">
             <div class="card-head"><div class="card-title">+ Pedir Cupom Extra</div></div>
             <div class="card-body">
-              <form onsubmit="submitExtraCoupon(event)">
+              <form onsubmit="submitExtraCoupon(event)" data-clarity-mask="true">
                 <div class="field"><label>Código Desejado *</label><input id="ex-code" required minlength="3" style="text-transform:uppercase;font-family:var(--mono);" placeholder="Ex: CAMPANHA10" /></div>
                 <div class="field"><label>Nome / Campanha *</label><input id="ex-name" required placeholder="Seu nome ou ação" /></div>
                 <div class="field"><label>WhatsApp *</label><input id="ex-wa" required placeholder="(15) 99999-9999" /></div>
@@ -540,7 +550,15 @@
       const pixKey = document.getElementById('ap-pix').value.trim();
       const email = document.getElementById('ap-email').value.trim().toLowerCase();
       const password = document.getElementById('ap-pass').value;
+      const doc = document.getElementById('ap-doc') ? document.getElementById('ap-doc').value.trim() : '';
+      const lgpdOk = Boolean(document.getElementById('ap-lgpd') && document.getElementById('ap-lgpd').checked);
       const hp = document.getElementById('ap-hp').value;
+
+      if (!lgpdOk) {
+        errEl.textContent = 'Confirme o aceite dos Termos 10+10 e da Política de Privacidade (LGPD).';
+        errEl.style.display = 'block';
+        return;
+      }
 
       const btn = document.getElementById('ap-btn');
       btn.disabled = true; btn.textContent = 'Salvando seu cadastro...';
@@ -585,6 +603,7 @@
             instagram,
             whatsapp,
             pix_key: pixKey,
+            notes: doc ? 'CPF/CNPJ: ' + doc : '',
             invite_token: inviteToken,
             website_hp: hp,
           }),
@@ -816,7 +835,7 @@
       document.getElementById('auth-view').style.display = 'none';
       document.getElementById('portal-view').style.display = 'block';
       document.getElementById('topbar-right').innerHTML = `
-        <span class="muted mono">${esc(session.email || '')}</span>
+        <span class="muted mono" data-clarity-mask="true">${esc(session.email || '')}</span>
         <button class="btn btn-sm btn-sand" onclick="loadPartnerData(true)">Atualizar ⟳</button>
         <a href="/" target="_blank" rel="noopener" class="btn btn-sm">Loja ↗</a>
         <button class="btn btn-sm" onclick="handleLogout()">Sair</button>

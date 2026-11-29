@@ -5,7 +5,7 @@
 // • Suporta cotação em tempo real (POST /api/v2/me/shipment/calculate) + Contingência inteligente por CEP/UF
 // • Suporta pré-etiqueta no carrinho do Melhor Envio com Declaração de Conteúdo / DCe (POST /api/v2/me/cart)
 
-const { setCors, parseBody, adminHeaders } = require('./_supabase');
+const { setCors, parseBody, getStaffContext } = require('./_supabase');
 
 const ORIGIN_CEP = (process.env.MELHOR_ENVIO_FROM_CEP || '18090602').replace(/\D/g, '');
 const JAR_SPEC = {
@@ -35,6 +35,7 @@ async function lookupViaCep(cep) {
   try {
     const resp = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
       headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(5000),
     });
     if (!resp.ok) return null;
     const data = await resp.json();
@@ -188,7 +189,7 @@ function buildProductsPayload(items, fallbackQty, fallbackValue) {
 
 // Calcula volume consolidado para N potes herméticos (12x18x12cm · 0.45kg cada)
 function buildConsolidatedVolume(totalQty) {
-  const qty = Math.max(1, Number(totalQty) || 1);
+  const qty = Math.min(240, Math.max(1, Math.floor(Number(totalQty) || 1)));
   if (qty === 1) {
     return [{ width: 12, height: 18, length: 12, weight: 0.45 }];
   }
@@ -245,6 +246,7 @@ async function quoteShippingOptions(params = {}) {
         method: 'POST',
         headers: getMeHeaders(token),
         body: JSON.stringify(mePayload),
+        signal: AbortSignal.timeout(7000),
       });
 
       if (meResp.ok) {
@@ -313,9 +315,12 @@ async function handleCalculate(req, res, params) {
 }
 
 async function handleAddToCart(req, res, body) {
-  const headers = adminHeaders(req);
-  if (!headers) {
+  const staff = await getStaffContext(req);
+  if (!staff) {
     return res.status(401).json({ success: false, error: 'Autenticação administrativa necessária.' });
+  }
+  if (!['admin', 'gestor_loja'].includes(staff.role)) {
+    return res.status(403).json({ success: false, error: 'Permissão insuficiente para gerar pré-etiquetas.' });
   }
 
   const token = (process.env.MELHOR_ENVIO_TOKEN || '').trim();
@@ -329,7 +334,7 @@ async function handleAddToCart(req, res, body) {
     ? body.items
     : [{ name: 'Camiseta TiwShirts (Pote Hermético)', qty: 1, unit_price: 139 }];
 
-  const totalQty = items.reduce((s, i) => s + Math.max(1, Number(i.qty || i.quantity || 1)), 0);
+  const totalQty = Math.min(240, items.reduce((s, i) => s + Math.max(1, Math.floor(Number(i.qty || i.quantity || 1))), 0));
   const totalInsurance = Number(
     items.reduce((s, i) => s + Number(i.unit_price || i.price || 139) * Math.max(1, Number(i.qty || i.quantity || 1)), 0).toFixed(2)
   );
@@ -340,7 +345,10 @@ async function handleAddToCart(req, res, body) {
   let meUser = null;
   if (token) {
     try {
-      const meResp = await fetch(`${getMeBaseUrl()}/api/v2/me`, { headers: getMeHeaders(token) });
+      const meResp = await fetch(`${getMeBaseUrl()}/api/v2/me`, {
+        headers: getMeHeaders(token),
+        signal: AbortSignal.timeout(7000),
+      });
       if (meResp.ok) meUser = await meResp.json();
     } catch (e) {}
   }
@@ -353,13 +361,13 @@ async function handleAddToCart(req, res, body) {
   const sender = {
     name: process.env.MELHOR_ENVIO_FROM_NAME || meFullName || 'TiwShirts',
     phone: (process.env.MELHOR_ENVIO_FROM_PHONE || (meUser && meUser.phone && meUser.phone.phone) || '15981512083').replace(/\D/g, ''),
-    email: process.env.MELHOR_ENVIO_FROM_EMAIL || (meUser && meUser.email) || 'edubovoline@gmail.com',
+    email: process.env.MELHOR_ENVIO_FROM_EMAIL || (meUser && meUser.email) || 'contato@tiwshirts.space',
     document: (process.env.MELHOR_ENVIO_FROM_CPF || (meUser && meUser.document) || '').replace(/\D/g, '') || undefined,
     company_document: (process.env.MELHOR_ENVIO_FROM_CNPJ || '').replace(/\D/g, '') || undefined,
     state_register: 'ISENTO',
-    address: process.env.MELHOR_ENVIO_FROM_ADDRESS || meAddr.address || 'Rua General Antunes Gurjão',
-    number: process.env.MELHOR_ENVIO_FROM_NUMBER || meAddr.number || '196',
-    district: process.env.MELHOR_ENVIO_FROM_DISTRICT || meAddr.district || 'Além Ponte',
+    address: process.env.MELHOR_ENVIO_FROM_ADDRESS || meAddr.address || '',
+    number: process.env.MELHOR_ENVIO_FROM_NUMBER || meAddr.number || 'SN',
+    district: process.env.MELHOR_ENVIO_FROM_DISTRICT || meAddr.district || '',
     city: process.env.MELHOR_ENVIO_FROM_CITY || meCity || 'Sorocaba',
     state_abbr: process.env.MELHOR_ENVIO_FROM_UF || meUf || 'SP',
     country_id: 'BR',
@@ -405,7 +413,6 @@ async function handleAddToCart(req, res, body) {
       success: false,
       token_missing: true,
       error: 'Configure a variável MELHOR_ENVIO_TOKEN na Vercel para enviar direto ao carrinho do Melhor Envio.',
-      prepared_payload: cartPayload,
     });
   }
 
@@ -414,6 +421,7 @@ async function handleAddToCart(req, res, body) {
       method: 'POST',
       headers: getMeHeaders(token),
       body: JSON.stringify(cartPayload),
+      signal: AbortSignal.timeout(8000),
     });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
@@ -421,7 +429,6 @@ async function handleAddToCart(req, res, body) {
         success: false,
         error: (data && (data.message || data.error)) || 'Melhor Envio recusou a pré-etiqueta (verifique CPF do remetente/destinatário).',
         details: data,
-        prepared_payload: cartPayload,
       });
     }
     return res.status(200).json({
@@ -439,7 +446,7 @@ async function handleAddToCart(req, res, body) {
 }
 
 module.exports = async (req, res) => {
-  setCors(res, 'GET, POST, OPTIONS');
+  setCors(res, 'GET, POST, OPTIONS', req);
   if (req.method === 'OPTIONS') return res.status(204).end();
 
   try {

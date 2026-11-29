@@ -13,6 +13,7 @@ const {
   anonHeaders,
   serviceOrAnonHeaders,
   getStaffContext,
+  assertSafeHttpsUrl,
   parseBody,
   sbFetch,
   isMissingTableError,
@@ -45,10 +46,12 @@ module.exports = async (req, res) => {
       }
 
       if (kind === 'order') {
-        if (!code.startsWith('TIW-') || contact.replace(/\D/g, '').length < 4) {
+        const digitsCount = contact.replace(/\D/g, '').length;
+        const isEmailLookup = contact.includes('@') && contact.includes('.');
+        if (!code.startsWith('TIW-') || (!isEmailLookup && digitsCount < 4)) {
           return res.status(400).json({
             success: false,
-            error: 'Informe o código do pedido (ex: TIW-XXXX-XXXX) e os últimos 4 dígitos do seu WhatsApp ou CPF.',
+            error: 'Informe o código do pedido (ex: TIW-XXXX-XXXX) e seu e-mail ou últimos 4 dígitos do WhatsApp/CPF.',
           });
         }
         const ordRes = await sbFetch(
@@ -102,15 +105,40 @@ module.exports = async (req, res) => {
       }
 
       if (kind === 'b2b') {
+        const digitsContact = contact.replace(/\D/g, '');
+        const isEmailLookup = contact.includes('@') && contact.includes('.');
+        if (!code || (!isEmailLookup && digitsContact.length < 4)) {
+          return res.status(400).json({
+            success: false,
+            error: 'Informe o protocolo B2B e o e-mail ou os 4 últimos dígitos do WhatsApp cadastrado.',
+          });
+        }
         const b2bRes = await sbFetch(
-          `/rest/v1/tiw_b2b_leads?protocol=eq.${encodeURIComponent(code)}&select=protocol,loja,cidade,stage,created_at&limit=1`,
+          `/rest/v1/tiw_b2b_leads?protocol=eq.${encodeURIComponent(code)}&select=protocol,loja,cidade,stage,email,zap,created_at&limit=1`,
           { headers: serviceOrAnonHeaders() }
         );
         const lead = b2bRes.ok && Array.isArray(b2bRes.data) ? b2bRes.data[0] : null;
         if (!lead) {
           return res.status(404).json({ success: false, error: 'Protocolo B2B não localizado.' });
         }
-        return res.status(200).json({ success: true, b2b: lead });
+        const zapDigits = String(lead.zap || '').replace(/\D/g, '');
+        const leadEmail = String(lead.email || '').toLowerCase().trim();
+        const verified =
+          (digitsContact.length >= 4 && zapDigits.endsWith(digitsContact.slice(-4))) ||
+          (isEmailLookup && leadEmail && leadEmail === contact);
+        if (!verified) {
+          return res.status(403).json({ success: false, error: 'Os dados de verificação não conferem com este protocolo B2B.' });
+        }
+        return res.status(200).json({
+          success: true,
+          b2b: {
+            protocol: lead.protocol,
+            loja: lead.loja,
+            cidade: lead.cidade,
+            stage: lead.stage,
+            created_at: lead.created_at,
+          },
+        });
       }
 
       return res.status(400).json({ success: false, error: 'Tipo de consulta inválido.' });
@@ -337,8 +365,8 @@ module.exports = async (req, res) => {
             subject: body.subject || 'Teste de Automação · TiwShirts Command Center',
             staffSummary: body.message || `Disparo de teste acionado por ${staff.email} em ${new Date().toLocaleString('pt-BR')}.`,
             defaultMessage: body.message || 'Teste de comunicação automática TiwShirts funcionando!',
-            recipientPhone: body.phone || '',
-            recipientEmail: body.email || staff.email,
+            recipientPhone: staff.isAdmin ? (body.phone || '') : '',
+            recipientEmail: staff.isAdmin ? (body.email || staff.email) : staff.email,
             vars: body.vars || { name: staff.name },
           },
           { headers: staff.headers }
@@ -432,6 +460,12 @@ module.exports = async (req, res) => {
         if (!slug || !body.name || !body.destination_url) {
           return res.status(400).json({ success: false, error: 'Informe nome e URL de destino do parceiro.' });
         }
+        let safeDestinationUrl = '';
+        try {
+          safeDestinationUrl = assertSafeHttpsUrl(body.destination_url);
+        } catch (urlErr) {
+          return res.status(400).json({ success: false, error: 'URL de destino inválida: use https:// público.' });
+        }
         const ins = await sbFetch('/rest/v1/tiw_partners', {
           method: 'POST',
           headers: { ...staff.headers, Prefer: 'return=representation' },
@@ -444,7 +478,7 @@ module.exports = async (req, res) => {
             credentials: String(body.credentials || '').trim(),
             city_uf: String(body.city_uf || 'Brasil (Online)').trim(),
             revenue_model: body.revenue_model || 'parceria_institucional',
-            destination_url: String(body.destination_url).trim(),
+            destination_url: safeDestinationUrl,
             whatsapp: String(body.whatsapp || '').trim(),
             human_approved: true,
             is_active: true,
@@ -475,6 +509,9 @@ module.exports = async (req, res) => {
     // 6. B2B PIPELINE STAGE UPDATE (Gestor da Loja / Admin)
     // =========================================================================
     if (scope === 'b2b' && req.method === 'PATCH') {
+      if (!['admin', 'gestor_loja', 'gestor_marca'].includes(staff.role)) {
+        return res.status(403).json({ success: false, error: 'Permissão insuficiente para atualizar leads B2B.' });
+      }
       const body = parseBody(req);
       if (!body.protocol) return res.status(400).json({ success: false, error: 'protocol obrigatório.' });
       const patch = {};

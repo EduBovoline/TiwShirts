@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>TiwShirts — Central do Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -226,7 +227,7 @@
       <div id="login-error" class="err-box" style="display:none;"></div>
       <div class="field">
         <label for="login-email">E-mail</label>
-        <input id="login-email" type="email" required value="edubovoline@gmail.com" autocomplete="email" />
+        <input id="login-email" type="email" required placeholder="seu-email@tiwshirts.space" autocomplete="email" />
       </div>
       <div class="field">
         <label for="login-pass">Senha</label>
@@ -1095,6 +1096,16 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function escJsAttr(str) {
+      return String(str == null ? '' : str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/[\r\n]+/g, ' ');
+    }
+
     function fmtMoney(val) {
       return 'R$ ' + Number(val || 0).toFixed(2).replace('.', ',');
     }
@@ -1431,28 +1442,28 @@
         actions.push({
           title: `Solicitação de cupom ${r.requested_code} (${r.partner_name})`,
           sub: `Portal /parceiros · WhatsApp: ${r.whatsapp} · Pix: ${r.pix_key}`,
-          btns: `<button class="btn btn-primary btn-xs" onclick="approvePartnerRequest(${r.id}, '${esc(r.requested_code)}')">Aprovar 10+10</button> <button class="btn btn-danger btn-xs" onclick="rejectPartnerRequest(${r.id}, '${esc(r.requested_code)}')">Recusar</button>`,
+          btns: `<button class="btn btn-primary btn-xs" onclick="approvePartnerRequest(${Number(r.id)}, '${escJsAttr(r.requested_code)}')">Aprovar 10+10</button> <button class="btn btn-danger btn-xs" onclick="rejectPartnerRequest(${Number(r.id)}, '${escJsAttr(r.requested_code)}')">Recusar</button>`,
         });
       });
       toShipOrders.forEach((o) => {
         actions.push({
           title: `Separar/Enviar pedido ${o.order_id} (${(o.customer && o.customer.name) || 'Cliente'})`,
           sub: `${fmtMoney(o.total)} · Status: ${(STATUS_MAP[o.status] || {}).label || o.status}`,
-          btns: `<button class="btn btn-primary btn-xs" onclick="openOrderDrawer('${esc(o.order_id)}')">Abrir Pedido →</button>`,
+          btns: `<button class="btn btn-primary btn-xs" onclick="openOrderDrawer('${escJsAttr(o.order_id)}')">Abrir Pedido →</button>`,
         });
       });
       unpaidOrders.slice(0, 5).forEach((o) => {
         actions.push({
           title: `Confirmar pagamento de ${o.order_id} (${(o.customer && o.customer.name) || 'Cliente'})`,
           sub: `${fmtMoney(o.total)} via ${String(o.payment_method || 'pix').toUpperCase()} · ${fmtDate(o.created_at)}`,
-          btns: `<button class="btn btn-primary btn-xs" onclick="updateOrderStatus('${esc(o.order_id)}','pago')">Marcar Pago</button> <button class="btn btn-xs" onclick="openOrderDrawer('${esc(o.order_id)}')">Detalhes</button>`,
+          btns: `<button class="btn btn-primary btn-xs" onclick="updateOrderStatus('${escJsAttr(o.order_id)}','pago')">Marcar Pago</button> <button class="btn btn-xs" onclick="openOrderDrawer('${escJsAttr(o.order_id)}')">Detalhes</button>`,
         });
       });
       partnersWithPending.forEach((c) => {
         actions.push({
           title: `Pagar comissão de ${c.partner_name} (${c.code})`,
           sub: `Pendente: ${fmtMoney(c.commission_pending)} · Pix: ${c.partner_pix || 'Não cadastrado'}`,
-          btns: `${c.partner_pix ? `<button class="btn btn-xs" onclick="copyText('${esc(c.partner_pix)}','Pix copiado!')">Copiar Pix</button>` : ''} <button class="btn btn-sand btn-xs" onclick="settleCouponCommissions('${esc(c.code)}', ${c.commission_pending})">Quitar</button>`,
+          btns: `${c.partner_pix ? `<button class="btn btn-xs" onclick="copyText('${escJsAttr(c.partner_pix)}','Pix copiado!')">Copiar Pix</button>` : ''} <button class="btn btn-sand btn-xs" onclick="settleCouponCommissions('${escJsAttr(c.code)}', ${Number(c.commission_pending || 0)})">Quitar</button>`,
         });
       });
 
@@ -1653,13 +1664,13 @@
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <input id="od-tracking" type="text" placeholder="Código de rastreio (ex: BR123456789)" style="flex:1;background:var(--bg);border:1px solid var(--border-strong);color:var(--text);padding:7px 10px;border-radius:6px;font-size:12px;font-family:var(--mono);" />
-            <button class="btn btn-sand btn-xs" onclick="sendTrackingWa('${esc(o.order_id)}','${esc(cust.name || '')}','${esc(phone)}')">Enviar Rastreio ↗</button>
+            <button class="btn btn-sand btn-xs" onclick="sendTrackingWa('${escJsAttr(o.order_id)}','${escJsAttr(cust.name || '')}','${escJsAttr(phone)}')">Enviar Rastreio ↗</button>
           </div>
         </div>
       `;
 
       document.getElementById('od-foot').innerHTML = `
-        <button class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="deleteOrder('${esc(o.order_id)}')">Excluir Pedido</button>
+        <button class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="deleteOrder('${escJsAttr(o.order_id)}')">Excluir Pedido</button>
         <button class="btn btn-sm" onclick="closeOrderDrawer()">Fechar</button>
       `;
     }
@@ -1821,7 +1832,7 @@
           </td>
           <td>
             <div style="font-weight:600;">${esc(c.partner_name)}</div>
-            <div class="muted">Pix: ${esc(c.partner_pix || '—')} ${c.partner_pix ? `<button class="btn-ghost btn-xs" onclick="copyText('${esc(c.partner_pix)}','Pix copiado!')" title="Copiar Pix">⧉</button>` : ''}</div>
+            <div class="muted">Pix: ${esc(c.partner_pix || '—')} ${c.partner_pix ? `<button class="btn-ghost btn-xs" onclick="copyText('${escJsAttr(c.partner_pix)}','Pix copiado!')" title="Copiar Pix">⧉</button>` : ''}</div>
             ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}
           </td>
           <td class="mono" style="font-size:11.5px;">
@@ -1840,12 +1851,12 @@
           <td class="money-green">${fmtMoney(c.commission_paid)}</td>
           <td>
             <div class="actions-row">
-              <button class="btn btn-xs" onclick="copyText('${esc(c.share_url)}','Link copiado!')">Link</button>
+              <button class="btn btn-xs" onclick="copyText('${escJsAttr(c.share_url)}','Link copiado!')">Link</button>
               <a href="${esc(waUrl)}" target="_blank" rel="noopener" class="btn btn-sand btn-xs">WhatsApp ↗</a>
-              <button class="btn btn-xs" onclick="openCouponModal(${c.id})">Editar</button>
-              <button class="btn btn-xs" onclick="toggleCouponActive(${c.id}, ${!c.active})">${c.active ? 'Pausar' : 'Ativar'}</button>
-              ${c.commission_pending > 0 ? `<button class="btn btn-primary btn-xs" onclick="settleCouponCommissions('${esc(c.code)}', ${c.commission_pending})">Quitar</button>` : ''}
-              <button class="btn btn-danger btn-xs" onclick="deleteCoupon(${c.id}, '${esc(c.code)}')">✕</button>
+              <button class="btn btn-xs" onclick="openCouponModal(${Number(c.id)})">Editar</button>
+              <button class="btn btn-xs" onclick="toggleCouponActive(${Number(c.id)}, ${!c.active})">${c.active ? 'Pausar' : 'Ativar'}</button>
+              ${c.commission_pending > 0 ? `<button class="btn btn-primary btn-xs" onclick="settleCouponCommissions('${escJsAttr(c.code)}', ${Number(c.commission_pending || 0)})">Quitar</button>` : ''}
+              <button class="btn btn-danger btn-xs" onclick="deleteCoupon(${Number(c.id)}, '${escJsAttr(c.code)}')">✕</button>
             </div>
           </td>
         </tr>`;
@@ -2027,8 +2038,8 @@
           </div>
           <div class="actions-row">
             ${r.status === 'pendente'
-              ? `<button class="btn btn-primary btn-xs" onclick="approvePartnerRequest(${r.id}, '${esc(r.requested_code)}')">Aprovar 10+10</button>
-                 <button class="btn btn-danger btn-xs" onclick="rejectPartnerRequest(${r.id}, '${esc(r.requested_code)}')">Recusar</button>`
+              ? `<button class="btn btn-primary btn-xs" onclick="approvePartnerRequest(${Number(r.id)}, '${escJsAttr(r.requested_code)}')">Aprovar 10+10</button>
+                 <button class="btn btn-danger btn-xs" onclick="rejectPartnerRequest(${Number(r.id)}, '${escJsAttr(r.requested_code)}')">Recusar</button>`
               : (r.status === 'aprovado' ? `<a href="${esc(waApproved)}" target="_blank" rel="noopener" class="btn btn-sand btn-xs">Avisar WhatsApp ↗</a>` : '')}
           </div>
         </div>`;
@@ -2338,8 +2349,8 @@
             <div class="action-item-sub">${esc(p.partner_email)} · Pix: <code>${esc(p.pix_key)}</code></div>
           </div>
           <div class="actions-row">
-            <button class="btn btn-xs" onclick="copyText('${esc(p.pix_key)}', 'Chave Pix copiada!')">Copiar Pix</button>
-            <button class="btn btn-primary btn-xs" onclick="payPayoutRequest(${p.id}, '${esc(p.coupon_code)}', ${p.amount})">Confirmar Pix Pago</button>
+            <button class="btn btn-xs" onclick="copyText('${escJsAttr(p.pix_key)}', 'Chave Pix copiada!')">Copiar Pix</button>
+            <button class="btn btn-primary btn-xs" onclick="payPayoutRequest(${Number(p.id)}, '${escJsAttr(p.coupon_code)}', ${Number(p.amount || 0)})">Confirmar Pix Pago</button>
           </div>
         </div>
       `).join('');

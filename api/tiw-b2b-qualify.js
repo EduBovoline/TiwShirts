@@ -8,7 +8,8 @@
 const {
   WHATSAPP_TIW,
   setCors,
-  anonHeaders,
+  serviceOrAnonHeaders,
+  randomCode,
   parseBody,
   sbFetch,
 } = require('./_supabase');
@@ -73,6 +74,7 @@ async function evaluateStoreWithJev(storeState) {
         Authorization: `Bearer ${apiKey}`,
         'User-Agent': 'TiwShirts-B2BEngine/2.0',
       },
+      signal: AbortSignal.timeout(5000),
       body: JSON.stringify({
         model: 'jev-latest',
         state: storeState,
@@ -206,14 +208,14 @@ module.exports = async (req, res) => {
         : Promise.resolve(null),
     ]);
 
-    const protocol = 'TIW-B2B-' + Date.now().toString(36).toUpperCase().slice(-5);
+    const protocol = 'TIW-B2B-' + randomCode(3);
     const lojaLabel = `${loja}${instagram ? ' (' + instagram + ')' : ''} [${jevResult.tier === 'QUALIFICADO_PRIORITARIO' ? 'JEV ★' : 'JEV'} ${jevResult.score_compra}/2 · ${totalQty}pç R$ ${totalB2B.toFixed(0)}]`;
 
     // 2. Grava no Supabase (tiw_b2b_leads) para aparecer no /admin → Atacado B2B
     try {
-      await sbFetch('/rest/v1/tiw_b2b_leads', {
+      const dbRes = await sbFetch('/rest/v1/tiw_b2b_leads', {
         method: 'POST',
-        headers: anonHeaders({ Prefer: 'return=minimal' }),
+        headers: serviceOrAnonHeaders({ Prefer: 'return=minimal' }),
         body: {
           protocol,
           nome,
@@ -223,7 +225,10 @@ module.exports = async (req, res) => {
           email,
         },
       });
-    } catch (e) {}
+      if (!dbRes.ok) console.error('Erro ao gravar lead B2B:', dbRes.status);
+    } catch (e) {
+      console.error('Exceção ao gravar lead B2B:', e.message);
+    }
 
     const kitLines = [];
     if (qC > 0) kitLines.push(`• ${qC}x Clássica 30.1 (R$ 69) = R$ ${(qC * 69).toFixed(2).replace('.', ',')}`);
@@ -247,7 +252,7 @@ module.exports = async (req, res) => {
         `Quero escolher as estampas e tamanhos da grade livre!`
     );
 
-    dispatchCommEvent('b2b.qualified', {
+    await dispatchCommEvent('b2b.qualified', {
       subject: `Novo Lead Atacado B2B · ${loja} (${protocol})`,
       staffSummary: `▣ *LEAD ATACADO B2B* (${jevResult.tier}): *${loja}* (${cidade}) · ${totalQty} peças = R$ ${totalB2B.toFixed(2).replace('.', ',')} · Resp: ${nome} (${zap})`,
       recipientPhone: zap,

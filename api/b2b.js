@@ -4,31 +4,35 @@
 const {
   WHATSAPP_TIW,
   setCors,
-  anonHeaders,
-  adminHeaders,
+  serviceOrAnonHeaders,
+  getStaffContext,
+  randomCode,
   parseBody,
   sbFetch,
 } = require('./_supabase');
 
 module.exports = async (req, res) => {
-  setCors(res, 'GET, POST, OPTIONS');
+  setCors(res, 'GET, POST, OPTIONS', req);
   if (req.method === 'OPTIONS') return res.status(204).end();
 
-  // GET: Consultar leads registrados no painel (somente admin autenticado)
+  // GET: Consultar leads registrados no painel (somente equipe autorizada)
   if (req.method === 'GET') {
-    const headers = adminHeaders(req);
-    if (!headers) {
+    const staff = await getStaffContext(req);
+    if (!staff) {
       return res.status(401).json({ success: false, error: 'Autenticação administrativa necessária.' });
     }
+    if (!['admin', 'gestor_loja', 'gestor_marca'].includes(staff.role)) {
+      return res.status(403).json({ success: false, error: 'Permissão insuficiente para consultar leads B2B.' });
+    }
     try {
-      const result = await sbFetch('/rest/v1/tiw_b2b_leads?select=*&order=created_at.desc', { headers });
+      const result = await sbFetch('/rest/v1/tiw_b2b_leads?select=*&order=created_at.desc', { headers: staff.headers });
       if (!result.ok) {
         const status = result.status === 401 || result.status === 403 ? result.status : 500;
         return res.status(status).json({ success: false, error: 'Erro ao consultar leads B2B.' });
       }
       return res.status(200).json({ success: true, leads: Array.isArray(result.data) ? result.data : [] });
     } catch (e) {
-      return res.status(500).json({ success: false, error: e.message });
+      return res.status(500).json({ success: false, error: 'Erro interno ao consultar leads B2B.' });
     }
   }
 
@@ -38,25 +42,26 @@ module.exports = async (req, res) => {
 
   try {
     const body = parseBody(req);
-    const protocol = 'B2B-' + Date.now().toString(36).toUpperCase().slice(-5);
+    const nome = String(body.nome || '').trim();
+    const loja = String(body.loja || '').trim();
+    const cidade = String(body.cidade || '').trim();
+    const email = String(body.email || '').trim();
+    const zap = String(body.zap || '').trim();
 
-    const leadData = {
-      protocol,
-      nome: (body.nome || '').trim(),
-      loja: (body.loja || '').trim(),
-      cidade: (body.cidade || '').trim(),
-      email: (body.email || '').trim(),
-      zap: (body.zap || '').trim(),
-    };
+    if (!nome || !loja || (!email && !zap)) {
+      return res.status(400).json({ success: false, error: 'Informe nome, loja e WhatsApp ou e-mail para cadastro B2B.' });
+    }
 
-    try {
-      await sbFetch('/rest/v1/tiw_b2b_leads', {
-        method: 'POST',
-        headers: anonHeaders({ Prefer: 'return=minimal' }),
-        body: leadData,
-      });
-    } catch (dbErr) {
-      console.error('Erro ao gravar lead no Supabase:', dbErr);
+    const protocol = 'B2B-' + randomCode(3);
+    const leadData = { protocol, nome, loja, cidade, email, zap };
+
+    const dbRes = await sbFetch('/rest/v1/tiw_b2b_leads', {
+      method: 'POST',
+      headers: serviceOrAnonHeaders({ Prefer: 'return=minimal' }),
+      body: leadData,
+    });
+    if (!dbRes.ok) {
+      console.error('Erro ao gravar lead B2B:', dbRes.status);
     }
 
     const waText = encodeURIComponent(

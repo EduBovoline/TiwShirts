@@ -5,7 +5,7 @@
 // 3. WhatsApp API Webhook (Evolution API / Z-API / n8n / Make) + Deep-link 1-clique
 // 4. Resend Transactional Email API (confirmações p/ clientes, afiliados, B2B e equipe)
 
-const { WHATSAPP_TIW, anonHeaders, serviceOrAnonHeaders, sbFetch } = require('./_supabase');
+const { WHATSAPP_TIW, anonHeaders, serviceOrAnonHeaders, sbFetch, escapeHtml, assertSafeHttpsUrl } = require('./_supabase');
 
 const DEFAULT_TEMPLATES = {
   'order.created':
@@ -66,11 +66,11 @@ async function loadCommConfig(authHeaders) {
   };
 }
 
-async function recordCommLog(entry) {
+async function recordCommLog(entry, authHeaders) {
   try {
     await sbFetch('/rest/v1/tiw_comm_logs', {
       method: 'POST',
-      headers: anonHeaders({ Prefer: 'return=minimal' }),
+      headers: authHeaders || serviceOrAnonHeaders({ Prefer: 'return=minimal' }),
       body: {
         event_type: entry.event_type || 'system',
         channel: entry.channel || 'internal',
@@ -82,6 +82,15 @@ async function recordCommLog(entry) {
       },
     });
   } catch {}
+}
+
+function isAutoNotifyEnabled(cfg, eventType) {
+  const ev = String(eventType || '').toLowerCase();
+  if (ev.startsWith('order.')) return cfg.auto_notify_orders;
+  if (ev.startsWith('affiliate.')) return cfg.auto_notify_affiliates;
+  if (ev.startsWith('b2b.')) return cfg.auto_notify_b2b;
+  if (ev.startsWith('indica.')) return cfg.auto_notify_indica;
+  return true;
 }
 
 async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
@@ -98,70 +107,100 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
     ? `https://wa.me/${recipientPhone}?text=${encodeURIComponent(customerMessage)}`
     : `https://wa.me/${WHATSAPP_TIW}?text=${encodeURIComponent(customerMessage)}`;
 
+  if (!isAutoNotifyEnabled(cfg, eventType)) {
+    return {
+      message: customerMessage,
+      wa_url: waDirectUrl,
+      skipped: true,
+    };
+  }
+
+  const logHeaders = serviceOrAnonHeaders({ Prefer: 'return=minimal' });
   const dispatches = [];
 
-  // 1. Alerta operacional no Telegram (se configurado)
+  // 1. Alerta operacional no Telegram (HTML escapado para evitar injection)
   if (cfg.telegram_bot_token && cfg.telegram_chat_id) {
     dispatches.push(
       fetch(`https://api.telegram.org/bot${cfg.telegram_bot_token}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(5000),
         body: JSON.stringify({
           chat_id: cfg.telegram_chat_id,
-          text: `🟢 *TiwShirts Ops*\n${staffSummary}`,
-          parse_mode: 'Markdown',
+          text: `🟢 <b>TiwShirts Ops</b>\n${escapeHtml(staffSummary)}`,
+          parse_mode: 'HTML',
         }),
       })
         .then((r) =>
-          recordCommLog({
-            event_type: eventType,
-            channel: 'telegram',
-            recipient: cfg.telegram_chat_id,
-            subject,
-            message_preview: staffSummary,
-            status: r.ok ? 'sent' : 'failed',
-          })
+          recordCommLog(
+            {
+              event_type: eventType,
+              channel: 'telegram',
+              recipient: cfg.telegram_chat_id,
+              subject,
+              message_preview: staffSummary,
+              status: r.ok ? 'sent' : 'failed',
+            },
+            logHeaders
+          )
         )
         .catch(() => {})
     );
   }
 
-  // 2. Alerta operacional no Discord (se configurado)
+  // 2. Alerta operacional no Discord (validado anti-SSRF)
   if (cfg.discord_webhook_url) {
-    dispatches.push(
-      fetch(cfg.discord_webhook_url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: 'TiwShirts Command Center',
-          content: `**${subject}**\n${staffSummary}`,
-        }),
-      })
-        .then((r) =>
-          recordCommLog({
-            event_type: eventType,
-            channel: 'discord',
-            recipient: 'discord_webhook',
-            subject,
-            message_preview: staffSummary,
-            status: r.ok ? 'sent' : 'failed',
-          })
-        )
-        .catch(() => {})
-    );
+    try {
+      const safeDiscordUrl = assertSafeHttpsUrl(cfg.discord_webhook_url, {
+        allowedHosts: ['discord.com', 'discordapp.com'],
+      });
+      dispatches.push(
+        fetch(safeDiscordUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(5000),
+          body: JSON.stringify({
+            username: 'TiwShirts Command Center',
+            content: `**${subject}**\n${staffSummary}`,
+          }),
+        })
+          .then((r) =>
+            recordCommLog(
+              {
+                event_type: eventType,
+                channel: 'discord',
+                recipient: 'discord_webhook',
+                subject,
+                message_preview: staffSummary,
+                status: r.ok ? 'sent' : 'failed',
+              },
+              logHeaders
+            )
+          )
+          .catch(() => {})
+      );
+    } catch {}
   }
 
-  // 3. Disparo automático de WhatsApp via Webhook (Evolution API / Z-API / n8n / Make)
-  if (cfg.whatsapp_webhook_url && recipientPhone && customerMessage) {
+  // 3. Disparo automático de WhatsApp via Webhook (validado anti-SSRF) + Fila 1-clique
+  let safeWaHook = '';
+  if (cfg.whatsapp_webhook_url) {
+    try {
+      safeWaHook = assertSafeHttpsUrl(cfg.whatsapp_webhook_url);
+    } catch {}
+  }
+
+  if (safeWaHook && recipientPhone && customerMessage) {
     const waHeaders = { 'Content-Type': 'application/json' };
     if (cfg.whatsapp_webhook_token) {
       waHeaders.Authorization = `Bearer ${cfg.whatsapp_webhook_token}`;
       waHeaders.apikey = cfg.whatsapp_webhook_token;
     }
     dispatches.push(
-      fetch(cfg.whatsapp_webhook_url, {
+      fetch(safeWaHook, {
         method: 'POST',
         headers: waHeaders,
+        signal: AbortSignal.timeout(5000),
         body: JSON.stringify({
           event: eventType,
           number: recipientPhone,
@@ -172,41 +211,56 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
         }),
       })
         .then((r) =>
-          recordCommLog({
-            event_type: eventType,
-            channel: 'whatsapp_api',
-            recipient: recipientPhone,
-            subject,
-            message_preview: customerMessage,
-            status: r.ok ? 'sent' : 'failed',
-          })
+          recordCommLog(
+            {
+              event_type: eventType,
+              channel: 'whatsapp_api',
+              recipient: recipientPhone,
+              subject,
+              message_preview: customerMessage,
+              status: r.ok ? 'sent' : 'failed',
+            },
+            logHeaders
+          )
         )
         .catch(() => {})
     );
   } else if (recipientPhone && customerMessage) {
     // Registra na fila inteligente de 1-clique do WhatsApp no Command Center
     dispatches.push(
-      recordCommLog({
-        event_type: eventType,
-        channel: 'whatsapp_fila',
-        recipient: recipientPhone,
-        subject,
-        message_preview: customerMessage,
-        status: 'queued_manual',
-        metadata: { wa_url: waDirectUrl },
-      })
+      recordCommLog(
+        {
+          event_type: eventType,
+          channel: 'whatsapp_fila',
+          recipient: recipientPhone,
+          subject,
+          message_preview: customerMessage,
+          status: 'queued_manual',
+          metadata: { wa_url: waDirectUrl },
+        },
+        logHeaders
+      )
     );
   }
 
-  // 4. E-mail Transacional via Resend API (se RESEND_API_KEY configurado)
+  // 4. E-mail Transacional via Resend API (HTML escapado contra XSS/Injection)
   if (cfg.resend_api_key && (recipientEmail || cfg.notify_admin_email)) {
     const toList = recipientEmail ? [recipientEmail] : [cfg.notify_admin_email];
+    let safeActionUrl = '';
+    if (vars.action_url) {
+      try {
+        safeActionUrl = assertSafeHttpsUrl(vars.action_url, {
+          allowedHosts: ['tiwshirts.space', 'www.tiwshirts.space', 'checkout.infinitepay.io', 'wa.me'],
+        });
+      } catch {}
+    }
+
     const htmlBody = `
       <div style="font-family:Inter,Arial,sans-serif;background:#0a0a0c;color:#f4f4f5;padding:28px;border-radius:12px;max-width:560px;margin:0 auto;">
         <div style="font-family:monospace;color:#4ade80;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;">TIWSHIRTS · COMUNICAÇÃO OFICIAL</div>
-        <h2 style="margin:0 0 14px;font-size:20px;color:#ffffff;">${subject}</h2>
-        <p style="line-height:1.6;color:#d4d4d8;white-space:pre-line;">${customerMessage || staffSummary}</p>
-        ${vars.action_url ? `<p style="margin-top:20px;"><a href="${vars.action_url}" style="display:inline-block;padding:11px 18px;background:#2D5A27;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">Acessar Agora →</a></p>` : ''}
+        <h2 style="margin:0 0 14px;font-size:20px;color:#ffffff;">${escapeHtml(subject)}</h2>
+        <p style="line-height:1.6;color:#d4d4d8;white-space:pre-line;">${escapeHtml(customerMessage || staffSummary)}</p>
+        ${safeActionUrl ? `<p style="margin-top:20px;"><a href="${escapeHtml(safeActionUrl)}" style="display:inline-block;padding:11px 18px;background:#2D5A27;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">Acessar Agora →</a></p>` : ''}
         <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0 12px;" />
         <small style="color:#71717a;">TiwShirts · Sorocaba/SP · https://tiwshirts.space</small>
       </div>
@@ -218,6 +272,7 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
           Authorization: `Bearer ${cfg.resend_api_key}`,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(5000),
         body: JSON.stringify({
           from: cfg.email_from,
           to: toList,
@@ -227,14 +282,17 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
         }),
       })
         .then((r) =>
-          recordCommLog({
-            event_type: eventType,
-            channel: 'email',
-            recipient: toList.join(','),
-            subject,
-            message_preview: customerMessage || staffSummary,
-            status: r.ok ? 'sent' : 'failed',
-          })
+          recordCommLog(
+            {
+              event_type: eventType,
+              channel: 'email',
+              recipient: toList.join(','),
+              subject,
+              message_preview: customerMessage || staffSummary,
+              status: r.ok ? 'sent' : 'failed',
+            },
+            logHeaders
+          )
         )
         .catch(() => {})
     );
