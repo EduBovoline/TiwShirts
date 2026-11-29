@@ -135,7 +135,10 @@
         <div id="p-stock-badge" class="stock-badge stock-pre">Consultando estoque...</div>
       </div>
 
-      <button type="button" id="p-buy-btn" class="cta-primary" onclick="tiwOpenCheckout()">COMPRAR · PIX OU ATÉ 12X →</button>
+      <div class="p-btn-row">
+        <button type="button" id="p-buy-btn" class="cta-primary" onclick="tiwOpenCheckout(true)">COMPRAR · PIX OU ATÉ 12X →</button>
+        <button type="button" class="btn-outline-add" onclick="tiwAddToCart()">+ SACOLA</button>
+      </div>
 
       <!-- SIMULADOR DE FRETE MELHOR ENVIO -->
       <div class="ship-box">
@@ -240,10 +243,10 @@
   </footer>
 
   <!-- MODAL CHECKOUT NATIVO -->
-  <div id="ck-overlay" class="ck-overlay" onclick="if(event.target===this) tiwCloseCheckout()">
+  <div id="ck-overlay" class="ck-overlay" role="dialog" aria-modal="true" aria-labelledby="ck-modal-title" onclick="if(event.target===this) tiwCloseCheckout()">
     <div class="ck-box">
       <div class="ck-head">
-        <h3>Finalizar Pedido · TiwShirts</h3>
+        <h3 id="ck-modal-title">Finalizar Pedido · TiwShirts</h3>
         <button type="button" class="ck-close" onclick="tiwCloseCheckout()">✕ FECHAR</button>
       </div>
 
@@ -274,15 +277,12 @@
           </div>
           <input id="ck-address" type="text" required placeholder="Rua, número, complemento, bairro, cidade/UF *" />
 
-          <div class="pay-toggle">
-            <button type="button" id="ck-pay-pix" class="pay-opt active" onclick="tiwSelectPayMethod('pix')">⚡ PIX INSTANTÂNEO</button>
-            <button type="button" id="ck-pay-card" class="pay-opt" onclick="tiwSelectPayMethod('card')">💳 CARTÃO (ATÉ 12X)</button>
-          </div>
+          <div class="ip-badge">⚡ Pix Taxa Zero ou Cartão até 12x · Checkout Seguro InfinitePay</div>
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#A1A1AA;line-height:1.45;margin:4px 0;cursor:pointer;">
             <input id="ck-lgpd" type="checkbox" required style="margin-top:2px;accent-color:#4ade80;" />
             <span>Li e concordo com a <a href="/politicas" target="_blank" style="color:#C5A880;">Política de Privacidade (LGPD)</a> e os Termos de Troca (7 dias CDC).</span>
           </label>
-          <button type="submit" id="ck-submit-btn" class="btn-green" style="width:100%;">PAGAR E FINALIZAR PEDIDO →</button>
+          <button type="submit" id="ck-submit-btn" class="btn-green" style="width:100%;">PAGAR NA INFINITEPAY (PIX OU CARTÃO 12X) →</button>
         </form>
       </div>
 
@@ -290,9 +290,12 @@
     </div>
   </div>
 
+  <button type="button" id="p-float-cart" class="p-float-cart" onclick="tiwOpenCheckout(false)" aria-label="Abrir sacola de compras">🛒 SACOLA <span id="p-float-cart-count">0</span></button>
+
   <div id="p-toast" class="p-toast"></div>
 
   <script>window.TIW_PRODUCT = {"id":"sugiro","slug":"sugiro-maconha","name":"Sugiro Maconha (se informar sobre)","tagRight":"CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3","seoKeywords":"camiseta sugiro maconha, camiseta streetwear preta, algodão 30.1, suedine 220g","thumb":"assets/sugiromaconha-1.jpeg","desc":"Menos pânico moral e mais leitura. O problema nunca foi a planta, sempre foi a falta de repertório de quem julga sem ler uma linha. Lettering rascunhado à mão sobre malha preta, disponível na Clássica 30.1, na OverHeavy Suedine 220g e na OverLight Extra G.","images":["assets/sugiromaconha-1.jpeg","assets/sugiromaconha-2.jpeg","assets/sugiromaconha-6.jpeg","assets/sugiromaconha-7.jpeg","assets/pote-shoot-vert-1.webp"],"variants":[{"lineId":"pf","colorId":"preto","price":139,"fit":"Linha Clássica 30.1 Preta (P ao GG)"},{"lineId":"casca","colorId":"preto","price":179,"fit":"Linha OverHeavy Suedine 220g Preta (P ao GG)"},{"lineId":"espacoso","colorId":"preto","price":179,"fit":"Linha OverLight Extra G Preta (G1 ao G3)"}]};</script>
+  <script src="/assets/tiw-cart.js" defer></script>
   <script src="/assets/product-page.js" defer></script>
 </body>
 </html>

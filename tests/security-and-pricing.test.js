@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const {
   escapeHtml,
@@ -124,4 +126,11 @@ test('POST /api/orders rejeita SKU adulterado (R$ 0,01), falta de aceite LGPD e 
     resWebhook
   );
   assert.equal(resWebhook.statusCode, 401);
+});
+
+test('api/orders.js usa checkout unificado InfinitePay sem qrserver ou chave Pix hardcoded', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'api', 'orders.js'), 'utf8');
+  assert.equal(src.includes('api.qrserver.com'), false);
+  assert.equal(src.includes('+5515981512083'), false);
+  assert.equal(src.includes('buildPixPayload'), false);
 });

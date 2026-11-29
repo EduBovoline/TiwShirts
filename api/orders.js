@@ -1,7 +1,6 @@
 // Vercel Serverless Function — /api/orders
-// 1. InfinitePay Checkout Integrado (Pix R$ 0,00 + Cartão até 12x)
-// 2. Pix EMV Direto na Tela (QR Code + Copia e Cola — Taxa R$ 0,00)
-// 3. Suporte a cupons 10+10, cálculo exato em centavos e persistência no Supabase
+// 1. Checkout Unificado InfinitePay (Pix Taxa Zero + Cartão até 12x) com confirmação por webhook
+// 2. Suporte a cupons 10+10, frete verificado Melhor Envio, cálculo exato em centavos e Supabase
 
 const {
   WHATSAPP_TIW,
@@ -32,52 +31,6 @@ const LINE_NAMES = {
   casca: 'Linha OverHeavy 220g',
   espacoso: 'Linha OverLight Extra G',
 };
-
-function emvField(id, value) {
-  const str = String(value);
-  const len = String(str.length).padStart(2, '0');
-  return `${id}${len}${str}`;
-}
-
-function crc16ccitt(str) {
-  let crc = 0xffff;
-  for (let i = 0; i < str.length; i++) {
-    crc ^= str.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) {
-      if ((crc & 0x8000) !== 0) {
-        crc = ((crc << 1) ^ 0x1021) & 0xffff;
-      } else {
-        crc = (crc << 1) & 0xffff;
-      }
-    }
-  }
-  return crc.toString(16).toUpperCase().padStart(4, '0');
-}
-
-function buildPixPayload({ key, merchantName, merchantCity, amount, txid }) {
-  const cleanKey = key || process.env.PIX_KEY || '+5515981512083';
-  const name = (merchantName || 'TIWSHIRTS').slice(0, 25);
-  const city = (merchantCity || 'SOROCABA').slice(0, 15);
-  const cleanTxid = (txid || 'TIWSHIRTS').replace(/[^a-zA-Z0-9]/g, '').slice(0, 25) || '***';
-
-  const gui = emvField('00', 'br.gov.bcb.pix');
-  const keyField = emvField('01', cleanKey);
-  const mai = emvField('26', gui + keyField);
-
-  const payload =
-    emvField('00', '01') +
-    mai +
-    emvField('52', '0000') +
-    emvField('53', '986') +
-    (amount > 0 ? emvField('54', Number(amount).toFixed(2)) : '') +
-    emvField('58', 'BR') +
-    emvField('59', name) +
-    emvField('60', city) +
-    emvField('62', emvField('05', cleanTxid)) +
-    '6304';
-
-  return payload + crc16ccitt(payload);
-}
 
 async function createInfinitePayCheckout({ handle, orderId, orderNsu, items, shipping, customer, siteOrigin }) {
   const cleanHandle = String(handle || process.env.INFINITEPAY_HANDLE || 'edu_bovoline').replace(/^\$/, '').trim();
@@ -539,13 +492,7 @@ module.exports = async (req, res) => {
     const rand = randomCode(2);
     const orderId = `TIW-${ts}-${rand}`;
     const orderNsu = validCoupon ? `${orderId}-${validCoupon.code}`.slice(0, 50) : orderId;
-
-    const pixCode = buildPixPayload({
-      amount: total,
-      txid: orderNsu.replace(/[^A-Z0-9]/g, ''),
-    });
-
-    const pixQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(pixCode)}`;
+    const normalizedPaymentMethod = 'infinitepay';
 
     const checkoutUrl = await createInfinitePayCheckout({
       orderId,
@@ -571,11 +518,11 @@ module.exports = async (req, res) => {
     const baseRecord = {
       order_id: orderId,
       status: 'aguardando_pagamento',
-      payment_method: payment_method || 'pix',
+      payment_method: normalizedPaymentMethod,
       total,
       customer: customerData,
       items: normalizedItems,
-      pix_code: pixCode,
+      pix_code: null,
       checkout_url: checkoutUrl,
     };
 
@@ -629,19 +576,19 @@ module.exports = async (req, res) => {
     const shippingLine = shippingInfo
       ? `\n*Frete (${shippingInfo.company} ${shippingInfo.name}):* R$ ${shippingAmount.toFixed(2).replace('.', ',')} (até ${shippingInfo.delivery_days} dias úteis)`
       : '';
-    const waPixText = encodeURIComponent(
-      `Olá TiwShirts! Acabei de gerar o pedido *${orderId}* no valor de *R$ ${total.toFixed(2).replace('.', ',')}* via Pix.${couponLine}${shippingLine}\n\n` +
+    const waSupportText = encodeURIComponent(
+      `Olá TiwShirts! Acabei de gerar o pedido *${orderId}* no valor de *R$ ${total.toFixed(2).replace('.', ',')}* via InfinitePay (Pix taxa zero / Cartão).${couponLine}${shippingLine}\n\n` +
         `*Cliente:* ${customerData.name}\n` +
         `*WhatsApp:* ${customerData.phone}\n` +
         `*Endereço de Entrega:* ${customerData.address}, CEP ${customerData.cep}\n\n` +
         `*Peças:*\n${itemsSummary}\n\n` +
-        `Segue o comprovante de pagamento!`
+        `Preciso de ajuda / quero tirar uma dúvida sobre meu pedido.`
     );
-    const waUrl = `https://wa.me/${WHATSAPP_TIW}?text=${waPixText}`;
+    const waUrl = `https://wa.me/${WHATSAPP_TIW}?text=${waSupportText}`;
 
     await dispatchCommEvent('order.created', {
       subject: `Recebemos seu pedido ${orderId} · TiwShirts`,
-      staffSummary: `🛒 *NOVO PEDIDO ${orderId}*: R$ ${total.toFixed(2).replace('.', ',')} (${String(payment_method || 'pix').toUpperCase()}) · ${customerData.name}${validCoupon ? ` · Cupom ${validCoupon.code}` : ''}`,
+      staffSummary: `🛒 *NOVO PEDIDO ${orderId}*: R$ ${total.toFixed(2).replace('.', ',')} (INFINITEPAY) · ${customerData.name}${validCoupon ? ` · Cupom ${validCoupon.code}` : ''}`,
       recipientPhone: customerData.phone,
       recipientEmail: customerData.email,
       vars: {
@@ -657,7 +604,7 @@ module.exports = async (req, res) => {
       order_id: orderId,
       order_nsu: orderNsu,
       status: 'aguardando_pagamento',
-      payment_method: payment_method || 'pix',
+      payment_method: normalizedPaymentMethod,
       checkout_provider: 'infinitepay',
       subtotal,
       discount_amount: discountAmount,
@@ -668,8 +615,8 @@ module.exports = async (req, res) => {
       discount_pct: discountPct,
       commission_pct: commissionPct,
       commission_amount: commissionAmount,
-      pix_code: pixCode,
-      pix_qr_url: pixQrUrl,
+      pix_code: null,
+      pix_qr_url: null,
       checkout_url: checkoutUrl,
       init_point: checkoutUrl,
       thank_you_url: `${(process.env.PUBLIC_SITE_URL || 'https://tiwshirts.space').replace(/\/$/, '')}/obrigado?pedido=${encodeURIComponent(orderId)}`,
