@@ -1,9 +1,9 @@
 // Vercel Serverless Function — /api/partner-requests
-// Módulo Completo de Afiliados & Parceiros (10+10 / Creator 10+12 / Embaixador 10+15)
+// Módulo Completo de Afiliados & Parceiros (Parceiro / Creator / Embaixador)
 // - Público (sem parede de login!):
 //     GET  ?check_code=XXXX    -> Valida disponibilidade de código em tempo real
 //     GET  ?invite_token=XXXX  -> Valida convite VIP enviado pela TiwShirts
-//     POST { action: 'public_apply' } -> Registra candidatura na hora sem perder dados + dispara alerta
+//     POST { action: 'public_apply' } -> Cria conta confirmada (Auth Admin) + registra candidatura no banco (fail-closed)
 // - Parceiro Autenticado (/parceiros):
 //     GET  ?scope=partner      -> Dashboard completo + Extrato pedido a pedido + Histórico de saques Pix
 //     POST { action: 'request_payout' } -> Solicita saque Pix das comissões liberadas
@@ -40,9 +40,9 @@ function buildShareUrl(code) {
 }
 
 const TIER_PRESETS = {
-  '10_10': { discount_pct: 10, commission_pct: 10, label: 'Parceiro 10+10' },
-  '10_12': { discount_pct: 10, commission_pct: 12, label: 'Creator 10+12' },
-  '10_15': { discount_pct: 10, commission_pct: 15, label: 'Embaixador 10+15' },
+  '10_10': { discount_pct: 10, commission_pct: 10, label: 'Parceiro Oficial' },
+  '10_12': { discount_pct: 10, commission_pct: 12, label: 'Creator Oficial' },
+  '10_15': { discount_pct: 10, commission_pct: 15, label: 'Embaixador Oficial' },
 };
 
 async function getAuthenticatedUser(req) {
@@ -132,6 +132,12 @@ module.exports = async (req, res) => {
       const audienceChannel = String(body.audience_channel || 'instagram').trim();
       const inviteToken = String(body.invite_token || '').trim();
 
+      if (body.lgpd_accepted !== true) {
+        return res.status(400).json({
+          success: false,
+          error: 'Confirme o aceite dos Termos do Programa de Parceiros e da Política de Privacidade (LGPD).',
+        });
+      }
       if (!email || !email.includes('@')) {
         return res.status(400).json({ success: false, error: 'Informe um e-mail válido para acompanhar suas comissões.' });
       }
@@ -171,10 +177,55 @@ module.exports = async (req, res) => {
       }
 
       const authUser = await getAuthenticatedUser(req);
+      let createdUserId = null;
+      const rawPassword = String(body.password || '');
+
+      // Cria o usuário já confirmado via Auth Admin API (zero bloqueio por limite de e-mail do Supabase!)
+      if (!authUser && process.env.SUPABASE_SERVICE_ROLE_KEY && rawPassword) {
+        if (rawPassword.length < 6) {
+          return res.status(400).json({ success: false, error: 'A senha precisa ter no mínimo 6 caracteres.' });
+        }
+        const adminCreateRes = await sbFetch('/auth/v1/admin/users', {
+          method: 'POST',
+          headers: serviceOrAnonHeaders(),
+          body: {
+            email,
+            password: rawPassword,
+            email_confirm: true,
+            user_metadata: {
+              account_modality: 'afiliado',
+              requested_code: requestedCode,
+              partner_name: partnerName,
+              instagram,
+              whatsapp,
+              pix_key: pixKey,
+            },
+          },
+        });
+
+        if (!adminCreateRes.ok) {
+          const d = adminCreateRes.data || {};
+          const msg = String(d.msg || d.message || d.error_description || d.error || '');
+          if (adminCreateRes.status === 422 || /already|exists|registered/i.test(msg) || d.error_code === 'email_exists') {
+            return res.status(409).json({
+              success: false,
+              code: 'EMAIL_EXISTS',
+              error: 'Este e-mail já tem cadastro na TiwShirts. Entre pela aba "Já sou Parceiro" (ou use o Link Mágico por e-mail).',
+            });
+          }
+          return res.status(400).json({
+            success: false,
+            error: msg || 'Não foi possível criar seu acesso agora. Tente novamente.',
+          });
+        }
+        createdUserId = (adminCreateRes.data && adminCreateRes.data.id) || null;
+      }
+
+      const effectiveUserId = authUser ? authUser.user.id : createdUserId;
       const tier = inviteRow ? inviteRow.tier || '10_10' : '10_10';
 
       const basePayload = {
-        user_id: authUser ? authUser.user.id : null,
+        user_id: effectiveUserId,
         email,
         partner_name: partnerName,
         requested_code: requestedCode,
@@ -192,21 +243,28 @@ module.exports = async (req, res) => {
         audience_channel: audienceChannel,
       };
 
+      const writeHeaders = serviceOrAnonHeaders({ Prefer: 'return=representation' });
       let insRes = await sbFetch('/rest/v1/tiw_partner_requests', {
         method: 'POST',
-        headers: { ...(authUser ? { apikey: SUPABASE_KEY, Authorization: `Bearer ${authUser.token}`, 'Content-Type': 'application/json' } : anonHeaders()), Prefer: 'return=representation' },
+        headers: writeHeaders,
         body: extendedPayload,
       });
 
       if (!insRes.ok && (insRes.status === 400 || isMissingTableError(insRes))) {
         insRes = await sbFetch('/rest/v1/tiw_partner_requests', {
           method: 'POST',
-          headers: { ...(authUser ? { apikey: SUPABASE_KEY, Authorization: `Bearer ${authUser.token}`, 'Content-Type': 'application/json' } : anonHeaders()), Prefer: 'return=representation' },
+          headers: writeHeaders,
           body: basePayload,
         });
       }
 
       const savedRow = insRes.ok && Array.isArray(insRes.data) ? insRes.data[0] : null;
+      if (!insRes.ok || !savedRow) {
+        return res.status(503).json({
+          success: false,
+          error: 'Não foi possível gravar sua solicitação de parceiro agora. Tente novamente em instantes.',
+        });
+      }
 
       // Se houver SERVICE_ROLE_KEY e Convite VIP com auto_approve, consome convite atomicamente antes de ativar
       let autoActivatedCoupon = null;
@@ -240,7 +298,7 @@ module.exports = async (req, res) => {
               headers: serviceOrAnonHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
               body: {
                 coupon_id: autoActivatedCoupon.id,
-                user_id: authUser ? authUser.user.id : null,
+                user_id: effectiveUserId,
                 partner_email: email,
                 partner_phone: whatsapp,
                 partner_pix: pixKey,
@@ -284,15 +342,21 @@ module.exports = async (req, res) => {
         }
       );
 
+      const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://tiwshirts.space').replace(/\/$/, '');
+      const thankStatus = autoActivatedCoupon ? 'aprovado' : 'pendente';
+
       return res.status(201).json({
         success: true,
-        saved_in_db: Boolean(savedRow),
+        saved_in_db: true,
+        account_created: Boolean(createdUserId),
+        email_confirmed: Boolean(createdUserId || (authUser && authUser.emailVerified)),
         auto_activated: Boolean(autoActivatedCoupon),
         code: requestedCode,
         share_url: buildShareUrl(requestedCode),
+        thank_you_url: `${siteUrl}/parceiros/obrigado?codigo=${encodeURIComponent(requestedCode)}&status=${thankStatus}`,
         request: savedRow,
         wa_notify_manager: `https://wa.me/5515981512083?text=${encodeURIComponent(
-          `Fala TiwShirts! Acabei de enviar meu cadastro de parceiro 10+10 com o código *${requestedCode}* (${partnerName} · ${email}).`
+          `Fala TiwShirts! Acabei de enviar meu cadastro de parceiro com o código *${requestedCode}* (${partnerName} · ${email}).`
         )}`,
         comm_wa_url: comm.wa_url,
       });

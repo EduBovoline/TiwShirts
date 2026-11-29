@@ -6,7 +6,11 @@
   "rewrites": [
     { "source": "/manual", "destination": "/manual.html" },
     { "source": "/manualdousuario-cannabis", "destination": "/manual.html" },
-    { "source": "/manualdousuario-cannabis.html", "destination": "/manual.html" }
+    { "source": "/manualdousuario-cannabis.html", "destination": "/manual.html" },
+    { "source": "/parceiros/obrigado", "destination": "/parceiros-obrigado.html" },
+    { "source": "/atacado/obrigado", "destination": "/atacado-obrigado.html" },
+    { "source": "/materiais-parceiros", "destination": "/materiais-parceiros.html" },
+    { "source": "/materiais", "destination": "/materiais-parceiros.html" }
   ],
   "headers": [
     {
@@ -27,7 +31,7 @@
       ]
     },
     {
-      "source": "/(admin|parceiros|minha-conta|obrigado)",
+      "source": "/(admin|parceiros|parceiros-obrigado|atacado-obrigado|materiais-parceiros|materiais|minha-conta|obrigado)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
@@ -39,7 +43,7 @@
       ]
     },
     {
-      "source": "/assets/(.*)\\.(js|css)",
+      "source": "/assets/(.*)\\.(js|css|json)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]

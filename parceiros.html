@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TiwShirts — Módulo de Afiliados &amp; Parceiros (10+10)</title>
+  <title>TiwShirts — Portal de Afiliados &amp; Parceiros</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,8 +135,9 @@
 <body>
 
   <header class="topbar">
-    <a href="/" class="brand-mark"><span class="brand-dot"></span> TIWSHIRTS · PARCEIROS 10+10</a>
+    <a href="/" class="brand-mark"><span class="brand-dot"></span> TIWSHIRTS · PARCEIROS</a>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-right">
+      <a href="/materiais-parceiros" class="btn btn-sm btn-sand">Central de Cards</a>
       <a href="/minha-conta" class="btn btn-sm">Central do Usuário</a>
       <a href="/" class="btn btn-sm">Ver Loja ↗</a>
     </div>
@@ -146,8 +147,8 @@
   <div id="auth-view" style="display:none;">
     <div class="onboard-wrap">
       <div class="pitch-box">
-        <div class="badge b-paid" style="margin-bottom:12px;">Programa Oficial 10+10</div>
-        <h1>Seu público ganha 10% OFF. Você recebe 10% no Pix.</h1>
+        <div class="badge b-paid" style="margin-bottom:12px;">Programa Oficial de Parceiros</div>
+        <h1>Indique a TiwShirts. Seu público ganha desconto e você recebe no Pix.</h1>
         <p class="pitch-lead">
           Sem burocracia e sem formulários repetidos: escolha seu código em tempo real, cadastre sua chave Pix em um único passo e acompanhe cada venda no painel.
         </p>
@@ -240,7 +241,7 @@
 
           <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;font-size:11.5px;color:var(--text-dim);line-height:1.45;cursor:pointer;">
             <input id="ap-lgpd" type="checkbox" required style="margin-top:2px;accent-color:#4ade80;" />
-            <span>Li e aceito os Termos do Programa 10+10 e a <a href="/politicas" target="_blank" style="color:var(--sand);">Política de Privacidade (LGPD)</a>, ciente de que repasses via Pix exigem documentação fiscal (MEI/PJ ou RPA).</span>
+            <span>Li e aceito os Termos do Programa de Parceiros e a <a href="/politicas" target="_blank" style="color:var(--sand);">Política de Privacidade (LGPD)</a>, ciente de que repasses via Pix exigem documentação fiscal (MEI/PJ ou RPA).</span>
           </label>
 
           <button type="submit" class="btn btn-green" style="width:100%;padding:13px;" id="ap-btn">Cadastrar e Garantir Meu Cupom →</button>
@@ -370,13 +371,13 @@
       <section id="ptab-kit" class="ptab-sec" style="display:none;">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">🎨 Copies Prontas &amp; Fotos Oficiais para Divulgar</div>
-            <span class="muted">Já personalizadas com o seu código e link!</span>
+            <div class="card-title">🎨 Copies Prontas, Cards &amp; Fotos Oficiais</div>
+            <a id="open-full-kit-link" href="/materiais-parceiros" class="btn btn-green btn-sm">Abrir Central Completa &amp; Gerador de Cards →</a>
           </div>
           <div class="card-body">
             <div class="kit-grid" id="media-kit-copies"></div>
             <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
-              <div class="card-title" style="margin-bottom:12px;">📸 Fotos Oficiais das Estampas (Clique p/ abrir em alta)</div>
+              <div class="card-title" style="margin-bottom:12px;">📸 Materiais &amp; Fotos Oficiais (Clique p/ baixar ou abrir em alta)</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;" id="media-kit-photos"></div>
             </div>
           </div>
@@ -413,7 +414,7 @@
     <div>49.040.721 EDUARDO JOSE BOVOLINE · CNPJ 49.040.721/0001-14 · Sorocaba/SP</div>
     <div style="margin-top:6px;">
       <a href="/" style="color:var(--sand);margin:0 6px;">Loja</a>·
-      <a href="/politicas" style="color:var(--sand);margin:0 6px;">Políticas, Termos 10+10 &amp; LGPD</a>
+      <a href="/politicas" style="color:var(--sand);margin:0 6px;">Políticas, Termos de Parceiros &amp; LGPD</a>
     </div>
   </footer>
 
@@ -427,6 +428,7 @@
     let codeTimer = null;
     let partnerState = { coupons: [], requests: [], orders: [], payouts: [] };
     let catalogProducts = [];
+    let kitItems = [];
 
     const OFFICIAL_PHOTOS = [
       { name: 'Maconheiro', src: '/assets/maconheiro-1.jpeg' },
@@ -555,7 +557,7 @@
       const hp = document.getElementById('ap-hp').value;
 
       if (!lgpdOk) {
-        errEl.textContent = 'Confirme o aceite dos Termos 10+10 e da Política de Privacidade (LGPD).';
+        errEl.textContent = 'Confirme o aceite dos Termos do Programa de Parceiros e da Política de Privacidade (LGPD).';
         errEl.style.display = 'block';
         return;
       }
@@ -564,7 +566,76 @@
       btn.disabled = true; btn.textContent = 'Salvando seu cadastro...';
 
       try {
-        // 1. Cria a conta no Supabase Auth já apontando redirect_to de volta para /parceiros!
+        // 1. Cria usuário já confirmado via Auth Admin + registra cupom no banco (sem travar em e-mail de confirmação!)
+        const applyResp = await fetch('/api/partner-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'public_apply',
+            email,
+            password,
+            lgpd_accepted: true,
+            partner_name: partnerName,
+            requested_code: code,
+            instagram,
+            whatsapp,
+            pix_key: pixKey,
+            notes: doc ? 'CPF/CNPJ: ' + doc : '',
+            invite_token: inviteToken,
+            website_hp: hp,
+          }),
+        });
+        const applyData = await applyResp.json().catch(() => ({}));
+
+        if (applyResp.status === 409 && applyData && applyData.code === 'EMAIL_EXISTS') {
+          document.getElementById('si-email').value = email;
+          setMode('signin');
+          errEl.textContent = applyData.error || 'Este e-mail já tem cadastro. Entre com sua senha ou peça o Link Mágico abaixo.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        if (!applyResp.ok || !applyData.success) {
+          errEl.textContent = (applyData && applyData.error) || 'Não foi possível concluir o cadastro.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        try {
+          localStorage.setItem('tiw_last_partner_apply', JSON.stringify({
+            code,
+            partnerName,
+            autoActivated: Boolean(applyData.auto_activated),
+            shareUrl: applyData.share_url || ('https://tiwshirts.space/?cupom=' + encodeURIComponent(code)),
+            waNotifyManager: applyData.wa_notify_manager || '',
+          }));
+        } catch {}
+
+        // 2. Se já criou conta confirmada no servidor, faz login automático imediato!
+        if (applyData.account_created || applyData.email_confirmed) {
+          try {
+            const loginResp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+              method: 'POST',
+              headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password }),
+            });
+            const loginData = await loginResp.json().catch(() => ({}));
+            if (loginResp.ok && loginData && loginData.access_token) {
+              session = {
+                access_token: loginData.access_token,
+                refresh_token: loginData.refresh_token || '',
+                expires_at: Date.now() + (loginData.expires_in || 3600) * 1000,
+                email,
+              };
+              localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            }
+          } catch {}
+
+          window.location.href = applyData.thank_you_url || (`/parceiros/obrigado?codigo=${encodeURIComponent(code)}&status=${applyData.auto_activated ? 'aprovado' : 'pendente'}`);
+          return;
+        }
+
+        // 3. Fallback caso Auth Admin esteja indisponível: cria sessão via signup público checando erro real
         const redirectUrl = encodeURIComponent(window.location.origin + '/parceiros');
         const signupResp = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${redirectUrl}`, {
           method: 'POST',
@@ -576,8 +647,6 @@
           }),
         });
         const signupData = await signupResp.json().catch(() => ({}));
-
-        // Se retornou access_token (confirmação automática ligada), já guarda a sessão!
         if (signupData && signupData.access_token) {
           session = {
             access_token: signupData.access_token,
@@ -586,52 +655,18 @@
             email,
           };
           localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        }
-
-        // 2. Salva IMEDIATAMENTE a solicitação de cupom no banco via rota pública (zero risco de perder dados!)
-        const applyResp = await fetch('/api/partner-requests', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}),
-          },
-          body: JSON.stringify({
-            action: 'public_apply',
-            email,
-            partner_name: partnerName,
-            requested_code: code,
-            instagram,
-            whatsapp,
-            pix_key: pixKey,
-            notes: doc ? 'CPF/CNPJ: ' + doc : '',
-            invite_token: inviteToken,
-            website_hp: hp,
-          }),
-        });
-        const applyData = await applyResp.json();
-
-        if (!applyResp.ok || !applyData.success) {
-          errEl.textContent = (applyData && applyData.error) || 'Não foi possível concluir o cadastro.';
-          errEl.style.display = 'block';
+          window.location.href = applyData.thank_you_url || (`/parceiros/obrigado?codigo=${encodeURIComponent(code)}&status=pendente`);
           return;
         }
 
-        if (session) {
-          showPortalView();
-          await loadPartnerData();
-          toast('Cadastro concluído!');
-          return;
-        }
-
-        // Exibe confirmação clara com botão direto de WhatsApp e pré-preenche o Login
         document.getElementById('si-email').value = email;
         setMode('signin');
         okEl.innerHTML = `
           <strong>✓ Pedido do cupom ${esc(code)} registrado com sucesso!</strong><br>
           Seus dados e chave Pix já estão salvos com o Gestor de Parceiros.<br>
-          <span style="color:var(--text-dim);">Enviamos também um link de confirmação para <strong>${esc(email)}</strong> (confira a caixa de entrada/spam para liberar seu painel).</span>
+          <span style="color:var(--text-dim);">Caso não receba o e-mail de confirmação em 1 minuto, clique em "Entrar sem senha (Link Mágico)" abaixo.</span>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="${esc(applyData.wa_notify_manager)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Avisar Gestor no WhatsApp p/ Ativar Agora ↗</a>
+            <a href="${esc(applyData.wa_notify_manager)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Avisar Gestor no WhatsApp ↗</a>
           </div>
         `;
         okEl.style.display = 'block';
@@ -766,6 +801,19 @@
 
     async function ensureSession() {
       try {
+        const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+        const searchParams = new URLSearchParams(window.location.search || '');
+        const authErr = hashParams.get('error_description') || hashParams.get('error') || searchParams.get('error_description') || searchParams.get('error');
+        if (authErr) {
+          const errBox = document.getElementById('auth-err');
+          setMode('signin');
+          if (errBox) {
+            errBox.textContent = 'O link de acesso por e-mail expirou ou já foi usado. Entre com seu e-mail e senha ou peça um novo Link Mágico.';
+            errBox.style.display = 'block';
+          }
+          history.replaceState(null, '', window.location.pathname);
+          return false;
+        }
         if (window.location.hash && window.location.hash.includes('access_token=')) {
           const hp = new URLSearchParams(window.location.hash.replace(/^#/, ''));
           const accessToken = hp.get('access_token');
@@ -844,13 +892,15 @@
 
     async function loadPartnerData(showToastMsg) {
       try {
-        const [res, catRes] = await Promise.all([
+        const [res, catRes, kitRes] = await Promise.all([
           fetch('/api/partner-requests?scope=partner', { headers: { Authorization: 'Bearer ' + session.access_token } }),
           fetch('/api/catalog').then((r) => r.json()).catch(() => ({ products: [] })),
+          fetch('/assets/parceiros-kit/kit.json').then((r) => r.json()).catch(() => ({ items: [] })),
         ]);
         if (res.status === 401) { handleLogout(); return; }
         const data = await res.json();
         catalogProducts = (catRes && catRes.products) || [];
+        kitItems = (kitRes && Array.isArray(kitRes.items)) ? kitRes.items : [];
         partnerState = {
           coupons: data.coupons || [],
           requests: data.requests || [],
@@ -961,19 +1011,21 @@
 
       // Media Kit
       const mainCode = (coupons[0] && coupons[0].code) || (requests[0] && requests[0].requested_code) || 'SEUCUPOM';
+      const fullKitLink = document.getElementById('open-full-kit-link');
+      if (fullKitLink) fullKitLink.href = `/materiais-parceiros?cupom=${encodeURIComponent(mainCode)}`;
       const mainUrl = `https://tiwshirts.space/?cupom=${encodeURIComponent(mainCode)}`;
       const copies = [
         {
           title: '📱 Stories / Link na Bio',
-          text: `Camiseta autoral entregue no Pote Hermético oficial da @tiwshirts.\nUsa meu cupom ${mainCode} pra pegar 10% OFF direto no carrinho:\n${mainUrl}`,
+          text: `Camiseta autoral entregue no Pote Hermético oficial da @tiwshirts.\nUsa meu cupom ${mainCode} pra pegar desconto direto no carrinho:\n${mainUrl}`,
         },
         {
           title: '💬 Grupo de Amigos / WhatsApp',
-          text: `Salve! Descolaram meu cupom oficial na TiwShirts (${mainCode}) — dá 10% de desconto em qualquer linha (Clássica 30.1, Suedine 220g ou Extra G1-G3), todas vêm no pote hermético: ${mainUrl}`,
+          text: `Salve! Liberaram meu cupom oficial na TiwShirts (${mainCode}) — dá desconto em qualquer linha (Clássica 30.1, Suedine 220g ou Extra G1-G3), todas vêm no pote hermético: ${mainUrl}`,
         },
         {
           title: '🎬 Roteiro Curto p/ Reels / Unboxing',
-          text: `Olha como chega a camiseta da TiwShirts: lacrada no pote hermético colecionável e malha pesada de verdade. Se quiser pegar a sua com 10% OFF, deixei meu link com o cupom ${mainCode} na bio!`,
+          text: `Olha como chega a camiseta da TiwShirts: lacrada no pote hermético colecionável e malha pesada de verdade. Se quiser pegar a sua com desconto, deixei meu link com o cupom ${mainCode} na bio!`,
         },
       ];
       document.getElementById('media-kit-copies').innerHTML = copies.map((cp, idx) => `
@@ -984,9 +1036,12 @@
         </div>
       `).join('');
 
-      document.getElementById('media-kit-photos').innerHTML = OFFICIAL_PHOTOS.map((ph) => `
-        <a href="${ph.src}" target="_blank" rel="noopener" style="display:block;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
-          <img src="${ph.src}" alt="${esc(ph.name)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;" loading="lazy" />
+      const galleryItems = kitItems.length
+        ? kitItems.filter((it) => it.type !== 'video').slice(0, 12).map((it) => ({ name: it.title, src: it.file }))
+        : OFFICIAL_PHOTOS;
+      document.getElementById('media-kit-photos').innerHTML = galleryItems.map((ph) => `
+        <a href="${esc(ph.src)}" target="_blank" rel="noopener" download style="display:block;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+          <img src="${esc(ph.src)}" alt="${esc(ph.name)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;" loading="lazy" />
           <div style="padding:7px 8px;font-size:11px;font-weight:600;text-align:center;">${esc(ph.name)} ↗</div>
         </a>
       `).join('');

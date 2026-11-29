@@ -1,6 +1,6 @@
 // Vercel Serverless Function — /api/orders
 // 1. Checkout Unificado InfinitePay (Pix Taxa Zero + Cartão até 12x) com confirmação por webhook
-// 2. Suporte a cupons 10+10, frete verificado Melhor Envio, cálculo exato em centavos e Supabase
+// 2. Suporte a cupons de parceiros, frete verificado Melhor Envio, cálculo exato em centavos e Supabase
 
 const {
   WHATSAPP_TIW,

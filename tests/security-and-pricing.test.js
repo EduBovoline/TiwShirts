@@ -134,3 +134,23 @@ test('api/orders.js usa checkout unificado InfinitePay sem qrserver ou chave Pix
   assert.equal(src.includes('+5515981512083'), false);
   assert.equal(src.includes('buildPixPayload'), false);
 });
+
+test('paginas publicas e kit de parceiros sem mencao 10+10 e kit.json valido', () => {
+  const root = path.join(__dirname, '..');
+  const pages = [
+    'parceiros.html',
+    'minha-conta.html',
+    'indica.html',
+    'politicas.html',
+    'parceiros-obrigado.html',
+    'materiais-parceiros.html',
+    'atacado-obrigado.html',
+  ];
+  for (const p of pages) {
+    const html = fs.readFileSync(path.join(root, p), 'utf8');
+    assert.equal(html.includes('10+10'), false, p + ' nao deve conter 10+10');
+    assert.equal(html.includes('10-10'), false, p + ' nao deve conter 10-10');
+  }
+  const kit = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'parceiros-kit', 'kit.json'), 'utf8'));
+  assert.ok(Array.isArray(kit.items) && kit.items.length >= 10);
+});

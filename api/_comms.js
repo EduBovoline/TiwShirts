@@ -17,7 +17,7 @@ const DEFAULT_TEMPLATES = {
   'order.enviado':
     'Fala {{name}}! Seu pedido *{{order_id}}* da TiwShirts foi enviado!\nCódigo de rastreio: *{{tracking_code}}*\nValeu por fortalecer a cena independente!',
   'affiliate.applied':
-    'Fala {{name}}! Recebemos seu cadastro no Programa 10+10 da TiwShirts para o cupom *{{code}}*. Nossa gestão de parceiros já vai liberar seu painel em tiwshirts.space/parceiros!',
+    'Fala {{name}}! Recebemos seu cadastro no Programa de Parceiros da TiwShirts para o cupom *{{code}}*. Nossa gestão de parceiros já vai liberar seu painel em tiwshirts.space/parceiros!',
   'affiliate.approved':
     'Fala {{name}}! Seu cupom *{{code}}* está ATIVO na TiwShirts!\n• Link direto: {{share_url}}\n• Seu público ganha {{discount_pct}}% OFF e você recebe {{commission_pct}}% no Pix.\nPainel e extrato: https://tiwshirts.space/parceiros',
   'affiliate.payout_paid':

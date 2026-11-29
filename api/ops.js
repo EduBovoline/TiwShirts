@@ -188,7 +188,7 @@ module.exports = async (req, res) => {
       }
 
       const destMap = {
-        afiliado: { destination: '/parceiros', label: 'Afiliado / Creator 10+10' },
+        afiliado: { destination: '/parceiros', label: 'Afiliado / Creator' },
         lojista_b2b: { destination: '/atacado', label: 'Lojista Atacado B2B' },
         parceiro_indica: { destination: '/indica', label: 'Parceiro Ético /indica' },
         cliente_d2c: { destination: '/minha-conta?area=cliente', label: 'Cliente da Loja (D2C)' },

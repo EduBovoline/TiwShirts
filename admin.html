@@ -223,7 +223,7 @@
   <div id="login-view" class="login-wrap" style="display:none;">
     <form class="login-card" onsubmit="handleLogin(event)">
       <div class="brand-mark"><span class="brand-dot"></span> TIWSHIRTS · ADMIN</div>
-      <p class="login-sub">Central operacional para pedidos da loja, programa de afiliados 10+10, catálogo e atacado B2B.</p>
+      <p class="login-sub">Central operacional para pedidos da loja, programa de afiliados, catálogo e atacado B2B.</p>
       <div id="login-error" class="err-box" style="display:none;"></div>
       <div class="field">
         <label for="login-email">E-mail</label>
@@ -878,10 +878,17 @@
                   </div>
                   <div class="action-item">
                     <div class="action-item-info">
-                      <div class="action-item-title">Portal do Parceiro (10+10)</div>
-                      <div class="action-item-sub">https://tiwshirts.space/parceiros · Login seguro para solicitar cupons</div>
+                      <div class="action-item-title">Portal do Parceiro</div>
+                      <div class="action-item-sub">https://tiwshirts.space/parceiros · Cadastro e painel de afiliados</div>
                     </div>
                     <a href="https://tiwshirts.space/parceiros" target="_blank" rel="noopener" class="btn btn-sm btn-sand">Abrir ↗</a>
+                  </div>
+                  <div class="action-item">
+                    <div class="action-item-info">
+                      <div class="action-item-title">Central de Cards &amp; Materiais</div>
+                      <div class="action-item-sub">https://tiwshirts.space/materiais-parceiros · Kit e gerador PNG p/ afiliados</div>
+                    </div>
+                    <a href="https://tiwshirts.space/materiais-parceiros" target="_blank" rel="noopener" class="btn btn-sm">Abrir ↗</a>
                   </div>
                   <div class="action-item">
                     <div class="action-item-info">
@@ -2258,7 +2265,7 @@
 
     function exportCouponsCsv() {
       const list = getFilteredCoupons();
-      downloadCsv('tiwshirts-afiliados-10-10.csv',
+      downloadCsv('tiwshirts-afiliados.csv',
         ['Cupom', 'Parceiro', 'Ativo', 'Pix', 'WhatsApp', 'Desconto%', 'Comissao%', 'PedidosPagos', 'VendasPagas', 'ComissaoPendente', 'ComissaoPaga'],
         list.map((c) => [c.code, c.partner_name, c.active ? 'Sim' : 'Nao', c.partner_pix || '', c.partner_phone || '', c.discount_pct, c.commission_pct, c.orders_paid, c.sales_paid, c.commission_pending, c.commission_paid])
       );

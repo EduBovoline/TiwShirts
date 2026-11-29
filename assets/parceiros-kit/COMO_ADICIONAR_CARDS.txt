@@ -1,0 +1,21 @@
+COMO ADICIONAR NOVOS CARDS E MATERIAIS PUBLICITÁRIOS TIWSHIRTS
+==================================================================
+
+1. Coloque suas imagens (.png, .jpg, .webp) ou vídeos curtos (.mp4) aqui dentro da pasta:
+   c:\Antigravity projects\TiwShirts\TiwShirts-git\assets\parceiros-kit\
+
+2. Abra o arquivo `kit.json` (nesta mesma pasta) e adicione 1 bloco no array "items", por exemplo:
+   {
+     "id": "card-lancamento-01",
+     "category": "stories",
+     "type": "image",
+     "title": "Card Stories Drop Oficial",
+     "format": "Stories 1080x1920",
+     "file": "/assets/parceiros-kit/seu-arquivo.png",
+     "caption": "Texto curto descrevendo o card."
+   }
+   (Categorias aceitas: "stories", "feed", "reels", "identidade")
+
+3. Faça commit e push para `main`. Automaticamente o card novo aparece para todos os parceiros em:
+   - https://tiwshirts.space/materiais-parceiros
+   - Aba "Kit de Divulgação" dentro de https://tiwshirts.space/parceiros

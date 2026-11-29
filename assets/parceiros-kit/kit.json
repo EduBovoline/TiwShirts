@@ -1,0 +1,142 @@
+{
+  "updated_at": "2026-11-29",
+  "note": "Adicione novos arquivos nesta pasta (assets/parceiros-kit/) e registre abaixo em items[].",
+  "items": [
+    {
+      "id": "story-pote-1",
+      "category": "stories",
+      "type": "image",
+      "title": "Pote Hermético Editorial 01",
+      "format": "Stories / Vertical (4:5 e 9:16)",
+      "file": "/assets/pote-shoot-vert-1.webp",
+      "caption": "Todas as peças saem lacradas no Pote Hermético Oficial."
+    },
+    {
+      "id": "story-pote-2",
+      "category": "stories",
+      "type": "image",
+      "title": "Pote Hermético Editorial 02",
+      "format": "Stories / Vertical",
+      "file": "/assets/pote-shoot-vert-2.webp",
+      "caption": "Embalagem colecionável com rótulo autoral TiwShirts."
+    },
+    {
+      "id": "story-vento",
+      "category": "stories",
+      "type": "image",
+      "title": "Editorial Rua & Manifesto",
+      "format": "Stories / Fundo de Texto",
+      "file": "/assets/full-vento.jpeg",
+      "caption": "Ideal para colocar caixinha de cupom e link em cima."
+    },
+    {
+      "id": "feed-maconheiro",
+      "category": "feed",
+      "type": "image",
+      "title": "Camiseta Maconheiro",
+      "format": "Feed / Carrossel",
+      "file": "/assets/maconheiro-1.jpeg",
+      "caption": "Clássica 30.1, OverHeavy 220g e OverLight Extra G."
+    },
+    {
+      "id": "feed-legaliza",
+      "category": "feed",
+      "type": "image",
+      "title": "Legaliza Pra Pobre Também",
+      "format": "Feed / Carrossel",
+      "file": "/assets/legaliza-1.jpeg",
+      "caption": "Tipografia de alto contraste em malha preta."
+    },
+    {
+      "id": "feed-justdoobit",
+      "category": "feed",
+      "type": "image",
+      "title": "Just Doob It (Preta)",
+      "format": "Feed / Carrossel",
+      "file": "/assets/justdoobit-black-1.jpeg",
+      "caption": "Clássico streetwear TiwShirts."
+    },
+    {
+      "id": "feed-salvavidas",
+      "category": "feed",
+      "type": "image",
+      "title": "Maconha Salva Vidas",
+      "format": "Feed / Carrossel",
+      "file": "/assets/maconhasalvavidas-1.jpeg",
+      "caption": "Estampa central verde-limão de alta definição."
+    },
+    {
+      "id": "feed-tricomas",
+      "category": "feed",
+      "type": "image",
+      "title": "Eu Amo Tricomas (Purple Haze)",
+      "format": "Feed / Carrossel",
+      "file": "/assets/tricomas-purple-1.jpeg",
+      "caption": "Colorways Purple Haze, Sour Diesel e OG Kush."
+    },
+    {
+      "id": "feed-sugiro",
+      "category": "feed",
+      "type": "image",
+      "title": "Sugiro Maconha",
+      "format": "Feed / Carrossel",
+      "file": "/assets/sugiromaconha-1.jpeg",
+      "caption": "Lettering rascunhado à mão em malha preta."
+    },
+    {
+      "id": "feed-medicina",
+      "category": "feed",
+      "type": "image",
+      "title": "Medicina Ancestral",
+      "format": "Feed / Carrossel",
+      "file": "/assets/medicinaancestral-1.jpeg",
+      "caption": "Malhas claras (Branca e Off-White)."
+    },
+    {
+      "id": "feed-suedine",
+      "category": "feed",
+      "type": "image",
+      "title": "Close Malha Suedine 220g",
+      "format": "Detalhe Têxtil / Carrossel",
+      "file": "/assets/textura-suedine.jpeg",
+      "caption": "Toque peletizado e caimento encorpado."
+    },
+    {
+      "id": "feed-costas",
+      "category": "feed",
+      "type": "image",
+      "title": "Caimento OverHeavy / OverLight",
+      "format": "Feed / Carrossel",
+      "file": "/assets/costas-oversized.jpeg",
+      "caption": "Corte amplo e gola pesada de 2,8 cm."
+    },
+    {
+      "id": "reel-hero",
+      "category": "reels",
+      "type": "video",
+      "title": "Clipe Editorial Streetwear (MP4)",
+      "format": "Reels / Fundo 9:16 (880 KB)",
+      "file": "/assets/hero-bg.mp4",
+      "poster": "/assets/capa-hero.webp",
+      "caption": "Vídeo curto oficial para usar de fundo em Reels e TikTok."
+    },
+    {
+      "id": "brand-logo",
+      "category": "identidade",
+      "type": "image",
+      "title": "Logo Oficial TiwShirts (PNG transparente)",
+      "format": "Marca d'água / Thumbnails",
+      "file": "/assets/logo-tiw-mark.png",
+      "caption": "Assinatura horizontal TIW em fundo transparente."
+    },
+    {
+      "id": "brand-lamina-b2b",
+      "category": "identidade",
+      "type": "pdf",
+      "title": "Lâmina Comercial Atacado B2B (PDF)",
+      "format": "Catálogo PDF para Lojistas",
+      "file": "/assets/Lamina_Comercial_Atacado_TiwShirts.pdf",
+      "caption": "Apresentação oficial para indicação de skateshops e headshops."
+    }
+  ]
+}

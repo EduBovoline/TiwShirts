@@ -1,6 +1,6 @@
 // TiwShirts — Motor Interativo das Páginas Individuais de Produto (/camiseta/<slug>)
 // Conecta galeria editorial, estoque vivo (/api/catalog), sacola persistente TiwCart,
-// cupom 10+10 (/api/coupons), frete Melhor Envio (/api/shipping) e checkout unificado InfinitePay (/api/orders).
+// cupom de parceiro (/api/coupons), frete Melhor Envio (/api/shipping) e checkout unificado InfinitePay (/api/orders).
 
 (function () {
   var Cart = window.TiwCart;
