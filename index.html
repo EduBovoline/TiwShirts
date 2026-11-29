@@ -601,7 +601,10 @@ src="https://www.facebook.com/tr?id=2509347146216109&ev=PageView&noscript=1"
 
           <div id="pm-status-badge" class="pm-status-badge pre">Consultando estoque...</div>
 
-          <button type="button" id="pm-add-btn" class="pm-add-btn">ADICIONAR AO CARRINHO →</button>
+          <div class="pm-btn-row">
+            <button type="button" id="pm-add-btn" class="pm-add-btn">COMPRAR AGORA →</button>
+            <button type="button" id="pm-bag-btn" class="pm-bag-btn">+ ADICIONAR AO CARRINHO</button>
+          </div>
 
           <div class="pm-ship-box">
             <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:#C5A880;letter-spacing:0.08em;margin-bottom:6px;">
@@ -740,6 +743,8 @@ src="https://www.facebook.com/tr?id=2509347146216109&ev=PageView&noscript=1"
       </form>
     </div>
   </div>
+
+  <div id="home-toast" class="home-toast" role="status" aria-live="polite"></div>
 
   <script src="/assets/tiw-cart.js" defer></script>
   <script src="/assets/home.js" defer></script>

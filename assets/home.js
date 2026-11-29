@@ -378,10 +378,12 @@
       el('pm-status-badge').className = 'pm-status-badge ' + stCls;
       el('pm-status-badge').textContent = selectedSize.label;
       el('pm-add-btn').textContent = selectedSize.status === 'PRONTA_ENTREGA'
-        ? 'COMPRAR · ENVIO IMEDIATO (24H) →'
+        ? 'COMPRAR AGORA · ENVIO 24H →'
         : selectedSize.status === 'ENVIO_3_DIAS' || selectedSize.status === 'SOB_ENCOMENDA'
-          ? 'ADICIONAR AO CARRINHO (ENVIO 3 DIAS) →'
-          : 'ADICIONAR AO CARRINHO (7 A 10 DIAS) →';
+          ? 'COMPRAR AGORA · ENVIO 3 DIAS →'
+          : 'COMPRAR AGORA · 7 A 10 DIAS →';
+      var bagBtn = el('pm-bag-btn');
+      if (bagBtn) bagBtn.textContent = '+ ADICIONAR AO CARRINHO';
     }
 
     renderShippingSection('pm');
@@ -718,12 +720,21 @@
         if (state.modalOpen) renderProductModal();
       }, 2600);
     });
-    el('pm-add-btn').addEventListener('click', function () {
+    function showHomeToast(msg) {
+      var t = el('home-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+    }
+
+    function addCurrentLookToCart() {
       var active = LOOKS_DATA.find(function (l) { return l.id === state.activeLookId; }) || LOOKS_DATA[0];
       var variant = active.variants[state.variantIdx] || active.variants[0];
       var sizes = getSizesForVariant(active.id, state.variantIdx);
       var size = sizes[state.selectedSizeIdx] || sizes[0];
-      if (!size) return;
+      if (!size) return false;
       var price = parseFloat(String(variant.price || '0').replace(/[^0-9,]/g, '').replace(',', '.')) || 139;
       var sku = size.sku || (active.id + '_' + (variant.lineId || 'pf') + '_' + (variant.colorId || 'preto') + '_' + size.size.toLowerCase());
       Cart.addItem({
@@ -738,10 +749,28 @@
         lead: size.lead,
       });
       Cart.trackClarity('add_to_cart');
+      return true;
+    }
+
+    el('pm-add-btn').addEventListener('click', function () {
+      if (!addCurrentLookToCart()) return;
       closeProductModal();
       openCartDrawer(false);
       if (state.lastQuotedCep) runShippingQuote(state.lastQuotedCep);
     });
+
+    if (el('pm-bag-btn')) {
+      el('pm-bag-btn').addEventListener('click', function () {
+        if (!addCurrentLookToCart()) return;
+        var bagBtn = el('pm-bag-btn');
+        bagBtn.textContent = '✓ ADICIONADO AO CARRINHO';
+        clearTimeout(bagBtn._timer);
+        bagBtn._timer = setTimeout(function () {
+          if (state.modalOpen && el('pm-bag-btn')) el('pm-bag-btn').textContent = '+ ADICIONAR AO CARRINHO';
+        }, 1800);
+        showHomeToast('✓ Peça adicionada ao carrinho · Continue navegando ou finalize na sacola');
+      });
+    }
     el('modal-cep-input').addEventListener('input', function () {
       var clean = this.value.replace(/\D/g, '');
       if (clean.length === 8 && clean !== state.lastQuotedCep) runShippingQuote(clean);
