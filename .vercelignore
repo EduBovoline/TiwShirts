@@ -1,1 +1,9 @@
-﻿Landing drop 1 frontend
+﻿.env
+.env.*
+!.env.example
+node_modules
+tests
+.github
+supabase
+assets/medicina-take3.jpg
+assets/medicinaancestral-crop-fullprint.jpg

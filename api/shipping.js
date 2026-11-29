@@ -478,3 +478,4 @@ module.exports = async (req, res) => {
 };
 
 module.exports.quoteShippingOptions = quoteShippingOptions;
+module.exports.buildConsolidatedVolume = buildConsolidatedVolume;

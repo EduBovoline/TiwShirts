@@ -1,0 +1,14 @@
+{
+  "name": "tiwshirts-site",
+  "version": "2.0.0",
+  "private": true,
+  "description": "TiwShirts storefront e-commerce, APIs serverless, hub /indica, B2B e afiliados.",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "check:api": "node -e \"const fs=require('fs'),cp=require('child_process'); for(const f of fs.readdirSync('api').filter(x=>x.endsWith('.js')).map(x=>'api/'+x).concat(['assets/product-page.js'])){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}\"",
+    "test": "node --test tests/*.test.js",
+    "verify": "npm run check:api && npm test"
+  }
+}

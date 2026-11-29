@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7QTQRLBB51"></script>
@@ -13,6 +13,8 @@
 <meta charset="utf-8">
 <title>TiwShirts · Manifesto Portátil & Streetwear Cultural</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="image" href="assets/capa-hero.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/lemon_milk/LEMONMILK-Bold.woff2" crossorigin>
 <meta name="description" content="Camisetas de edição limitada: Algodão 30.1, Suedine Pesado 220g e OverLight G1 ao G3. Produção autoral, caimento encorpado e envio direto.">
 <!-- Open Graph / WhatsApp preview -->
 <meta property="og:type" content="website">
@@ -227,53 +229,38 @@ src="https://www.facebook.com/tr?id=2509347146216109&ev=PageView&noscript=1"
 <body>
 <x-dc>
 <helmet>
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
-   TIPOGRAFIAS OFICIAIS TIWSHIRTS: LEMON MILK & CINZEL
+   TIPOGRAFIAS OFICIAIS TIWSHIRTS: LEMON MILK & CINZEL (.woff2)
    ========================================================================== */
 @font-face {
   font-family: 'Lemon Milk';
-  src: url('assets/fonts/lemon_milk/LEMONMILK-Regular.otf') format('opentype');
+  src: url('assets/fonts/lemon_milk/LEMONMILK-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Lemon Milk';
-  src: url('assets/fonts/lemon_milk/LEMONMILK-Medium.otf') format('opentype');
+  src: url('assets/fonts/lemon_milk/LEMONMILK-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Lemon Milk';
-  src: url('assets/fonts/lemon_milk/LEMONMILK-Bold.otf') format('opentype');
+  src: url('assets/fonts/lemon_milk/LEMONMILK-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Cinzel';
-  src: url('assets/fonts/cinzel/Cinzel-Regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Cinzel';
-  src: url('assets/fonts/cinzel/Cinzel-Bold.otf') format('opentype');
+  src: url('assets/fonts/cinzel/Cinzel-Bold.woff2') format('woff2');
   font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Cinzel';
-  src: url('assets/fonts/cinzel/Cinzel-Black.otf') format('opentype');
-  font-weight: 900;
   font-style: normal;
   font-display: swap;
 }
@@ -437,13 +424,16 @@ a, button, [role="button"], summary { touch-action: manipulation; }
   <!-- HERO -->
   <section style="position:relative;height:100vh;min-height:640px;display:flex;align-items:center;justify-content:center;overflow:hidden;" data-screen-label="Hero">
     <div style="position:absolute;inset:0;">
-      <video ref="{{ heroVideoRef }}" src="assets/hero-bg.mp4" poster="assets/capa-hero.webp" loop muted playsinline webkit-playsinline preload="none" loop="{{ true }}" muted="{{ true }}" playsInline="{{ true }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>
+      <video ref="{{ heroVideoRef }}" poster="assets/capa-hero.webp" preload="none" loop="{{ true }}" muted="{{ true }}" playsInline="{{ true }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;">
+        <source src="assets/hero-bg.webm" type="video/webm">
+        <source src="assets/hero-bg.mp4" type="video/mp4">
+      </video>
       <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(8,8,8,0.35) 0%, rgba(8,8,8,0.85) 100%);"></div>
       <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(8,8,8,0.5) 0%, transparent 30%, transparent 60%, rgba(8,8,8,0.95) 100%);"></div>
     </div>
     <div style="position:relative;z-index:2;text-align:center;padding:0 24px;max-width:900px;">
       <h1 class="fade-up" style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.25em;color:#C5A880;margin:0 0 20px;font-weight:600;text-transform:uppercase;">IDENTIDADE NÃO É CRIME.</h1>
-      <img class="fade-up" src="assets/logo-tiw-mark.png" alt="TIWSHIRTS" style="width:min(680px,80vw);height:auto;margin:0 auto;display:block;animation-delay:.1s;">
+      <img class="fade-up" src="assets/logo-tiw-mark.png" alt="TIWSHIRTS" width="1024" height="311" style="width:min(680px,80vw);height:auto;margin:0 auto;display:block;animation-delay:.1s;">
       <p class="fade-up" style="font-size:clamp(18px,2.4vw,26px);color:#F5F5F5;margin:28px auto 0;max-width:620px;font-style:italic;line-height:1.4;animation-delay:.25s;">"Não precisa falar. Vista."<br><span style="color:#8E8E93;font-size:0.7em;font-style:normal;letter-spacing:0.04em;">Vestuário cultural e manifesto portátil.</span></p>
       <div class="fade-up" style="display:flex;gap:16px;justify-content:center;margin-top:44px;flex-wrap:wrap;animation-delay:.4s;">
         <a href="#lookbook" style="text-decoration:none;padding:16px 32px;background:#F5F5F5;color:#080808;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.1em;font-weight:500;">VER COLEÇÃO CONSCIÊNCIA →</a>
