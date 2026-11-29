@@ -421,6 +421,23 @@
     }
   }
 
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('storage', function (e) {
+      if (!e) return;
+      if (e.key === CART_KEY) {
+        var c = getCart();
+        emit('tiw:cart-change', { cart: c, count: countCart(c) });
+      } else if (e.key === COUPON_KEY) {
+        emit('tiw:coupon-change', { coupon: getCoupon() });
+      }
+    });
+    global.addEventListener('pageshow', function () {
+      var c = getCart();
+      emit('tiw:cart-change', { cart: c, count: countCart(c) });
+      emit('tiw:coupon-change', { coupon: getCoupon() });
+    });
+  }
+
   global.TiwCart = {
     CART_KEY: CART_KEY,
     COUPON_KEY: COUPON_KEY,

@@ -565,7 +565,11 @@
       });
     }
 
-    window.addEventListener('tiw:cart-change', syncFloatCartCount);
+    window.addEventListener('tiw:cart-change', function () {
+      syncFloatCartCount();
+      var ov = document.getElementById('ck-overlay');
+      if (ov && ov.classList.contains('open')) renderCheckoutSummary();
+    });
     window.addEventListener('tiw:coupon-change', function () {
       state.coupon = Cart ? Cart.getCoupon() : null;
       renderSelectors();

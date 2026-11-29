@@ -137,6 +137,8 @@ a, button, summary { touch-action: manipulation; }
 .ck-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .ck-head h3 { font-family: var(--mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
 .ck-close { background: none; border: none; color: var(--muted); font-family: var(--mono); font-size: 12px; cursor: pointer; }
+#ck-item-summary { display: flex; flex-direction: column; gap: 8px; padding: 0; background: transparent; border: none; margin-bottom: 12px; }
+#ck-item-summary .ck-item { margin-bottom: 0; }
 .ck-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; }
 .qty-box { display: flex; align-items: center; gap: 8px; }
 .qty-box button { width: 28px; height: 28px; background: var(--surface-2); border: 1px solid var(--border-strong); color: #fff; border-radius: 4px; cursor: pointer; }
