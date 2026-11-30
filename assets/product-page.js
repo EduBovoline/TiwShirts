@@ -149,6 +149,14 @@
   }
 
   function ensureHelperDom() {
+    var priceRow = document.querySelector('.p-price-row');
+    if (priceRow && !document.getElementById('p-coupon-banner')) {
+      var cpBanner = document.createElement('div');
+      cpBanner.id = 'p-coupon-banner';
+      cpBanner.className = 'p-coupon-banner';
+      cpBanner.style.display = 'none';
+      priceRow.parentNode.insertBefore(cpBanner, priceRow);
+    }
     var sizesWrap = document.getElementById('p-size-btns');
     var sizeGroup = sizesWrap ? sizesWrap.closest('.sel-group') : null;
     if (sizeGroup && !document.getElementById('p-combo-alert')) {
@@ -230,6 +238,17 @@
     var currLineId = state.selectedLineId;
     var currLineInfo = LINE_INFO[currLineId] || LINE_INFO.pf;
     state.coupon = Cart ? Cart.getCoupon() : state.coupon;
+
+    var cpBanner = document.getElementById('p-coupon-banner');
+    if (cpBanner) {
+      if (state.coupon && state.coupon.code) {
+        cpBanner.style.display = 'flex';
+        cpBanner.innerHTML = '<span>✓ Cupom <strong>' + esc(state.coupon.code) + '</strong> aplicado · ' + Number(state.coupon.discount_pct || 0) + '% OFF nas peças</span>';
+      } else {
+        cpBanner.style.display = 'none';
+        cpBanner.innerHTML = '';
+      }
+    }
 
     var colorsSeen = [];
     product.variants.forEach(function (vr) {
@@ -521,7 +540,14 @@
       return;
     }
     Cart.addItem(item);
-    Cart.trackClarity('add_to_cart');
+    if (typeof Cart.trackEvent === 'function') {
+      Cart.trackEvent('add_to_cart', {
+        value: item.price,
+        items: [{ item_id: item.sku, item_name: item.name, item_variant: item.fit + ' · ' + item.size, price: item.price, quantity: 1 }],
+      });
+    } else {
+      Cart.trackClarity('add_to_cart');
+    }
     syncFloatCartCount();
     showToast('✓ Adicionado à sacola · Clique em SACOLA para finalizar');
   };
@@ -537,8 +563,19 @@
         return;
       }
       Cart.addItem(item);
-      Cart.trackClarity('add_to_cart');
+      if (typeof Cart.trackEvent === 'function') {
+        Cart.trackEvent('add_to_cart', {
+          value: item.price,
+          items: [{ item_id: item.sku, item_name: item.name, item_variant: item.fit + ' · ' + item.size, price: item.price, quantity: 1 }],
+        });
+      } else {
+        Cart.trackClarity('add_to_cart');
+      }
       syncFloatCartCount();
+    }
+    if (typeof Cart.trackEvent === 'function') {
+      var cartTot = Cart.getTotals(0);
+      Cart.trackEvent('begin_checkout', { value: cartTot.productsTotal });
     }
 
     state.orderResult = null;
@@ -746,17 +783,62 @@
     }
   };
 
+  function applyUrlSelectionParams() {
+    try {
+      var params = new URLSearchParams(window.location.search || '');
+      var urlCor = String(params.get('cor') || params.get('color') || '').trim().toLowerCase();
+      var urlLinha = String(params.get('linha') || params.get('line') || '').trim().toLowerCase();
+      if (urlCor && product.variants.some(function (vr) { return vr.colorId === urlCor; })) {
+        state.userInteracted = true;
+        state.selectedColorId = urlCor;
+        var exact = urlLinha
+          ? product.variants.find(function (vr) { return vr.colorId === urlCor && vr.lineId === urlLinha; })
+          : null;
+        var chosen = exact || product.variants.find(function (vr) { return vr.colorId === urlCor; });
+        if (chosen) {
+          state.selectedLineId = chosen.lineId;
+          state.sizeGuideLineId = chosen.lineId;
+          if (typeof chosen.imgFrom === 'number') state.imgIdx = chosen.imgFrom;
+        }
+      } else if (urlLinha && product.variants.some(function (vr) { return vr.lineId === urlLinha; })) {
+        state.userInteracted = true;
+        state.selectedLineId = urlLinha;
+        state.sizeGuideLineId = urlLinha;
+        var chosenL = product.variants.find(function (vr) { return vr.lineId === urlLinha; });
+        if (chosenL) {
+          state.selectedColorId = chosenL.colorId;
+          if (typeof chosenL.imgFrom === 'number') state.imgIdx = chosenL.imgFrom;
+        }
+      }
+      return Boolean(params.get('cupom') || params.get('ref') || params.get('coupon'));
+    } catch (e) {
+      return false;
+    }
+  }
+
   /* ================= INIT ================= */
   async function init() {
+    var hasUrlCoupon = applyUrlSelectionParams();
     renderGallery();
     syncFloatCartCount();
     renderSelectors();
 
     if (Cart) {
-      Cart.initCouponFromUrl().then(function () {
+      if (typeof Cart.trackEvent === 'function') {
+        var initV = getActiveVariant() || firstVariant;
+        var initInfo = LINE_INFO[initV.lineId] || LINE_INFO.pf;
+        Cart.trackEvent('view_item', {
+          value: initInfo.price,
+          items: [{ item_id: product.id, item_name: product.name, price: initInfo.price }],
+        });
+      }
+      Cart.initCouponFromUrl().then(function (res) {
         state.coupon = Cart.getCoupon();
         renderSelectors();
         renderCheckoutSummary();
+        if (hasUrlCoupon && res && res.ok && res.coupon) {
+          showToast('✓ Cupom ' + res.coupon.code + ' aplicado (-' + res.coupon.discount_pct + '% nas peças)!');
+        }
       });
     }
 

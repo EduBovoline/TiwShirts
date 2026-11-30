@@ -31,6 +31,20 @@
     } catch (e) {}
   }
 
+  function trackEvent(eventName, params) {
+    trackClarity(eventName);
+    try {
+      if (typeof global.gtag === 'function') {
+        var coupon = getCoupon();
+        var payload = Object.assign({ currency: 'BRL' }, params || {});
+        if (coupon && coupon.code && !payload.coupon) {
+          payload.coupon = coupon.code;
+        }
+        global.gtag('event', eventName, payload);
+      }
+    } catch (e) {}
+  }
+
   function emit(name, detail) {
     try {
       global.dispatchEvent(new CustomEvent(name, { detail: detail }));
@@ -503,7 +517,19 @@
         localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(orderSummary));
       } catch (e) {}
 
-      trackClarity('order_created');
+      trackEvent('order_created', {
+        transaction_id: orderSummary.orderId,
+        value: orderSummary.total,
+        coupon: coupon ? coupon.code : undefined,
+        items: items.map(function (c) {
+          return { item_id: c.sku, item_name: c.name, item_variant: c.fit + ' · ' + c.size, price: c.price, quantity: c.qty };
+        }),
+      });
+      trackEvent('purchase', {
+        transaction_id: orderSummary.orderId,
+        value: orderSummary.total,
+        coupon: coupon ? coupon.code : undefined,
+      });
       clearCart();
       return { ok: true, order: orderSummary, raw: data };
     } catch (e) {
@@ -544,6 +570,7 @@
     escapeHtml: escapeHtml,
     fmtPrice: fmtPrice,
     trackClarity: trackClarity,
+    trackEvent: trackEvent,
     getCart: getCart,
     setCart: setCart,
     getCount: countCart,

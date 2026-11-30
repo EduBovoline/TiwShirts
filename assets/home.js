@@ -306,26 +306,42 @@
   }
 
   /* ===== MODAL PRODUTO ===== */
-  function openLook(lookId) {
+  function openLook(lookId, opts) {
     var look = LOOKS_DATA.find(function (l) { return l.id === lookId; }) || LOOKS_DATA[0];
     var bestVarIdx = 0;
     var bestSizeIdx = 0;
     var foundImm = false;
+    var reqColor = opts && opts.colorId ? String(opts.colorId).toLowerCase() : '';
+    var reqLine = opts && opts.lineId ? String(opts.lineId).toLowerCase() : '';
+    var forcedMatch = null;
 
-    for (var vi = 0; vi < look.variants.length; vi++) {
-      var vr = look.variants[vi];
-      var szs = getSizesForCombo(look.id, vr.lineId || 'pf', vr.colorId || 'preto');
-      var imm = szs.findIndex(function (s) { return s.status === 'PRONTA_ENTREGA'; });
-      if (imm >= 0) {
-        bestVarIdx = vi;
-        bestSizeIdx = imm;
-        foundImm = true;
-        break;
-      }
+    if (reqColor || reqLine) {
+      forcedMatch = (reqColor && reqLine
+        ? look.variants.find(function (v) { return v.colorId === reqColor && v.lineId === reqLine; })
+        : null) ||
+        (reqColor ? look.variants.find(function (v) { return v.colorId === reqColor; }) : null) ||
+        (reqLine ? look.variants.find(function (v) { return v.lineId === reqLine; }) : null);
     }
-    if (!foundImm) {
-      var firstV = look.variants[0] || { lineId: 'pf', colorId: 'preto' };
-      bestSizeIdx = findBestSizeIdx(getSizesForCombo(look.id, firstV.lineId || 'pf', firstV.colorId || 'preto'));
+
+    if (forcedMatch) {
+      bestVarIdx = look.variants.indexOf(forcedMatch);
+      bestSizeIdx = findBestSizeIdx(getSizesForCombo(look.id, forcedMatch.lineId || 'pf', forcedMatch.colorId || 'preto'));
+    } else {
+      for (var vi = 0; vi < look.variants.length; vi++) {
+        var vr = look.variants[vi];
+        var szs = getSizesForCombo(look.id, vr.lineId || 'pf', vr.colorId || 'preto');
+        var imm = szs.findIndex(function (s) { return s.status === 'PRONTA_ENTREGA'; });
+        if (imm >= 0) {
+          bestVarIdx = vi;
+          bestSizeIdx = imm;
+          foundImm = true;
+          break;
+        }
+      }
+      if (!foundImm) {
+        var firstV = look.variants[0] || { lineId: 'pf', colorId: 'preto' };
+        bestSizeIdx = findBestSizeIdx(getSizesForCombo(look.id, firstV.lineId || 'pf', firstV.colorId || 'preto'));
+      }
     }
 
     var vObj = look.variants[bestVarIdx] || look.variants[0];
@@ -340,10 +356,17 @@
     state.activeImageIdx = vObj.imgFrom || 0;
     state.sizeGuideOpen = false;
     state.sizeGuideLineId = state.selectedLineId;
-    state.userInteracted = false;
+    state.userInteracted = Boolean(forcedMatch);
     state.shareCopied = false;
 
-    Cart.trackClarity('view_product');
+    if (typeof Cart.trackEvent === 'function') {
+      Cart.trackEvent('view_item', {
+        value: parseFloat(String(vObj.price || '139').replace(/[^0-9,]/g, '').replace(',', '.')) || 139,
+        items: [{ item_id: look.id, item_name: look.name }],
+      });
+    } else {
+      Cart.trackClarity('view_product');
+    }
     renderProductModal();
     el('product-modal').classList.add('open');
     syncHeroVideo();
@@ -607,7 +630,11 @@
     state.checkoutError = '';
     if (Cart.getCount() > 0) {
       state.checkoutOrder = null;
-      Cart.trackClarity('begin_checkout');
+      if (typeof Cart.trackEvent === 'function') {
+        Cart.trackEvent('begin_checkout', { value: Cart.getTotals(0).productsTotal });
+      } else {
+        Cart.trackClarity('begin_checkout');
+      }
     } else if (showSavedOrder && !state.checkoutOrder) {
       state.checkoutOrder = Cart.getLastOrder();
     }
@@ -914,7 +941,14 @@
         status: size.status,
         lead: size.lead,
       });
-      Cart.trackClarity('add_to_cart');
+      if (typeof Cart.trackEvent === 'function') {
+        Cart.trackEvent('add_to_cart', {
+          value: price,
+          items: [{ item_id: sku, item_name: active.name, item_variant: variant.fit + ' · ' + size.size, price: price, quantity: 1 }],
+        });
+      } else {
+        Cart.trackClarity('add_to_cart');
+      }
       return true;
     }
 
@@ -1154,11 +1188,16 @@
     bindEvents();
     syncFloatingIndicators();
 
+    var hasUrlCoupon = false;
     try {
       var params = new URLSearchParams(global.location.search || '');
+      hasUrlCoupon = Boolean(params.get('cupom') || params.get('ref') || params.get('coupon'));
       var pecaParam = params.get('peca');
       if (pecaParam && LOOKS_DATA.some(function (l) { return l.id === pecaParam; })) {
-        openLook(pecaParam);
+        openLook(pecaParam, {
+          colorId: params.get('cor') || params.get('color') || '',
+          lineId: params.get('linha') || params.get('line') || '',
+        });
       }
       var paidOrder = params.get('pedido') || params.get('order_nsu');
       var statusParam = params.get('status');
@@ -1168,7 +1207,18 @@
       }
     } catch (e) {}
 
-    Cart.initCouponFromUrl().then(syncFloatingIndicators);
+    Cart.initCouponFromUrl().then(function (res) {
+      syncFloatingIndicators();
+      if (hasUrlCoupon && res && res.ok && res.coupon) {
+        var t = el('home-toast');
+        if (t) {
+          t.textContent = '✓ Cupom ' + res.coupon.code + ' aplicado (-' + res.coupon.discount_pct + '% nas peças)!';
+          t.classList.add('show');
+          clearTimeout(t._timer);
+          t._timer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+        }
+      }
+    });
 
     try {
       var resp = await fetch('/api/catalog');

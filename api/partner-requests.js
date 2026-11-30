@@ -144,8 +144,8 @@ module.exports = async (req, res) => {
       if (!requestedCode || requestedCode.length < 3) {
         return res.status(400).json({ success: false, error: 'Escolha um código de cupom com pelo menos 3 caracteres.' });
       }
-      if (!partnerName || !whatsapp || !pixKey) {
-        return res.status(400).json({ success: false, error: 'Preencha nome, WhatsApp e chave Pix para receber suas comissões.' });
+      if (!partnerName || !whatsapp) {
+        return res.status(400).json({ success: false, error: 'Preencha nome e WhatsApp para receber o acesso ao painel.' });
       }
 
       const cpCheck = await sbFetch(`/rest/v1/tiw_coupons?code=eq.${encodeURIComponent(requestedCode)}&select=code&limit=1`, {
@@ -231,7 +231,7 @@ module.exports = async (req, res) => {
         requested_code: requestedCode,
         instagram: instagram || null,
         whatsapp,
-        pix_key: pixKey,
+        pix_key: pixKey || '',
         notes: [inviteRow ? `[CONVITE VIP ${inviteToken}]` : '', notes].filter(Boolean).join(' ') || null,
         status: 'pendente',
       };
@@ -301,7 +301,7 @@ module.exports = async (req, res) => {
                 user_id: effectiveUserId,
                 partner_email: email,
                 partner_phone: whatsapp,
-                partner_pix: pixKey,
+                partner_pix: pixKey || null,
                 tier,
                 notes: instagram || null,
               },
@@ -413,7 +413,7 @@ module.exports = async (req, res) => {
       let requests = reqsRes.ok && Array.isArray(reqsRes.data) ? reqsRes.data : [];
       const meta = (auth && auth.user && auth.user.user_metadata) || {};
       const metaCode = normalizeCouponCode(meta.requested_code);
-      if (requests.length === 0 && metaCode && metaCode.length >= 3 && meta.partner_name && meta.whatsapp && meta.pix_key) {
+      if (requests.length === 0 && metaCode && metaCode.length >= 3 && meta.partner_name && meta.whatsapp) {
         const autoIns = await sbFetch('/rest/v1/tiw_partner_requests', {
           method: 'POST',
           headers: { ...userHeaders, Prefer: 'return=representation' },
@@ -424,7 +424,7 @@ module.exports = async (req, res) => {
             requested_code: metaCode,
             instagram: meta.instagram ? String(meta.instagram).trim() : null,
             whatsapp: String(meta.whatsapp).trim(),
-            pix_key: String(meta.pix_key).trim(),
+            pix_key: meta.pix_key ? String(meta.pix_key).trim() : '',
             notes: meta.notes ? String(meta.notes).trim() : null,
             status: 'pendente',
           },
@@ -549,6 +549,12 @@ module.exports = async (req, res) => {
         if (serverAmount <= 0) {
           return res.status(400).json({ success: false, error: 'Sem saldo pendente disponível para saque neste cupom.' });
         }
+        if (serverAmount < 50) {
+          return res.status(400).json({
+            success: false,
+            error: `O valor mínimo para saque Pix é R$ 50,00. Saldo disponível neste cupom: R$ ${serverAmount.toFixed(2).replace('.', ',')}.`,
+          });
+        }
 
         const payIns = await sbFetch('/rest/v1/tiw_payout_requests', {
           method: 'POST',
@@ -585,8 +591,8 @@ module.exports = async (req, res) => {
       const pixKey = String(body.pix_key || '').trim();
       const notes = String(body.notes || '').trim();
 
-      if (!requestedCode || requestedCode.length < 3 || !partnerName || !whatsapp || !pixKey) {
-        return res.status(400).json({ success: false, error: 'Preencha código (mín. 3 letras), nome, WhatsApp e chave Pix.' });
+      if (!requestedCode || requestedCode.length < 3 || !partnerName || !whatsapp) {
+        return res.status(400).json({ success: false, error: 'Preencha código (mín. 3 letras), nome e WhatsApp.' });
       }
 
       const checkRes = await sbFetch(`/rest/v1/tiw_coupons?code=eq.${encodeURIComponent(requestedCode)}&select=code&limit=1`, {
@@ -606,7 +612,7 @@ module.exports = async (req, res) => {
           requested_code: requestedCode,
           instagram: instagram || null,
           whatsapp,
-          pix_key: pixKey,
+          pix_key: pixKey || '',
           notes: notes || null,
           status: 'pendente',
         },

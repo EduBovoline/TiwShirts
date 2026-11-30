@@ -63,6 +63,7 @@ a, button, summary { touch-action: manipulation; }
 .p-title { font-size: clamp(26px, 3vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; text-transform: uppercase; }
 .p-desc { font-size: 14px; color: var(--dim); line-height: 1.65; }
 .p-price-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.p-coupon-banner { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.35); border-radius: 5px; font-family: var(--mono); font-size: 11px; color: var(--green); }
 .price-now { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--text); }
 .price-old { font-family: var(--mono); font-size: 15px; color: var(--muted); text-decoration: line-through; margin-right: 6px; }
 .coupon-tag { font-family: var(--mono); font-size: 10.5px; background: rgba(74,222,128,0.14); color: var(--green); border: 1px solid rgba(74,222,128,0.35); padding: 3px 8px; border-radius: 4px; margin-left: 6px; }
@@ -153,6 +154,11 @@ a, button, summary { touch-action: manipulation; }
 .spec-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 18px; }
 .spec-card h3 { font-family: var(--mono); font-size: 13px; color: var(--text); margin-bottom: 6px; }
 .spec-card p { font-size: 13px; color: var(--dim); line-height: 1.55; }
+.blog-links-box { margin-top: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px 18px; }
+.blog-links-title { font-family: var(--mono); font-size: 11px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+.blog-links-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.blog-link-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 5px; font-size: 12.5px; color: var(--text); text-decoration: none; transition: border-color 0.15s, color 0.15s; }
+.blog-link-pill:hover { border-color: var(--sand); color: var(--sand); }
 
 .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
 .rel-card { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; transition: border-color 0.15s; }

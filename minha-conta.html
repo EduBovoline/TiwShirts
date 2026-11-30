@@ -165,7 +165,7 @@
             </button>
             <button type="button" class="mod-opt" data-mod="lojista_b2b" onclick="pickModality('lojista_b2b')">
               <strong>▣ Lojista Multimarcas (B2B)</strong>
-              <span>Atacado em múltiplos de 12 peças com 101% margem.</span>
+              <span>Atacado em múltiplos de 12 peças (markup ~2,01x · R$ 70 a R$ 90 por peça antes das despesas).</span>
             </button>
             <button type="button" class="mod-opt" data-mod="parceiro_indica" onclick="pickModality('parceiro_indica')">
               <strong>🌿 Parceiro Ético (/indica)</strong>
@@ -186,7 +186,7 @@
                 <input id="ob-code" minlength="3" maxlength="20" placeholder="Ex: CHICO10" style="text-transform:uppercase;font-family:var(--mono);font-weight:700;" oninput="checkObCode(this.value)" />
                 <div id="ob-code-st" style="font-family:var(--mono);font-size:11px;color:var(--muted);"></div>
               </div>
-              <div class="field"><label>Chave Pix (p/ Comissões) *</label><input id="ob-pix" placeholder="CPF, celular, e-mail ou aleatória" /></div>
+              <div class="field"><label>Chave Pix (opcional agora — obrigatória no saque)</label><input id="ob-pix" placeholder="CPF, celular, e-mail ou aleatória" /></div>
             </div>
           </div>
 
@@ -227,15 +227,15 @@
       <section class="card" id="customer-tracker-card" data-clarity-mask="true">
         <span class="eyebrow">Consulta Rápida · Sem Login</span>
         <h2 style="font-size:1.25rem;margin-top:4px;">Rastrear Pedido da Loja</h2>
-        <p class="sub">Comprou na TiwShirts? Digite o código do pedido e os últimos 4 dígitos do seu WhatsApp ou CPF para ver status e rastreio na hora.</p>
+        <p class="sub">Comprou na TiwShirts? Digite o código do pedido e o seu e-mail ou os últimos 4 dígitos do WhatsApp ou CPF para ver status e rastreio na hora.</p>
         <form onsubmit="lookupOrder(event)">
           <div class="field">
             <label for="lo-code">Código do Pedido *</label>
             <input id="lo-code" required placeholder="Ex: TIW-ABCD-1234" style="font-family:var(--mono);text-transform:uppercase;" />
           </div>
           <div class="field">
-            <label for="lo-contact">Últimos 4 dígitos do WhatsApp ou CPF *</label>
-            <input id="lo-contact" required placeholder="Ex: 2083 ou seu e-mail" />
+            <label for="lo-contact">E-mail ou últimos 4 dígitos do WhatsApp/CPF *</label>
+            <input id="lo-contact" required placeholder="Ex: voce@email.com ou 2083" />
           </div>
           <button class="btn btn-sand" type="submit">Consultar Status do Pedido →</button>
         </form>

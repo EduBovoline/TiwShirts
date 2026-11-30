@@ -54,10 +54,13 @@
       padding: 18px; margin-bottom: 26px; display: grid; grid-template-columns: 1.3fr auto auto; gap: 12px; align-items: center;
     }
     @media (max-width: 820px) { .coupon-bar { grid-template-columns: 1fr; } }
-    .coupon-bar input {
+    .coupon-bar input, .coupon-bar select {
       width: 100%; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text);
-      padding: 10px 12px; border-radius: 8px; font-family: var(--mono); font-weight: 700; font-size: 14px; text-transform: uppercase;
+      padding: 10px 12px; border-radius: 8px; font-family: var(--mono); font-weight: 700; font-size: 13px;
     }
+    .coupon-bar input { font-size: 14px; text-transform: uppercase; }
+    .coupon-dest-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    @media (max-width: 560px) { .coupon-dest-row { grid-template-columns: 1fr; } }
     .share-pill {
       padding: 9px 12px; background: var(--bg); border: 1px dashed rgba(197,168,128,0.45);
       border-radius: 8px; font-family: var(--mono); font-size: 12px; color: var(--green); word-break: break-all;
@@ -167,9 +170,28 @@
     <!-- BARRA DE CUPOM -->
     <section class="coupon-bar" aria-label="Personalizar cupom">
       <div>
-        <label for="kit-code" style="display:block;font-family:var(--mono);font-size:10.5px;color:var(--sand);text-transform:uppercase;margin-bottom:5px;">Seu Código de Cupom</label>
+        <label for="kit-code" style="display:block;font-family:var(--mono);font-size:10.5px;color:var(--sand);text-transform:uppercase;margin-bottom:5px;">Seu Código de Cupom (10% OFF + 10% Comissão)</label>
         <input id="kit-code" type="text" maxlength="24" placeholder="EX: SEUNOME" />
-        <div class="share-pill" id="kit-url" style="margin-top:8px;">https://tiwshirts.space/?cupom=SEUCUPOM</div>
+        <div class="coupon-dest-row">
+          <div>
+            <label for="kit-dest-product" style="display:block;font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:4px;">Destino do Link</label>
+            <select id="kit-dest-product" aria-label="Destino do link rastreado">
+              <option value="">Loja completa (Home)</option>
+              <option value="eu-amo-tricomas">Eu Amo Tricomas</option>
+              <option value="maconheiro">Maconheiro</option>
+              <option value="legaliza-pra-pobre-tambem">Legaliza Pra Pobre Também</option>
+              <option value="just-doob-it">Just Doob It</option>
+              <option value="maconha-salva-vidas">Maconha Salva Vidas</option>
+              <option value="sugiro-maconha">Sugiro Maconha</option>
+              <option value="medicina-ancestral">Medicina Ancestral</option>
+            </select>
+          </div>
+          <div id="kit-color-wrap" style="display:none;">
+            <label for="kit-dest-color" style="display:block;font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:4px;">Cor da Peça</label>
+            <select id="kit-dest-color" aria-label="Cor da peça para o link"></select>
+          </div>
+        </div>
+        <div class="share-pill" id="kit-url" style="margin-top:10px;">https://tiwshirts.space/?cupom=SEUCUPOM</div>
       </div>
       <button type="button" class="btn btn-green" id="copy-url-btn">Copiar Link Rastreado</button>
       <a id="qr-open-btn" href="https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data=https%3A%2F%2Ftiwshirts.space%2F" target="_blank" rel="noopener" class="btn btn-sand">Abrir QR Code ↗</a>
@@ -263,8 +285,63 @@
         el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
       }
 
+      var PRODUCT_COLORS = {
+        'eu-amo-tricomas': [
+          { id: '', label: 'Todas as cores' },
+          { id: 'preto', label: 'Purple Haze (Preta)' },
+          { id: 'azul-marinho', label: 'Sour Diesel (Azul Marinho)' },
+          { id: 'offwhite', label: 'OG Kush (Off-White)' },
+        ],
+        'just-doob-it': [
+          { id: '', label: 'Todas as cores' },
+          { id: 'preto', label: 'Preta' },
+          { id: 'branco', label: 'Branca (Clássica / OverLight)' },
+          { id: 'offwhite', label: 'Off-White (OverHeavy / OverLight)' },
+        ],
+        'maconha-salva-vidas': [
+          { id: '', label: 'Todas as cores' },
+          { id: 'preto', label: 'Preta' },
+          { id: 'branco', label: 'Branca (Clássica / OverLight)' },
+          { id: 'offwhite', label: 'Off-White (OverHeavy / OverLight)' },
+        ],
+        'medicina-ancestral': [
+          { id: '', label: 'Todas as cores' },
+          { id: 'branco', label: 'Branca (Clássica / OverLight)' },
+          { id: 'offwhite', label: 'Off-White (OverHeavy / OverLight)' },
+        ],
+      };
+
+      function syncColorSelect() {
+        var prodSel = document.getElementById('kit-dest-product');
+        var colorWrap = document.getElementById('kit-color-wrap');
+        var colorSel = document.getElementById('kit-dest-color');
+        if (!prodSel || !colorWrap || !colorSel) return;
+        var slug = prodSel.value;
+        var opts = PRODUCT_COLORS[slug];
+        if (!opts || !opts.length) {
+          colorWrap.style.display = 'none';
+          colorSel.innerHTML = '';
+          return;
+        }
+        var prev = colorSel.value;
+        colorWrap.style.display = 'block';
+        colorSel.innerHTML = opts.map(function (o) {
+          return '<option value="' + esc(o.id) + '">' + esc(o.label) + '</option>';
+        }).join('');
+        if (opts.some(function (o) { return o.id === prev; })) colorSel.value = prev;
+      }
+
       function getShareUrl() {
-        return 'https://tiwshirts.space/?cupom=' + encodeURIComponent(currentCode);
+        var prodEl = document.getElementById('kit-dest-product');
+        var colorEl = document.getElementById('kit-dest-color');
+        var slug = prodEl ? prodEl.value : '';
+        var cor = (slug && colorEl && colorEl.value) ? colorEl.value : '';
+        if (!slug) {
+          return 'https://tiwshirts.space/?cupom=' + encodeURIComponent(currentCode);
+        }
+        return 'https://tiwshirts.space/camiseta/' + encodeURIComponent(slug) + '?' +
+          (cor ? ('cor=' + encodeURIComponent(cor) + '&') : '') +
+          'cupom=' + encodeURIComponent(currentCode);
       }
 
       function syncCodeOutputs() {
@@ -434,6 +511,11 @@
       }
 
       document.getElementById('kit-code').addEventListener('input', syncCodeOutputs);
+      document.getElementById('kit-dest-product').addEventListener('change', function () {
+        syncColorSelect();
+        syncCodeOutputs();
+      });
+      document.getElementById('kit-dest-color').addEventListener('change', syncCodeOutputs);
       document.getElementById('gen-photo').addEventListener('change', syncCodeOutputs);
       document.getElementById('gen-format').addEventListener('change', syncCodeOutputs);
       document.getElementById('gen-headline').addEventListener('input', syncCodeOutputs);

@@ -286,9 +286,15 @@
 
     <div class="section-title">
       <h2>Parceiros verificados ativos</h2>
-      <span id="partners-count">Carregando curadoria...</span>
+      <span id="partners-count">Rede sob curadoria ativa · verificação documental contínua</span>
     </div>
-    <section id="partners-container" class="partners-list"></section>
+    <div style="margin-bottom:16px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:0.86rem;color:var(--dim);line-height:1.55;">
+      <strong style="color:var(--sand);font-family:var(--mono);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.06em;">Critério de publicação · Revisão editorial: novembro/2026</strong><br>
+      Cada card publicado abaixo exibe nome, cidade/UF de atendimento, registro conferido (CRM, CNPJ ou estatuto social) e vínculo sem comissionamento médico. Novos parceiros só entram após checagem manual do responsável editorial da TiwShirts.
+    </div>
+    <section id="partners-container" class="partners-list">
+      <div class="empty-state">A lista de parceiros verificados é carregada em tempo real do nosso cadastro auditado. Se preferir, selecione a vertical acima ou envie o formulário abaixo para receber uma indicação com consentimento LGPD.</div>
+    </section>
 
     <section id="encaminhamento" class="router-box">
       <div>
@@ -410,16 +416,21 @@
           return;
         }
         countEl.textContent = `${list.length} parceiro(s) aprovado(s)`;
-        box.innerHTML = list.map((p) => `
+        box.innerHTML = list.map((p) => {
+          const verifiedLabel = p.verified_at
+            ? ('Verificado em ' + new Date(p.verified_at).toLocaleDateString('pt-BR'))
+            : 'Verificado pela curadoria TiwShirts';
+          return `
           <article class="card">
             <span class="tag">${esc(VERTICAL_NAMES[p.vertical] || p.vertical)} · ${esc(p.city_uf || 'Brasil')}</span>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.headline)}</p>
             <p style="font-size:0.84rem;color:var(--muted);">${esc(p.description)}</p>
-            <div class="compliance">${p.credentials ? 'Registro: ' + esc(p.credentials) + ' · ' : ''}Parceiro auditado TiwShirts</div>
+            <div class="compliance">${p.credentials ? 'Registro: ' + esc(p.credentials) + ' · ' : ''}${esc(verifiedLabel)}</div>
             <a class="btn-ghost" target="_blank" rel="noopener sponsored" href="${esc(safeHref(p.tracked_url))}">Acessar parceiro verificado →</a>
           </article>
-        `).join('');
+        `;
+        }).join('');
       } catch {
         countEl.textContent = 'Curadoria sob demanda';
         box.innerHTML = '<div class="empty-state">Use o formulário abaixo para solicitar um encaminhamento verificado.</div>';

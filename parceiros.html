@@ -47,6 +47,14 @@
     .step-num { width: 26px; height: 26px; border-radius: 7px; background: rgba(74,222,128,0.14); border: 1px solid rgba(74,222,128,0.35); color: var(--green); font-family: var(--mono); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .step-row strong { display: block; font-size: 13.5px; }
     .step-row span { font-size: 12.5px; color: var(--text-dim); }
+    .info-card { margin-top: 16px; padding: 15px 16px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
+    .info-card h2 { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sand); margin-bottom: 10px; }
+    .info-list { display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; color: var(--text-dim); }
+    .info-list strong { color: var(--text); }
+    .example-box { margin-top: 14px; padding: 12px 14px; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); border-radius: 9px; font-size: 12.5px; color: var(--text-dim); }
+    .example-box strong { color: var(--green); }
+    .quick-launch { margin-bottom: 18px; padding: 16px 18px; background: linear-gradient(135deg, rgba(45,90,39,0.22), rgba(197,168,128,0.08)); border: 1px solid rgba(74,222,128,0.35); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .quick-launch-steps { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
 
     .auth-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
     .vip-banner { display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; background: linear-gradient(135deg, rgba(74,222,128,0.16), rgba(197,168,128,0.12)); border: 1px solid rgba(74,222,128,0.45); font-size: 12.5px; }
@@ -147,33 +155,33 @@
   <div id="auth-view" style="display:none;">
     <div class="onboard-wrap">
       <div class="pitch-box">
-        <div class="badge b-paid" style="margin-bottom:12px;">Programa Oficial de Parceiros</div>
-        <h1>Indique a TiwShirts. Seu público ganha desconto e você recebe no Pix.</h1>
+        <div class="badge b-paid" style="margin-bottom:12px;">Programa de Afiliados TiwShirts</div>
+        <h1>Indique a TiwShirts: 10% OFF para seu público e 10% de comissão no Pix.</h1>
         <p class="pitch-lead">
-          Sem burocracia e sem formulários repetidos: escolha seu código em tempo real, cadastre sua chave Pix em um único passo e acompanhe cada venda no painel.
+          A comissão vale sobre o valor líquido das peças pagas (sem frete). Escolha seu código na hora, gere links direto para cada estampa e acompanhe cada pedido no painel.
         </p>
 
-        <div class="steps-list">
-          <div class="step-row">
-            <div class="step-num">1</div>
-            <div>
-              <strong>Escolha seu código exclusivo</strong>
-              <span>Você testa na hora se o cupom (ex: <code>CHICO10</code>) está livre. Seu pedido fica salvo imediatamente.</span>
-            </div>
+        <div class="example-box">
+          <strong>Conta prática em reais:</strong><br>
+          • Camiseta Clássica (R$ 139): cliente paga <strong>R$ 125,10</strong> com seu cupom e você ganha <strong>R$ 12,51</strong>.<br>
+          • OverHeavy 220g ou OverLight G1–G3 (R$ 179): cliente paga <strong>R$ 161,10</strong> e você ganha <strong>R$ 16,11</strong>.
+        </div>
+
+        <div class="info-card">
+          <h2>Como você recebe</h2>
+          <div class="info-list">
+            <div>• <strong>Liberação do saldo:</strong> 7 dias após a entrega do pedido (prazo legal de arrependimento do CDC). Pedidos cancelados ou estornados não geram comissão.</div>
+            <div>• <strong>Mínimo para saque:</strong> R$ 50,00 acumulados em comissões liberadas.</div>
+            <div>• <strong>Prazo do Pix:</strong> pagamento em até 2 dias úteis após o pedido de saque no painel (mediante MEI/PJ ou RPA). A chave Pix é pedida só na hora do saque, se preferir.</div>
           </div>
-          <div class="step-row">
-            <div class="step-num">2</div>
-            <div>
-              <strong>Ativação rápida (ou imediata por Convite VIP)</strong>
-              <span>Convidados oficiais com link VIP já ativam na hora. Candidaturas avulsas são liberadas em 1 clique pelo Gestor de Parceiros.</span>
-            </div>
-          </div>
-          <div class="step-row">
-            <div class="step-num">3</div>
-            <div>
-              <strong>Link de 7 dias, QR Code, Kit de Mídia e Saque Pix</strong>
-              <span>Quem clica no seu link leva o desconto salvo por 7 dias no navegador. Você acompanha pedido por pedido e pede saque direto no Pix.</span>
-            </div>
+        </div>
+
+        <div class="info-card">
+          <h2>Como a venda conta pra você</h2>
+          <div class="info-list">
+            <div>• <strong>Link rastreado (7 dias):</strong> quem entra pelo seu link vê o aviso "Cupom aplicado" na loja e fica com o código salvo por 7 dias naquele navegador.</div>
+            <div>• <strong>Troca de navegador (Instagram para Safari/Chrome):</strong> se a pessoa abrir em outro navegador, basta digitar o seu código no carrinho ou checkout que a venda conta igual.</div>
+            <div>• <strong>Cupom digitado manualmente:</strong> qualquer pedido finalizado com seu código entra no seu extrato, mesmo sem clique no link.</div>
           </div>
         </div>
       </div>
@@ -218,8 +226,8 @@
               <input id="ap-ig" type="text" placeholder="@seuperfil" />
             </div>
             <div class="field">
-              <label for="ap-pix">Chave Pix (p/ Comissões) *</label>
-              <input id="ap-pix" type="text" required placeholder="CPF, celular, e-mail ou aleatória" />
+              <label for="ap-pix">Chave Pix <span class="muted" style="text-transform:none;">(opcional agora — pedimos no saque)</span></label>
+              <input id="ap-pix" type="text" placeholder="CPF, celular, e-mail ou aleatória" />
             </div>
           </div>
 
@@ -235,13 +243,13 @@
           </div>
 
           <div class="field">
-            <label for="ap-doc">CPF ou CNPJ <span class="muted" style="text-transform:none;">(necessário p/ saque Pix &amp; NFS-e)</span></label>
+            <label for="ap-doc">CPF ou CNPJ <span class="muted" style="text-transform:none;">(opcional agora — necessário no saque Pix &amp; NFS-e)</span></label>
             <input id="ap-doc" type="text" placeholder="000.000.000-00 ou 00.000.000/0001-00" />
           </div>
 
           <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;font-size:11.5px;color:var(--text-dim);line-height:1.45;cursor:pointer;">
             <input id="ap-lgpd" type="checkbox" required style="margin-top:2px;accent-color:#4ade80;" />
-            <span>Li e aceito os Termos do Programa de Parceiros e a <a href="/politicas" target="_blank" style="color:var(--sand);">Política de Privacidade (LGPD)</a>, ciente de que repasses via Pix exigem documentação fiscal (MEI/PJ ou RPA).</span>
+            <span>Li e aceito os Termos do Programa de Afiliados (10% OFF ao público · 10% sobre peças líquidas · mínimo R$ 50 · liberação 7d após entrega) e a <a href="/politicas" target="_blank" style="color:var(--sand);">Política de Privacidade (LGPD)</a>.</span>
           </label>
 
           <button type="submit" class="btn btn-green" style="width:100%;padding:13px;" id="ap-btn">Cadastrar e Garantir Meu Cupom →</button>
@@ -312,6 +320,19 @@
       <!-- TAB 1: LINKS & QR CODE -->
       <section id="ptab-links" class="ptab-sec">
         <div id="no-coupon-banner" class="ok-box" style="display:none;"></div>
+        <div id="quick-launch-bar" class="quick-launch" style="display:none;">
+          <div>
+            <strong style="color:var(--green);font-size:13.5px;">Primeira divulgação em 3 passos</strong>
+            <div class="quick-launch-steps">
+              <span>1. Copie o link da peça abaixo</span>
+              <span>→</span>
+              <span>2. Baixe um card de Story com seu cupom</span>
+              <span>→</span>
+              <span>3. Poste com a figurinha de link</span>
+            </div>
+          </div>
+          <a id="quick-kit-btn" href="/materiais-parceiros" class="btn btn-green btn-sm">Baixar Story com Meu Cupom →</a>
+        </div>
         <div id="coupons-cards-wrap"></div>
       </section>
 
@@ -346,7 +367,9 @@
               <div class="card-title">💸 Solicitar Saque no Pix</div>
             </div>
             <div class="card-body">
-              <p class="muted" style="margin-bottom:14px;">Assim que você tiver comissões liberadas (de pedidos já pagos), peça a transferência para sua chave Pix com 1 clique.</p>
+              <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.5;">
+                <strong style="color:var(--sand);">Regras do saque:</strong> saldo liberado <strong>7 dias após a entrega</strong> (prazo CDC), mínimo de <strong>R$ 50,00</strong> e transferência Pix em até <strong>2 dias úteis</strong> (MEI/PJ ou RPA).
+              </div>
               <form onsubmit="handleRequestPayout(event)" data-clarity-mask="true">
                 <div class="field">
                   <label for="po-coupon">Cupom com Saldo</label>
@@ -398,7 +421,7 @@
                 <div class="field"><label>Código Desejado *</label><input id="ex-code" required minlength="3" style="text-transform:uppercase;font-family:var(--mono);" placeholder="Ex: CAMPANHA10" /></div>
                 <div class="field"><label>Nome / Campanha *</label><input id="ex-name" required placeholder="Seu nome ou ação" /></div>
                 <div class="field"><label>WhatsApp *</label><input id="ex-wa" required placeholder="(15) 99999-9999" /></div>
-                <div class="field"><label>Chave Pix *</label><input id="ex-pix" required placeholder="Sua chave Pix" /></div>
+                <div class="field"><label>Chave Pix (opcional agora)</label><input id="ex-pix" placeholder="Sua chave Pix" /></div>
                 <button type="submit" class="btn btn-primary" style="width:100%;" id="ex-btn">Enviar Pedido →</button>
               </form>
             </div>
@@ -925,8 +948,11 @@
 
       // Banner se ainda está em análise
       const banner = document.getElementById('no-coupon-banner');
+      const quickBar = document.getElementById('quick-launch-bar');
+      const quickKitBtn = document.getElementById('quick-kit-btn');
       const wrap = document.getElementById('coupons-cards-wrap');
       if (!coupons.length) {
+        if (quickBar) quickBar.style.display = 'none';
         const pend = requests.find((r) => r.status === 'pendente');
         banner.style.display = 'block';
         banner.innerHTML = pend
@@ -935,8 +961,28 @@
         wrap.innerHTML = '';
       } else {
         banner.style.display = 'none';
-        const prodOpts = '<option value="">Loja completa (todas as estampas)</option>' +
-          catalogProducts.map((p) => `<option value="${esc(p.id)}">Estampa específica: ${esc(p.name)}</option>`).join('');
+        if (quickBar) {
+          quickBar.style.display = 'flex';
+          if (quickKitBtn) quickKitBtn.href = `/materiais-parceiros?cupom=${encodeURIComponent(coupons[0].code)}`;
+        }
+        const DEST_OPTIONS = [
+          { value: '', label: 'Loja completa (todas as estampas)' },
+          { value: 'camiseta/eu-amo-tricomas|preto', label: 'Eu Amo Tricomas — Purple Haze (Preta)' },
+          { value: 'camiseta/eu-amo-tricomas|azul-marinho', label: 'Eu Amo Tricomas — Sour Diesel (Azul Marinho)' },
+          { value: 'camiseta/eu-amo-tricomas|offwhite', label: 'Eu Amo Tricomas — OG Kush (Off-White)' },
+          { value: 'camiseta/maconheiro', label: 'Maconheiro (Preta)' },
+          { value: 'camiseta/legaliza-pra-pobre-tambem', label: 'Legaliza Pra Pobre Também (Preta)' },
+          { value: 'camiseta/just-doob-it|preto', label: 'Just Doob It — Preta' },
+          { value: 'camiseta/just-doob-it|branco', label: 'Just Doob It — Branca' },
+          { value: 'camiseta/just-doob-it|offwhite', label: 'Just Doob It — Off-White' },
+          { value: 'camiseta/maconha-salva-vidas|preto', label: 'Maconha Salva Vidas — Preta' },
+          { value: 'camiseta/maconha-salva-vidas|branco', label: 'Maconha Salva Vidas — Branca' },
+          { value: 'camiseta/maconha-salva-vidas|offwhite', label: 'Maconha Salva Vidas — Off-White' },
+          { value: 'camiseta/sugiro-maconha', label: 'Sugiro Maconha (Preta)' },
+          { value: 'camiseta/medicina-ancestral|branco', label: 'Medicina Ancestral — Branca' },
+          { value: 'camiseta/medicina-ancestral|offwhite', label: 'Medicina Ancestral — Off-White' },
+        ];
+        const prodOpts = DEST_OPTIONS.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
 
         wrap.innerHTML = coupons.map((c) => {
           const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(c.share_url)}`;
@@ -1053,10 +1099,14 @@
         : '<div class="empty-state">Nenhuma solicitação encontrada.</div>';
     }
 
-    function updateCouponDest(code, prodId) {
-      const url = prodId
-        ? `https://tiwshirts.space/?peca=${encodeURIComponent(prodId)}&cupom=${encodeURIComponent(code)}`
-        : `https://tiwshirts.space/?cupom=${encodeURIComponent(code)}`;
+    function updateCouponDest(code, destVal) {
+      let url = `https://tiwshirts.space/?cupom=${encodeURIComponent(code)}`;
+      if (destVal) {
+        const parts = String(destVal).split('|');
+        const pathPart = parts[0];
+        const colorPart = parts[1] || '';
+        url = `https://tiwshirts.space/${pathPart}?${colorPart ? 'cor=' + encodeURIComponent(colorPart) + '&' : ''}cupom=${encodeURIComponent(code)}`;
+      }
       document.getElementById('url-' + code).textContent = url;
       const qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(url)}`;
       document.getElementById('qr-' + code).src = qr;
@@ -1071,6 +1121,10 @@
       const pix = document.getElementById('po-pix').value.trim();
       if (!code || amt <= 0) {
         toast('Ainda não há saldo confirmado disponível para saque neste cupom.');
+        return;
+      }
+      if (amt < 50) {
+        toast('O saque mínimo no Pix é R$ 50,00. Saldo atual: ' + fmtMoney(amt) + '.');
         return;
       }
       const btn = document.getElementById('po-btn');

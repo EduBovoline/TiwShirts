@@ -11,14 +11,14 @@
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Atacado B2B TiwShirts · Margem de 101% e Grade Livre em Múltiplos de 12</title>
-  <meta name="description" content="Revenda TiwShirts na sua skateshop, headshop ou boutique streetwear. Pedido mínimo de 12 peças em grade livre, Pote Hermético Oficial e margem bruta de ~101%." />
+  <title>Atacado B2B TiwShirts · Grade Livre em Múltiplos de 12 Peças</title>
+  <meta name="description" content="Revenda TiwShirts na sua skateshop, headshop ou boutique streetwear. Pedido mínimo de 12 peças em grade livre, Pote Hermético Oficial e R$ 70 a R$ 90 por peça antes das despesas (markup ~2,01x)." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <link rel="canonical" href="https://tiwshirts.space/atacado" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://tiwshirts.space/atacado" />
-  <meta property="og:title" content="Atacado B2B TiwShirts · Simulador de Margem (Múltiplos de 12 Peças)" />
+  <meta property="og:title" content="Atacado B2B TiwShirts · Simulador de Kit (Múltiplos de 12 Peças)" />
   <meta property="og:description" content="Clássica 30.1 a R$ 69 (revenda R$ 139) e OverHeavy 220g / OverLight G1-G3 a R$ 89 (revenda R$ 179). Todas entregues no Pote Hermético Oficial." />
   <meta property="og:image" content="https://tiwshirts.space/assets/pote-shoot-vert-1.webp" />
   <meta property="og:site_name" content="TiwShirts" />
@@ -38,7 +38,7 @@
         "@type": "WebPage",
         "name": "Portal de Atacado B2B TiwShirts",
         "url": "https://tiwshirts.space/atacado",
-        "description": "Simulador de margem de 101% e cadastro de lojistas parceiros TiwShirts em múltiplos de 12 peças com entrega em Potes Herméticos."
+        "description": "Simulador de pedido atacado e cadastro de lojistas parceiros TiwShirts em múltiplos de 12 peças com entrega em Potes Herméticos."
       },
       {
         "@type": "FAQPage",
@@ -53,10 +53,10 @@
           },
           {
             "@type": "Question",
-            "name": "Quais são os preços de atacado e a margem do lojista?",
+            "name": "Quais são os preços de atacado e quanto sobra por peça?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Linha Clássica 30.1: R$ 69,00 no atacado (revenda sugerida R$ 139,00). Linha OverHeavy Suedine 220g e Linha OverLight Extra G (G1-G3): R$ 89,00 no atacado (revenda sugerida R$ 179,00). A margem bruta média fica em ~101% (markup 2.01x)."
+              "text": "Linha Clássica 30.1: R$ 69,00 no atacado (revenda sugerida R$ 139,00 · R$ 70,00 de diferença antes das despesas). Linha OverHeavy Suedine 220g e Linha OverLight Extra G (G1-G3): R$ 89,00 no atacado (revenda sugerida R$ 179,00 · R$ 90,00 de diferença antes das despesas). Isso equivale a markup de ~2,01x (~50% de margem bruta sobre o preço de revenda)."
             }
           },
           {
@@ -160,6 +160,25 @@
     .pote-proof h2 { font-size: 20px; margin-bottom: 8px; }
     .pote-proof p { font-size: 14px; color: var(--dim); }
 
+    .b2b-price-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12.5px; }
+    .b2b-price-table th, .b2b-price-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .b2b-price-table th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--sand); background: var(--bg); }
+    .b2b-price-table td strong { color: var(--green); font-family: var(--mono); }
+    .starter-note { font-size: 12px; color: var(--dim); background: rgba(197,168,128,0.08); border: 1px solid rgba(197,168,128,0.28); border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
+    .starter-note strong { color: var(--sand); }
+    .b2b-terms-box { margin-top: 16px; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 7px; }
+    .b2b-terms-box strong { color: var(--text); }
+    .catalog-preview { margin-top: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+    .catalog-preview-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .catalog-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .cp-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: border-color .15s; }
+    .cp-card.selected { border-color: var(--green); }
+    .cp-card img { width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; display: block; }
+    .cp-card-body { padding: 9px 10px; font-size: 11.5px; }
+    .cp-card-name { font-weight: 700; color: var(--text); display: block; }
+    .cp-card-meta { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 2px; display: block; }
+    .cp-pick { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-family: var(--mono); font-size: 10px; color: var(--sand); }
+
     footer { max-width: 1220px; margin: 0 auto; padding: 32px 5vw; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
     footer a { text-decoration: none; color: var(--sand); }
 
@@ -190,25 +209,25 @@
 
   <main class="wrap">
     <div class="kicker">Portal B2B · Skateshops, Headshops &amp; Multimarcas Independentes</div>
-    <h1>Revenda TiwShirts no seu balcão com ~101% de margem bruta</h1>
-    <p class="lead">Grade 100% livre em múltiplos de 12 peças, proteção de preço no site oficial e todas as camisetas já entregues no Pote Hermético Oficial prontas para exposição.</p>
+    <h1>Revenda TiwShirts no seu balcão: R$ 70 a R$ 90 por peça antes das despesas</h1>
+    <p class="lead">Grade 100% livre em múltiplos de 12 peças, todas embaladas no Pote Hermético Oficial prontas para exposição, produção em 7 a 12 dias úteis e NF-e inclusa.</p>
 
     <div class="pillars">
       <div class="pillar">
         <div class="pillar-val">12 peças</div>
-        <div class="pillar-lbl">MOQ mínimo em múltiplos de 12 com grade 100% livre</div>
+        <div class="pillar-lbl">Pedido mínimo e reposições em múltiplos de 12 com grade 100% livre</div>
       </div>
       <div class="pillar">
-        <div class="pillar-val">~101%</div>
-        <div class="pillar-lbl">Margem bruta (Clássica R$ 69 → R$ 139 · Over R$ 89 → R$ 179)</div>
+        <div class="pillar-val">R$ 70 a R$ 90</div>
+        <div class="pillar-lbl">Diferença por peça antes das despesas (~50% de margem sobre revenda · markup ~2,01x)</div>
       </div>
       <div class="pillar">
         <div class="pillar-val">Pote Hermético</div>
-        <div class="pillar-lbl">Embalagem oficial inclusa que chama atenção na vitrine</div>
+        <div class="pillar-lbl">Embalagem oficial inclusa que vende no balcão sem custo extra</div>
       </div>
       <div class="pillar">
-        <div class="pillar-val">Frete Real</div>
-        <div class="pillar-lbl">Cotação Melhor Envio (Jadlog, Correios, Loggi) direto de Sorocaba/SP</div>
+        <div class="pillar-val">7 a 12 dias úteis</div>
+        <div class="pillar-lbl">Produção e despacho de Sorocaba/SP com NF-e (Pix à vista ou cartão)</div>
       </div>
     </div>
 
@@ -220,6 +239,19 @@
           <span id="moq-badge" class="badge b-ok">✓ 12 peças · Múltiplo de 12 OK</span>
         </div>
         <div class="card-body">
+          <table class="b2b-price-table" aria-label="Tabela atacado e revenda">
+            <thead>
+              <tr><th>Linha</th><th>Custo atacado</th><th>Revenda sugerida</th><th>Diferença / peça*</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Clássica 30.1 (P–GG)</td><td class="mono">R$ 69,00</td><td class="mono">R$ 139,00</td><td><strong>R$ 70,00</strong></td></tr>
+              <tr><td>OverHeavy / OverLight</td><td class="mono">R$ 89,00</td><td class="mono">R$ 179,00</td><td><strong>R$ 90,00</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="starter-note">
+            <strong>Starter Mix 12 peças (R$ 948):</strong> 6 Clássica + 4 OverHeavy + 2 OverLight. Receita potencial de <strong>R$ 1.908</strong> e diferença bruta de <strong>R$ 960</strong> antes de frete, impostos e taxas. Estampas e tamanhos à sua escolha.
+          </div>
+
           <div class="preset-row">
             <button type="button" class="preset-btn active" onclick="applyPreset(6,4,2,this)">Starter Mix 12pç (R$ 948)</button>
             <button type="button" class="preset-btn" onclick="applyPreset(12,8,4,this)">Pack Loja 24pç (R$ 1.896)</button>
@@ -264,9 +296,10 @@
 
           <div class="summary-box">
             <div class="sum-row"><span>Total de peças no kit</span><strong class="mono" id="s-qty">12 peças</strong></div>
-            <div class="sum-row"><span>Investimento Atacado</span><strong class="mono" id="s-b2b" style="color:var(--text);">R$ 948,00</strong></div>
-            <div class="sum-row"><span>Valor sugerido de revenda (D2C)</span><strong class="mono" id="s-d2c">R$ 1.908,00</strong></div>
-            <div class="sum-row big"><span>Lucro bruto estimado na loja</span><span class="mono" id="s-profit" style="color:var(--green);">R$ 960,00 (~101%)</span></div>
+            <div class="sum-row"><span>Investimento em mercadoria</span><strong class="mono" id="s-b2b" style="color:var(--text);">R$ 948,00</strong></div>
+            <div class="sum-row"><span>Receita potencial no preço sugerido</span><strong class="mono" id="s-d2c">R$ 1.908,00</strong></div>
+            <div class="sum-row big"><span>Diferença bruta antes das despesas</span><span class="mono" id="s-profit" style="color:var(--green);">R$ 960,00 (~50% margem · 2,01x)</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;">*Antes de frete, impostos, taxas de maquininha e eventuais descontos da sua loja.</div>
           </div>
 
           <!-- Frete da caixa -->
@@ -336,7 +369,14 @@
                 <textarea id="b2b-desc" rows="2" placeholder="Marcas que já trabalha, público da região..."></textarea>
               </div>
               <button type="submit" id="b2b-submit-btn" class="btn-primary">LIBERAR CATÁLOGO + MONTAR GRADE NO WHATSAPP →</button>
-              <div style="font-size:11px;color:var(--muted);line-height:1.45;margin-top:4px;">Ao enviar, você concorda com nossa <a href="/politicas" style="color:var(--sand);">Política de Privacidade (LGPD)</a>. Em compras interestaduais B2B, eventual DIFAL/ST na entrada estadual corre por conta do lojista destinatário.</div>
+              <div class="b2b-terms-box" aria-label="Condições comerciais e proteção de preço B2B">
+                <div>• <strong>Reposição sob medida:</strong> múltiplos de 12 peças, podendo repor só as estampas, cores e tamanhos que mais giraram.</div>
+                <div>• <strong>Prazo de produção e envio:</strong> 7 a 12 dias úteis saindo de Sorocaba/SP (itens em pronta-entrega saem antes).</div>
+                <div>• <strong>Pagamento e NF-e:</strong> Pix à vista ou cartão, com emissão de Nota Fiscal Eletrônica (NF-e).</div>
+                <div>• <strong>Proteção de preço no site:</strong> a loja oficial mantém o preço cheio (R$ 139 / R$ 179) sem liquidações abertas. A única exceção são cupons nominais de criadores limitados a até 10%.</div>
+                <div>• <strong>Defeito ou erro na grade:</strong> troca sem custo para defeito de fabricação ou divergência conferida na chegada.</div>
+              </div>
+              <div style="font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px;">Ao enviar, você concorda com nossa <a href="/politicas" style="color:var(--sand);">Política de Privacidade (LGPD)</a>. Em compras interestaduais B2B, eventual DIFAL/ST na entrada estadual corre por conta do lojista destinatário.</div>
             </form>
           </div>
 
@@ -344,6 +384,26 @@
         </div>
       </section>
     </div>
+
+    <section class="catalog-preview" aria-label="Estampas disponíveis no atacado">
+      <div class="catalog-preview-head">
+        <div>
+          <div class="card-title">Estampas Disponíveis na Grade Livre</div>
+          <p style="font-size:13px;color:var(--dim);margin-top:4px;">Marque as estampas que você quer testar no pedido (opcional) — elas já vão anotadas junto com o seu orçamento para o WhatsApp.</p>
+        </div>
+        <span class="mono" style="font-size:11px;color:var(--sand);">7 estampas · P ao GG e G1–G3</span>
+      </div>
+      <div class="catalog-preview-grid" id="b2b-print-grid">
+        <label class="cp-card"><img src="/assets/maconheiro-1.jpeg" alt="Estampa Maconheiro" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Maconheiro</span><span class="cp-card-meta">Preta · Clássica, OverHeavy, OverLight</span><span class="cp-pick"><input type="checkbox" class="b2b-print-chk" value="Maconheiro" /> Incluir no mix</span></div></label>
+        <label class="cp-card"><img src="/assets/legaliza-1.jpeg" alt="Estampa Legaliza Pra Pobre Também" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Legaliza Pra Pobre</span><span class="cp-card-meta">Preta · Clássica, OverHeavy, OverLight</span><span class="cp-pick"><input type="checkbox" class="b2b-print-chk" value="Legaliza Pra Pobre Também" /> Incluir no mix</span></div></label>
+        <label class="cp-card"><img src="/assets/justdoobit-black-1.jpeg" alt="Estampa Just Doob It" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Just Doob It</span><span class="cp-card-meta">Preta, Branca, Off-White</span><span class="cp-pick"><input type="checkbox" class="b2b-print-chk" value="Just Doob It" /> Incluir no mix</span></div></label>
+        <label class="cp-card"><img src="/assets/maconhasalvavidas-1.jpeg" alt="Estampa Maconha Salva Vidas" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Maconha Salva Vidas</span><span class="cp-card-meta">Preta, Branca, Off-White</span><span class="cp-pick"><input type="checkbox" class="b2b-print-chk" value="Maconha Salva Vidas" /> Incluir no mix</span></div></label>
+        <label class="cp-card"><img src="/assets/tricomas-purple-1.jpeg" alt="Estampa Eu Amo Tricomas" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Eu Amo Tricomas</span><span class="cp-card-meta">Preta, Azul Marinho (Clássica), Off-White</span><span class="cp-pick"><input type="checkbox" class="b2b-print-chk" value="Eu Amo Tricomas" /> Incluir no mix</span></div></label>
+        <label class="cp-card"><img src="/assets/sugiromaconha-1.jpeg" alt="Estampa Sugiro Maconha" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Sugiro Maconha</span><span class="cp-card-meta">Preta · Clássica, OverHeavy, OverLight</span><span class="cp-pick"><input type="checkbox" class="b2b-print-chk" value="Sugiro Maconha" /> Incluir no mix</span></div></label>
+        <label class="cp-card"><img src="/assets/medicinaancestral-1.jpeg" alt="Estampa Medicina Ancestral" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Medicina Ancestral</span><span class="cp-card-meta">Branca, Off-White</span><span class="cp-pick"><input type="checkbox" class="b2b-print-chk" value="Medicina Ancestral" /> Incluir no mix</span></div></label>
+        <div class="cp-card" style="cursor:default;"><img src="/assets/potes-alinhados-balcao.jpg" alt="Potes Herméticos no balcão" loading="lazy"><div class="cp-card-body"><span class="cp-card-name">Potes no Balcão</span><span class="cp-card-meta">Embalagem oficial inclusa em todas as peças</span></div></div>
+      </div>
+    </section>
 
     <section class="pote-proof">
       <img src="/assets/pote-shoot-vert-1.webp" alt="Pote Hermético Oficial TiwShirts para exposição em balcão" loading="lazy" width="220" height="290" />
@@ -395,14 +455,15 @@
       const b2b = qC * 69 + (qH + qL) * 89;
       const d2c = qC * 139 + (qH + qL) * 179;
       const profit = d2c - b2b;
-      const pct = b2b > 0 ? Math.round((profit / b2b) * 100) : 0;
+      const marginPct = d2c > 0 ? Math.round((profit / d2c) * 100) : 0;
+      const markup = b2b > 0 ? (d2c / b2b).toFixed(2).replace('.', ',') : '0,00';
       const ok = total >= 12 && total % 12 === 0;
       const next = Math.max(12, Math.ceil(total / 12) * 12);
 
       document.getElementById('s-qty').textContent = total + ' peças';
       document.getElementById('s-b2b').textContent = fmt(b2b);
       document.getElementById('s-d2c').textContent = fmt(d2c);
-      document.getElementById('s-profit').textContent = fmt(profit) + ' (~' + pct + '%)';
+      document.getElementById('s-profit').textContent = fmt(profit) + ' (~' + marginPct + '% margem · ' + markup + 'x)';
 
       const badge = document.getElementById('moq-badge');
       if (ok) {
@@ -472,6 +533,13 @@
       btn.textContent = 'ANALISANDO PERFIL E MONTANDO KIT...';
 
       try {
+        const pickedPrints = Array.from(document.querySelectorAll('.b2b-print-chk:checked')).map((el) => el.value);
+        const rawDesc = document.getElementById('b2b-desc').value.trim();
+        const combinedDesc = [
+          pickedPrints.length ? ('Estampas de interesse: ' + pickedPrints.join(', ')) : '',
+          rawDesc,
+        ].filter(Boolean).join(' | ');
+
         const payload = {
           website_hp: document.getElementById('b2b-hp').value,
           nome: document.getElementById('b2b-nome').value.trim(),
@@ -481,7 +549,7 @@
           zap: document.getElementById('b2b-zap').value.trim(),
           email: document.getElementById('b2b-email').value.trim(),
           perfil: document.getElementById('b2b-perfil').value,
-          descricao: document.getElementById('b2b-desc').value.trim(),
+          descricao: combinedDesc,
           cep: document.getElementById('sim-cep').value.trim(),
           qty_classica: qC,
           qty_overheavy: qH,
@@ -526,6 +594,13 @@
         btn.textContent = 'LIBERAR CATÁLOGO + MONTAR GRADE NO WHATSAPP →';
       }
     }
+
+    document.querySelectorAll('.b2b-print-chk').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const card = chk.closest('.cp-card');
+        if (card) card.classList.toggle('selected', chk.checked);
+      });
+    });
 
     updateSim();
   </script>
