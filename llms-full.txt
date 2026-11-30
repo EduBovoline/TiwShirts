@@ -51,12 +51,14 @@
 - Manual do Usuário (https://tiwshirts.space/manual): Guia interativo sobre ciência da cannabis, redução de danos e legislação.
 - Blog TiwShirts (https://tiwshirts.space/blog): Redação editorial dividida em 4 canais temáticos:
   - Cultura & Contracultura:
+    - https://tiwshirts.space/blog/ganja-jamaica-trabalhadores-indianos-rastafari-descriminalizacao-2015
     - https://tiwshirts.space/blog/historia-real-420-the-waldos-san-rafael-1971-mitos-cultura-canabica
     - https://tiwshirts.space/blog/historia-medicina-ancestral-cannabis-farmacopeia-brasileira-1926
     - https://tiwshirts.space/blog/purple-haze-sour-diesel-og-kush-historia-geneticas-classicas
     - https://tiwshirts.space/blog/marcha-da-maconha-adpf-187-liberdade-de-expressao-cultura-de-rua
     - https://tiwshirts.space/blog/como-a-maconha-foi-proibida-no-brasil-pito-do-pango-1938
   - Medicina & Ciência:
+    - https://tiwshirts.space/blog/cannabis-e-sono-latencia-fase-rem-cbn-evidencias
     - https://tiwshirts.space/blog/exame-toxicologico-janela-deteccao-thc-urina-sangue-saliva-cabelo
     - https://tiwshirts.space/blog/comestiveis-cannabis-11-hidroxi-thc-metabolismo-hepatico-tempo-efeito
     - https://tiwshirts.space/blog/vaporizacao-ervas-secas-vs-combustao-temperatura-reducao-de-danos
@@ -64,6 +66,7 @@
     - https://tiwshirts.space/blog/sistema-endocanabinoide-cb1-cb2-efeito-comitiva-tricomas
     - https://tiwshirts.space/blog/cannabis-medicinal-no-brasil-como-funciona-o-acesso
   - Malha & Modelagem:
+    - https://tiwshirts.space/blog/por-que-camiseta-preta-desbota-tingimento-reativo-cloro-uv
     - https://tiwshirts.space/blog/algodao-vs-poliester-poliviscose-odor-respirabilidade-microplasticos
     - https://tiwshirts.space/blog/gola-ribana-ombro-a-ombro-costura-camiseta-streetwear-nao-esgacar
     - https://tiwshirts.space/blog/serigrafia-silk-screen-vs-dtf-vs-dtg-estampa-camiseta-preta
