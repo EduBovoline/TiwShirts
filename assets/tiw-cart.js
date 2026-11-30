@@ -227,7 +227,104 @@
     return { ok: Boolean(existing), coupon: existing, error: '' };
   }
 
+  /* ===== TABELA DE MEDIDAS OFICIAL ===== */
+  var SIZE_GUIDES = {
+    pf: {
+      id: 'pf',
+      short: 'Clássica 30.1',
+      title: 'Linha Clássica · Algodão 30.1',
+      price: 'R$ 139',
+      note: '100% algodão penteado 30.1 (~160 g/m²). Corte reto clássico.',
+      rows: [
+        { size: 'P', width: '50 cm', length: '65 cm', sleeve: '16 cm' },
+        { size: 'M', width: '52 cm', length: '68 cm', sleeve: '18 cm' },
+        { size: 'G', width: '56 cm', length: '70 cm', sleeve: '18 cm' },
+        { size: 'GG', width: '58 cm', length: '72 cm', sleeve: '19 cm' },
+      ],
+    },
+    casca: {
+      id: 'casca',
+      short: 'OverHeavy 220g',
+      title: 'Linha OverHeavy · Suedine 220g',
+      price: 'R$ 179',
+      note: 'Malha Suedine 100% algodão 220g. Ombro deslocado e caimento oversized estruturado.',
+      rows: [
+        { size: 'P', width: '52 cm', length: '71 cm', sleeve: '24 cm' },
+        { size: 'M', width: '55 cm', length: '73 cm', sleeve: '25 cm' },
+        { size: 'G', width: '58 cm', length: '75 cm', sleeve: '26 cm' },
+        { size: 'GG', width: '61 cm', length: '77 cm', sleeve: '27 cm' },
+      ],
+    },
+    espacoso: {
+      id: 'espacoso',
+      short: 'OverLight G1-G3',
+      title: 'Linha OverLight · Extra G (G1 ao G3)',
+      price: 'R$ 179',
+      note: '100% algodão 30.1 especial. Modelagem ampla desenhada do zero do G1 ao G3.',
+      rows: [
+        { size: 'G1', width: '59 cm', length: '75 cm', sleeve: '22 cm' },
+        { size: 'G2', width: '62 cm', length: '77 cm', sleeve: '23 cm' },
+        { size: 'G3', width: '65 cm', length: '79 cm', sleeve: '24 cm' },
+      ],
+    },
+  };
+
+  var SIZE_GUIDE_HOW_TO = 'Estenda uma camiseta sua que vista bem sobre uma superfície plana. Meça a largura da peça de costura a costura logo abaixo das axilas, o comprimento do ponto mais alto do ombro até a barra e a manga da costura do ombro até a ponta. Margem de costura: até 2 cm.';
+
+  function renderSizeGuideHtml(activeLineId, selectedSizeName) {
+    var order = ['pf', 'casca', 'espacoso'];
+    var activeId = SIZE_GUIDES[activeLineId] ? activeLineId : 'pf';
+    var guide = SIZE_GUIDES[activeId];
+    var selSize = String(selectedSizeName || '').toUpperCase();
+
+    var tabsHtml = order.map(function (lid) {
+      var g = SIZE_GUIDES[lid];
+      var isAct = lid === activeId;
+      return '<button type="button" class="sg-tab' + (isAct ? ' active' : '') + '" data-sg-line="' + lid + '">' + escapeHtml(g.short) + '</button>';
+    }).join('');
+
+    var rowsHtml = guide.rows.map(function (r) {
+      var isRowSel = selSize && r.size.toUpperCase() === selSize;
+      return '<tr' + (isRowSel ? ' class="sg-row-active"' : '') + '>' +
+        '<td>' + escapeHtml(r.size) + '</td>' +
+        '<td>' + escapeHtml(r.width) + '</td>' +
+        '<td>' + escapeHtml(r.length) + '</td>' +
+        '<td>' + escapeHtml(r.sleeve) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    return '<div class="sg-wrap">' +
+      '<div class="sg-tabs" role="tablist" aria-label="Modelagens TiwShirts">' + tabsHtml + '</div>' +
+      '<div class="sg-note">' + escapeHtml(guide.note) + '</div>' +
+      '<div class="sg-table-wrap">' +
+        '<table class="sg-table">' +
+          '<thead><tr><th>TAM</th><th>LARGURA DA PEÇA</th><th>COMPRIMENTO</th><th>MANGA</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<div class="sg-how">' +
+        '<svg class="sg-svg" viewBox="0 0 120 96" width="84" height="68" aria-hidden="true">' +
+          '<path d="M36 16 L48 16 Q60 24 72 16 L84 16 L108 30 L98 48 L86 41 L86 84 L34 84 L34 41 L22 48 L12 30 Z" fill="none" stroke="rgba(245,245,245,0.48)" stroke-width="2" stroke-linejoin="round"/>' +
+          '<line x1="36" y1="44" x2="84" y2="44" stroke="#C5A880" stroke-width="1.6" stroke-dasharray="3 2"/>' +
+          '<line x1="60" y1="19" x2="60" y2="82" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="3 2"/>' +
+          '<line x1="84" y1="18" x2="105" y2="31" stroke="#93c5fd" stroke-width="1.8"/>' +
+        '</svg>' +
+        '<div class="sg-how-text">' +
+          '<strong>Como medir:</strong> ' + escapeHtml(SIZE_GUIDE_HOW_TO) +
+          '<div class="sg-legend"><span style="color:#C5A880;">■ Largura da peça</span><span style="color:#4ade80;">■ Comprimento</span><span style="color:#93c5fd;">■ Manga</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   /* ===== TOTAIS EM CENTAVOS ===== */
+  function getItemPostageLabel(status) {
+    var st = String(status || 'PRE_COMPRA');
+    if (st === 'PRONTA_ENTREGA') return 'Postagem em até 24h úteis';
+    if (st === 'ENVIO_3_DIAS' || st === 'SOB_ENCOMENDA') return 'Postagem em até 3 dias úteis';
+    return 'Postagem em 7 a 10 dias úteis';
+  }
+
   function getMaxProductionDays(items) {
     var list = Array.isArray(items) ? items : getCart();
     var maxDays = 1;
@@ -277,21 +374,22 @@
     };
   }
 
-  function getLeadTimeSummary(items, shippingOption) {
+  function getLeadTimeLines(items, shippingOption) {
     var prodDays = getMaxProductionDays(items);
-    var prodLabel = prodDays <= 1
-      ? 'Envio imediato (até 24h úteis)'
+    var postagem = prodDays <= 1
+      ? 'Postagem em até 24h úteis'
       : prodDays <= 3
-        ? 'Estamparia em 3 dias úteis'
-        : 'Produção em 7 a 10 dias úteis';
-    if (!shippingOption || !shippingOption.delivery_days) {
-      return 'Prazo: ' + prodLabel + ' + frete selecionado.';
-    }
-    var shipDays = Number(shippingOption.delivery_days) || 0;
-    if (prodDays <= 1) {
-      return 'Prazo estimado: envio em até 24h úteis + entrega em até ' + shipDays + ' dias úteis.';
-    }
-    return 'Prazo total: ' + prodLabel + ' + entrega em até ' + shipDays + ' dias úteis (total máx. ' + (prodDays + shipDays) + 'd úteis).';
+        ? 'Postagem em até 3 dias úteis'
+        : 'Postagem em 7 a 10 dias úteis';
+    var entrega = shippingOption && shippingOption.delivery_days
+      ? ('Entrega estimada: até ' + Number(shippingOption.delivery_days) + ' dias úteis após a postagem')
+      : 'Entrega estimada: calculada após escolher o frete';
+    return { postagem: postagem, entrega: entrega };
+  }
+
+  function getLeadTimeSummary(items, shippingOption) {
+    var lines = getLeadTimeLines(items, shippingOption);
+    return lines.postagem + ' · ' + lines.entrega;
   }
 
   /* ===== FRETE MELHOR ENVIO + VIACEP ===== */
@@ -459,8 +557,13 @@
     applyCoupon: applyCoupon,
     initCouponFromUrl: initCouponFromUrl,
     getMaxProductionDays: getMaxProductionDays,
+    getItemPostageLabel: getItemPostageLabel,
+    getLeadTimeLines: getLeadTimeLines,
     getTotals: getTotals,
     getLeadTimeSummary: getLeadTimeSummary,
+    SIZE_GUIDES: SIZE_GUIDES,
+    SIZE_GUIDE_HOW_TO: SIZE_GUIDE_HOW_TO,
+    renderSizeGuideHtml: renderSizeGuideHtml,
     quoteShipping: quoteShipping,
     submitOrder: submitOrder,
     getLastOrder: getLastOrder,

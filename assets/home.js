@@ -160,8 +160,14 @@
     modalOpen: false,
     activeLookId: 'maconheiro',
     activeImageIdx: 0,
+    selectedColorId: 'preto',
+    selectedLineId: 'pf',
+    selectedSizeName: 'M',
     variantIdx: 0,
     selectedSizeIdx: 0,
+    sizeGuideOpen: false,
+    sizeGuideLineId: 'pf',
+    userInteracted: false,
     shareCopied: false,
     cartOpen: false,
     b2bOpen: false,
@@ -239,27 +245,56 @@
     }
   }
 
-  function getSizesForVariant(lookId, variantIdx) {
-    var look = LOOKS_DATA.find(function (l) { return l.id === lookId; }) || LOOKS_DATA[0];
-    var variant = (look.variants && look.variants[variantIdx]) || look.variants[0];
-    var lineId = variant.lineId || 'pf';
-    var colorId = variant.colorId || 'preto';
+  function getColorInfoMap(active) {
+    var isTricomas = active && active.id === 'tricomas';
+    return {
+      preto: { name: isTricomas ? 'Purple Haze (Preto)' : 'Preto', hex: isTricomas ? '#191424' : '#141414', border: 'rgba(255,255,255,0.28)', check: '#F5F5F5' },
+      branco: { name: 'Branco', hex: '#F8F8F8', border: 'rgba(255,255,255,0.45)', check: '#141414' },
+      offwhite: { name: isTricomas ? 'OG Kush (Off-White)' : 'Off-White', hex: '#E8E4DA', border: 'rgba(197,168,128,0.55)', check: '#141414' },
+      'azul-marinho': { name: 'Sour Diesel (Azul Marinho)', hex: '#1A2536', border: 'rgba(147,197,253,0.45)', check: '#F5F5F5' },
+    };
+  }
 
+  function getColorDisplayName(active, colorId) {
+    var map = getColorInfoMap(active);
+    return map[colorId] ? map[colorId].name : colorId;
+  }
+
+  function getSizesForCombo(lookId, lineId, colorId) {
+    var lId = lineId || 'pf';
+    var cId = colorId || 'preto';
     var bp = state.catalogById[lookId];
-    var bOpt = bp && bp.options
-      ? (bp.options.find(function (o) { return o.line_id === lineId && o.color_id === colorId; }) || bp.options[variantIdx])
+    var bOpt = bp && Array.isArray(bp.options)
+      ? bp.options.find(function (o) { return o.line_id === lId && o.color_id === cId; })
       : null;
-    if (bOpt && Array.isArray(bOpt.sizes) && bOpt.sizes.length) return bOpt.sizes;
+    if (bOpt && Array.isArray(bOpt.sizes) && bOpt.sizes.length) {
+      return bOpt.sizes.map(function (s) {
+        return {
+          sku: s.sku,
+          size: s.size,
+          status: s.status,
+          label: '● ' + Cart.getItemPostageLabel(s.status),
+          lead: s.lead,
+        };
+      });
+    }
 
-    var sizeList = lineId === 'espacoso' ? ['G1', 'G2', 'G3'] : ['P', 'M', 'G', 'GG'];
+    var sizeList = lId === 'espacoso' ? ['G1', 'G2', 'G3'] : ['P', 'M', 'G', 'GG'];
     return sizeList.map(function (sz) {
-      var sku = lookId + '_' + lineId + '_' + colorId + '_' + sz.toLowerCase();
+      var sku = lookId + '_' + lId + '_' + cId + '_' + sz.toLowerCase();
       var fq = FINISHED_INVENTORY[sku] || 0;
-      var bq = BLANK_INVENTORY[lineId + ':' + colorId + ':' + sz] || 0;
-      if (fq > 0) return { sku: sku, size: sz, status: 'PRONTA_ENTREGA', label: '● Envio imediato (24h)', lead: '24h' };
-      if (bq > 0) return { sku: sku, size: sz, status: 'ENVIO_3_DIAS', label: '● Envio em 3 dias úteis', lead: '3 dias úteis' };
-      return { sku: sku, size: sz, status: 'PRE_COMPRA', label: '● Envio em 7 a 10 dias úteis', lead: '7 a 10 dias úteis' };
+      var bq = BLANK_INVENTORY[lId + ':' + cId + ':' + sz] || 0;
+      var st = fq > 0 ? 'PRONTA_ENTREGA' : (bq > 0 ? 'ENVIO_3_DIAS' : 'PRE_COMPRA');
+      var lead = fq > 0 ? '24h' : (bq > 0 ? '3 dias úteis' : '7 a 10 dias úteis');
+      return { sku: sku, size: sz, status: st, label: '● ' + Cart.getItemPostageLabel(st), lead: lead };
     });
+  }
+
+  function getActiveVariant(active) {
+    if (!active || !Array.isArray(active.variants)) return null;
+    return active.variants.find(function (v) {
+      return (v.colorId || 'preto') === state.selectedColorId && (v.lineId || 'pf') === state.selectedLineId;
+    }) || null;
   }
 
   function findBestSizeIdx(sizes) {
@@ -278,7 +313,8 @@
     var foundImm = false;
 
     for (var vi = 0; vi < look.variants.length; vi++) {
-      var szs = getSizesForVariant(look.id, vi);
+      var vr = look.variants[vi];
+      var szs = getSizesForCombo(look.id, vr.lineId || 'pf', vr.colorId || 'preto');
       var imm = szs.findIndex(function (s) { return s.status === 'PRONTA_ENTREGA'; });
       if (imm >= 0) {
         bestVarIdx = vi;
@@ -288,15 +324,23 @@
       }
     }
     if (!foundImm) {
-      bestSizeIdx = findBestSizeIdx(getSizesForVariant(look.id, 0));
+      var firstV = look.variants[0] || { lineId: 'pf', colorId: 'preto' };
+      bestSizeIdx = findBestSizeIdx(getSizesForCombo(look.id, firstV.lineId || 'pf', firstV.colorId || 'preto'));
     }
 
     var vObj = look.variants[bestVarIdx] || look.variants[0];
+    var initSizes = getSizesForCombo(look.id, vObj.lineId || 'pf', vObj.colorId || 'preto');
     state.modalOpen = true;
     state.activeLookId = look.id;
     state.variantIdx = bestVarIdx;
+    state.selectedColorId = vObj.colorId || 'preto';
+    state.selectedLineId = vObj.lineId || 'pf';
     state.selectedSizeIdx = bestSizeIdx;
+    state.selectedSizeName = (initSizes[bestSizeIdx] && initSizes[bestSizeIdx].size) || (initSizes[0] && initSizes[0].size) || 'M';
     state.activeImageIdx = vObj.imgFrom || 0;
+    state.sizeGuideOpen = false;
+    state.sizeGuideLineId = state.selectedLineId;
+    state.userInteracted = false;
     state.shareCopied = false;
 
     Cart.trackClarity('view_product');
@@ -308,13 +352,30 @@
   function closeProductModal() {
     state.modalOpen = false;
     state.shareCopied = false;
+    state.sizeGuideOpen = false;
     el('product-modal').classList.remove('open');
     syncHeroVideo();
   }
 
+  function renderSizeGuideInModal() {
+    var btn = el('pm-size-guide-btn');
+    var panel = el('pm-size-guide-panel');
+    if (!panel) return;
+    if (btn) btn.setAttribute('aria-expanded', state.sizeGuideOpen ? 'true' : 'false');
+    if (!state.sizeGuideOpen) {
+      panel.style.display = 'none';
+      panel.innerHTML = '';
+      return;
+    }
+    panel.style.display = 'block';
+    panel.innerHTML = Cart.renderSizeGuideHtml(state.sizeGuideLineId || state.selectedLineId, state.selectedSizeName);
+  }
+
   function renderProductModal() {
     var active = LOOKS_DATA.find(function (l) { return l.id === state.activeLookId; }) || LOOKS_DATA[0];
-    var variant = active.variants[state.variantIdx] || active.variants[0];
+    var variant = getActiveVariant(active);
+    var vIdx = variant ? active.variants.indexOf(variant) : -1;
+    state.variantIdx = vIdx;
     var imgs = active.images || [];
     state.activeImageIdx = ((state.activeImageIdx % imgs.length) + imgs.length) % imgs.length;
 
@@ -323,7 +384,7 @@
     el('pm-counter').textContent = (state.activeImageIdx + 1) + ' / ' + imgs.length;
     el('pm-title').textContent = active.name;
     el('pm-desc').textContent = active.desc;
-    el('pm-price').textContent = variant.price;
+    el('pm-price').textContent = variant ? variant.price : 'Indisponível';
     el('pm-full-link').href = '/camiseta/' + active.slug;
     el('pm-share-btn').textContent = state.shareCopied ? '✓ LINK COPIADO' : '↗ COMPARTILHAR';
 
@@ -332,26 +393,24 @@
       return '<button type="button" class="pm-thumb-btn' + actCls + '" data-pm-img="' + ii + '" aria-label="Ver foto ' + (ii + 1) + ' de ' + esc(active.name) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" /></button>';
     }).join('');
 
-    var currColorId = variant.colorId || 'preto';
-    var currLineId = variant.lineId || 'pf';
-    var COLOR_INFO = {
-      preto: { name: active.id === 'tricomas' ? 'Purple Haze (Preto)' : 'Preto', hex: active.id === 'tricomas' ? '#191424' : '#141414', border: 'rgba(255,255,255,0.28)', check: '#F5F5F5' },
-      branco: { name: 'Branco', hex: '#F8F8F8', border: 'rgba(255,255,255,0.45)', check: '#141414' },
-      offwhite: { name: active.id === 'tricomas' ? 'OG Kush (Off-White)' : 'Off-White', hex: '#E8E4DA', border: 'rgba(197,168,128,0.55)', check: '#141414' },
-      'azul-marinho': { name: 'Sour Diesel (Azul Marinho)', hex: '#1A2536', border: 'rgba(147,197,253,0.45)', check: '#F5F5F5' },
-    };
+    var currColorId = state.selectedColorId;
+    var currLineId = state.selectedLineId;
+    var COLOR_INFO = getColorInfoMap(active);
+    var currLineInfo = LINE_INFO[currLineId] || { name: currLineId };
 
     var uniqueColors = [];
     active.variants.forEach(function (v) {
       var c = v.colorId || 'preto';
       if (uniqueColors.indexOf(c) < 0) uniqueColors.push(c);
     });
-    el('pm-color-name').textContent = (COLOR_INFO[currColorId] ? COLOR_INFO[currColorId].name : currColorId).toUpperCase();
+    el('pm-color-name').textContent = getColorDisplayName(active, currColorId).toUpperCase();
     el('pm-swatches').innerHTML = uniqueColors.map(function (cId) {
       var info = COLOR_INFO[cId] || { name: cId, hex: '#333', border: 'rgba(255,255,255,0.2)', check: '#FFF' };
       var isSel = cId === currColorId;
+      var isCompat = active.variants.some(function (v) { return (v.colorId || 'preto') === cId && (v.lineId || 'pf') === currLineId; });
       var style = 'background:' + info.hex + ';border:' + (isSel ? '2px solid #C5A880' : '1px solid ' + info.border) + ';color:' + info.check + ';box-shadow:' + (isSel ? '0 0 0 2px #080808,0 0 0 3px #C5A880' : 'none') + ';';
-      return '<button type="button" class="pm-swatch" data-pm-color="' + esc(cId) + '" title="' + esc(info.name) + '" aria-label="Cor ' + esc(info.name) + '" style="' + style + '">' + (isSel ? '✓' : '') + '</button>';
+      var titleTxt = isCompat ? info.name : (info.name + ' (indisponível em ' + currLineInfo.name + ')');
+      return '<button type="button" class="pm-swatch' + (isCompat ? '' : ' unavailable') + (isSel ? ' active' : '') + '" data-pm-color="' + esc(cId) + '" title="' + esc(titleTxt) + '" aria-label="Cor ' + esc(titleTxt) + '" style="' + style + '">' + (isSel ? '✓' : '') + '</button>';
     }).join('');
 
     var uniqueLines = [];
@@ -361,31 +420,86 @@
     });
     el('pm-lines').innerHTML = uniqueLines.map(function (lId) {
       var info = LINE_INFO[lId] || { name: lId, price: 'R$ 139' };
-      return '<button type="button" class="pm-line-btn' + (lId === currLineId ? ' active' : '') + '" data-pm-line="' + esc(lId) + '">' + esc(info.name + ' · ' + info.price) + '</button>';
+      var isCompat = active.variants.some(function (v) { return (v.lineId || 'pf') === lId && (v.colorId || 'preto') === currColorId; });
+      var txt = info.name + ' · ' + info.price + (isCompat ? '' : ' (indisp. nesta cor)');
+      return '<button type="button" class="pm-line-btn' + (lId === currLineId ? ' active' : '') + (isCompat ? '' : ' unavailable') + '" data-pm-line="' + esc(lId) + '">' + esc(txt) + '</button>';
     }).join('');
 
-    var sizes = getSizesForVariant(active.id, state.variantIdx);
-    state.selectedSizeIdx = Math.min(state.selectedSizeIdx || 0, Math.max(0, sizes.length - 1));
+    var alertEl = el('pm-combo-alert');
+    var addBtn = el('pm-add-btn');
+    var bagBtn = el('pm-bag-btn');
+
+    if (!variant) {
+      var compatLines = active.variants.filter(function (v) { return (v.colorId || 'preto') === currColorId; });
+      var compatColors = active.variants.filter(function (v) { return (v.lineId || 'pf') === currLineId; });
+      if (alertEl) {
+        var fixButtons = compatLines.map(function (v) {
+          var lInf = LINE_INFO[v.lineId] || { name: v.lineId };
+          return '<button type="button" class="pm-fix-btn" data-pm-fix-line="' + esc(v.lineId) + '">Usar ' + esc(lInf.name) + ' · ' + esc(v.price) + '</button>';
+        }).concat(compatColors.map(function (v) {
+          return '<button type="button" class="pm-fix-btn" data-pm-fix-color="' + esc(v.colorId) + '">Mudar cor p/ ' + esc(getColorDisplayName(active, v.colorId)) + '</button>';
+        })).join('');
+        alertEl.style.display = 'block';
+        alertEl.innerHTML =
+          '<div class="pm-combo-alert-msg">' + esc(getColorDisplayName(active, currColorId)) + ' não existe na modelagem ' + esc(currLineInfo.name) + '. Escolha uma combinação disponível:</div>' +
+          '<div class="pm-combo-actions">' + fixButtons + '</div>';
+      }
+
+      var fallbackSizeList = currLineId === 'espacoso' ? ['G1', 'G2', 'G3'] : ['P', 'M', 'G', 'GG'];
+      el('pm-sizes').innerHTML = fallbackSizeList.map(function (sz) {
+        var isSel = sz === state.selectedSizeName;
+        return '<button type="button" class="pm-size-btn' + (isSel ? ' active' : '') + '" disabled>' + esc(sz) + '</button>';
+      }).join('');
+
+      el('pm-status-badge').className = 'pm-status-badge d3';
+      el('pm-status-badge').textContent = '● Combinação indisponível nesta cor e modelagem';
+      if (addBtn) {
+        addBtn.disabled = true;
+        addBtn.textContent = 'ESCOLHA UMA COMBINAÇÃO DISPONÍVEL';
+      }
+      if (bagBtn) {
+        bagBtn.disabled = true;
+        bagBtn.textContent = '+ ADICIONAR AO CARRINHO';
+      }
+      renderSizeGuideInModal();
+      renderShippingSection('pm');
+      return;
+    }
+
+    if (alertEl) {
+      alertEl.style.display = 'none';
+      alertEl.innerHTML = '';
+    }
+    if (addBtn) addBtn.disabled = false;
+    if (bagBtn) bagBtn.disabled = false;
+
+    var sizes = getSizesForCombo(active.id, variant.lineId, variant.colorId);
+    var keptIdx = sizes.findIndex(function (s) { return s.size === state.selectedSizeName; });
+    if (keptIdx >= 0) {
+      state.selectedSizeIdx = keptIdx;
+    } else {
+      state.selectedSizeIdx = findBestSizeIdx(sizes);
+      state.selectedSizeName = sizes[state.selectedSizeIdx] ? sizes[state.selectedSizeIdx].size : '';
+    }
     var selectedSize = sizes[state.selectedSizeIdx] || sizes[0];
 
     el('pm-sizes').innerHTML = sizes.map(function (s, si) {
       var cls = 'pm-size-btn' + (s.status === 'PRONTA_ENTREGA' ? ' imm' : '') + (si === state.selectedSizeIdx ? ' active' : '');
-      return '<button type="button" class="' + cls + '" data-pm-size="' + si + '">' + esc(s.size) + '</button>';
+      return '<button type="button" class="' + cls + '" data-pm-size="' + si + '" data-pm-size-name="' + esc(s.size) + '">' + esc(s.size) + '</button>';
     }).join('');
 
     if (selectedSize) {
       var stCls = selectedSize.status === 'PRONTA_ENTREGA' ? 'imm' : (selectedSize.status === 'ENVIO_3_DIAS' || selectedSize.status === 'SOB_ENCOMENDA' ? 'd3' : 'pre');
+      var postageLabel = Cart.getItemPostageLabel(selectedSize.status);
       el('pm-status-badge').className = 'pm-status-badge ' + stCls;
-      el('pm-status-badge').textContent = selectedSize.label;
-      el('pm-add-btn').textContent = selectedSize.status === 'PRONTA_ENTREGA'
-        ? 'COMPRAR AGORA · ENVIO 24H →'
-        : selectedSize.status === 'ENVIO_3_DIAS' || selectedSize.status === 'SOB_ENCOMENDA'
-          ? 'COMPRAR AGORA · ENVIO 3 DIAS →'
-          : 'COMPRAR AGORA · 7 A 10 DIAS →';
-      var bagBtn = el('pm-bag-btn');
+      el('pm-status-badge').textContent = selectedSize.status === 'PRONTA_ENTREGA'
+        ? ('● ' + postageLabel + ' · Pronta-entrega')
+        : ('● ' + postageLabel);
+      el('pm-add-btn').textContent = 'COMPRAR AGORA · ' + postageLabel.toUpperCase() + ' →';
       if (bagBtn) bagBtn.textContent = '+ ADICIONAR AO CARRINHO';
     }
 
+    renderSizeGuideInModal();
     renderShippingSection('pm');
   }
 
@@ -559,11 +673,7 @@
     formView.style.display = 'block';
 
     el('cart-items-list').innerHTML = cart.map(function (c, i) {
-      var stLabel = c.status === 'PRONTA_ENTREGA'
-        ? 'Envio imediato (24h)'
-        : (c.status === 'ENVIO_3_DIAS' || c.status === 'SOB_ENCOMENDA')
-          ? 'Envio em 3 dias úteis'
-          : 'Envio em 7 a 10 dias úteis';
+      var stLabel = Cart.getItemPostageLabel(c.status);
       return '<div class="cart-item-card">' +
         '<div style="flex:1;">' +
           '<div style="font-family:var(--display);font-size:14px;">' + esc(c.name) + '</div>' +
@@ -606,14 +716,29 @@
 
     var shipOpt = state.shippingOptions[state.selectedShippingIdx] || null;
     var totals = Cart.getTotals(shipOpt ? shipOpt.price : 0, cart);
-    var leadSummary = Cart.getLeadTimeSummary(cart, shipOpt);
+    var leadLines = Cart.getLeadTimeLines(cart, shipOpt);
 
-    el('cart-totals-area').innerHTML =
-      '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:#9A9AA3;"><span>SUBTOTAL PEÇAS</span><span>' + esc(fmtPrice(totals.subtotal)) + '</span></div>' +
-      (totals.discount > 0 ? '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:#4ade80;"><span>DESCONTO (' + esc(totals.coupon.code) + ' · ' + totals.discountPct + '%)</span><span>− ' + esc(fmtPrice(totals.discount)) + '</span></div>' : '') +
-      (shipOpt ? '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:#C5A880;"><span>FRETE (' + esc(shipOpt.company + ' ' + shipOpt.name) + ')</span><span>+ ' + esc(fmtPrice(totals.shipping)) + '</span></div>' : '') +
-      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;"><span style="font-family:var(--mono);font-size:12px;color:#D1D1D6;">TOTAL DO PEDIDO</span><strong style="font-family:var(--display);font-size:24px;">' + esc(fmtPrice(totals.total)) + '</strong></div>' +
-      '<div style="font-family:var(--mono);font-size:10.5px;color:#C5A880;margin-top:4px;">' + esc(leadSummary) + '</div>';
+    var totHtml =
+      '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:#9A9AA3;"><span>SUBTOTAL DAS PEÇAS</span><span>' + esc(fmtPrice(totals.subtotal)) + '</span></div>' +
+      (totals.discount > 0 ? '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:#4ade80;"><span>DESCONTO (' + esc(totals.coupon.code) + ' · ' + totals.discountPct + '%)</span><span>− ' + esc(fmtPrice(totals.discount)) + '</span></div>' : '');
+
+    if (shipOpt) {
+      totHtml +=
+        '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:#C5A880;"><span>FRETE (' + esc(shipOpt.company + ' ' + shipOpt.name) + ')</span><span>+ ' + esc(fmtPrice(totals.shipping)) + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;"><span style="font-family:var(--mono);font-size:12px;color:#D1D1D6;">TOTAL DO PEDIDO</span><strong style="font-family:var(--display);font-size:24px;">' + esc(fmtPrice(totals.total)) + '</strong></div>';
+    } else {
+      totHtml +=
+        '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#9A9AA3;"><span>FRETE</span><span>Informe o CEP para calcular</span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;"><span style="font-family:var(--mono);font-size:12px;color:#D1D1D6;">' + (totals.discount > 0 ? 'SUBTOTAL COM DESCONTO' : 'SUBTOTAL DAS PEÇAS') + '</span><strong style="font-family:var(--display);font-size:22px;">' + esc(fmtPrice(totals.productsTotal)) + '</strong></div>';
+    }
+
+    totHtml +=
+      '<div class="lead-lines">' +
+        '<div>' + esc(leadLines.postagem) + '</div>' +
+        '<div class="lead-line-sub">' + esc(leadLines.entrega) + '</div>' +
+      '</div>';
+
+    el('cart-totals-area').innerHTML = totHtml;
 
     var errBox = el('cart-checkout-error');
     if (state.checkoutError) {
@@ -672,35 +797,72 @@
       if (!btn) return;
       var cId = btn.getAttribute('data-pm-color');
       var active = LOOKS_DATA.find(function (l) { return l.id === state.activeLookId; }) || LOOKS_DATA[0];
-      var curr = active.variants[state.variantIdx] || active.variants[0];
-      var idx = active.variants.findIndex(function (v) { return (v.lineId || 'pf') === (curr.lineId || 'pf') && v.colorId === cId; });
-      if (idx < 0) idx = active.variants.findIndex(function (v) { return v.colorId === cId; });
-      if (idx < 0) idx = 0;
-      state.variantIdx = idx;
-      state.selectedSizeIdx = findBestSizeIdx(getSizesForVariant(active.id, idx));
-      state.activeImageIdx = active.variants[idx].imgFrom || 0;
+      state.userInteracted = true;
+      state.selectedColorId = cId;
+      var exact = active.variants.find(function (v) { return (v.colorId || 'preto') === cId && (v.lineId || 'pf') === state.selectedLineId; });
+      var imgMatch = exact || active.variants.find(function (v) { return (v.colorId || 'preto') === cId && typeof v.imgFrom === 'number'; });
+      if (imgMatch && typeof imgMatch.imgFrom === 'number') {
+        state.activeImageIdx = imgMatch.imgFrom;
+      }
       renderProductModal();
     });
     el('pm-lines').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-pm-line]');
       if (!btn) return;
       var lId = btn.getAttribute('data-pm-line');
-      var active = LOOKS_DATA.find(function (l) { return l.id === state.activeLookId; }) || LOOKS_DATA[0];
-      var curr = active.variants[state.variantIdx] || active.variants[0];
-      var idx = active.variants.findIndex(function (v) { return v.lineId === lId && v.colorId === (curr.colorId || 'preto'); });
-      if (idx < 0) idx = active.variants.findIndex(function (v) { return v.lineId === lId; });
-      if (idx < 0) idx = 0;
-      state.variantIdx = idx;
-      state.selectedSizeIdx = findBestSizeIdx(getSizesForVariant(active.id, idx));
-      state.activeImageIdx = active.variants[idx].imgFrom || 0;
+      state.userInteracted = true;
+      state.selectedLineId = lId;
+      state.sizeGuideLineId = lId;
       renderProductModal();
     });
+    if (el('pm-combo-alert')) {
+      el('pm-combo-alert').addEventListener('click', function (e) {
+        var fixLine = e.target.closest('[data-pm-fix-line]');
+        if (fixLine) {
+          state.userInteracted = true;
+          state.selectedLineId = fixLine.getAttribute('data-pm-fix-line');
+          state.sizeGuideLineId = state.selectedLineId;
+          renderProductModal();
+          return;
+        }
+        var fixColor = e.target.closest('[data-pm-fix-color]');
+        if (fixColor) {
+          var cId = fixColor.getAttribute('data-pm-fix-color');
+          var active = LOOKS_DATA.find(function (l) { return l.id === state.activeLookId; }) || LOOKS_DATA[0];
+          state.userInteracted = true;
+          state.selectedColorId = cId;
+          var imgMatch = active.variants.find(function (v) { return (v.colorId || 'preto') === cId && (v.lineId || 'pf') === state.selectedLineId; }) ||
+            active.variants.find(function (v) { return (v.colorId || 'preto') === cId && typeof v.imgFrom === 'number'; });
+          if (imgMatch && typeof imgMatch.imgFrom === 'number') {
+            state.activeImageIdx = imgMatch.imgFrom;
+          }
+          renderProductModal();
+        }
+      });
+    }
     el('pm-sizes').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-pm-size]');
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
+      state.userInteracted = true;
       state.selectedSizeIdx = parseInt(btn.getAttribute('data-pm-size'), 10) || 0;
+      state.selectedSizeName = btn.getAttribute('data-pm-size-name') || state.selectedSizeName;
       renderProductModal();
     });
+    if (el('pm-size-guide-btn')) {
+      el('pm-size-guide-btn').addEventListener('click', function () {
+        state.sizeGuideOpen = !state.sizeGuideOpen;
+        if (state.sizeGuideOpen) state.sizeGuideLineId = state.selectedLineId || 'pf';
+        renderSizeGuideInModal();
+      });
+    }
+    if (el('pm-size-guide-panel')) {
+      el('pm-size-guide-panel').addEventListener('click', function (e) {
+        var tab = e.target.closest('[data-sg-line]');
+        if (!tab) return;
+        state.sizeGuideLineId = tab.getAttribute('data-sg-line');
+        renderSizeGuideInModal();
+      });
+    }
     el('pm-share-btn').addEventListener('click', function () {
       var active = LOOKS_DATA.find(function (l) { return l.id === state.activeLookId; }) || LOOKS_DATA[0];
       var coupon = Cart.getCoupon();
@@ -731,8 +893,12 @@
 
     function addCurrentLookToCart() {
       var active = LOOKS_DATA.find(function (l) { return l.id === state.activeLookId; }) || LOOKS_DATA[0];
-      var variant = active.variants[state.variantIdx] || active.variants[0];
-      var sizes = getSizesForVariant(active.id, state.variantIdx);
+      var variant = getActiveVariant(active);
+      if (!variant) {
+        showHomeToast('Escolha uma combinação disponível de cor e modelagem.');
+        return false;
+      }
+      var sizes = getSizesForCombo(active.id, variant.lineId, variant.colorId);
       var size = sizes[state.selectedSizeIdx] || sizes[0];
       if (!size) return false;
       var price = parseFloat(String(variant.price || '0').replace(/[^0-9,]/g, '').replace(',', '.')) || 139;
