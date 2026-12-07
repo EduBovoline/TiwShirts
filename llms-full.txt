@@ -51,6 +51,7 @@
 - Manual do Usuário (https://tiwshirts.space/manual): Guia interativo sobre ciência da cannabis, redução de danos e legislação.
 - Blog TiwShirts (https://tiwshirts.space/blog): Redação editorial dividida em 4 canais temáticos:
   - Cultura & Contracultura:
+    - https://tiwshirts.space/blog/indian-hemp-drugs-commission-1894-bhang-ganja-charas
     - https://tiwshirts.space/blog/cannabis-na-antiguidade-yanghai-jirzankal-herodoto-rota-da-seda
     - https://tiwshirts.space/blog/cannabis-no-jazz-anos-1930-louis-armstrong-marihuana-tax-act-1937
     - https://tiwshirts.space/blog/real-feitoria-linho-canhamo-1783-brasil-colonial-sao-leopoldo
@@ -61,6 +62,7 @@
     - https://tiwshirts.space/blog/marcha-da-maconha-adpf-187-liberdade-de-expressao-cultura-de-rua
     - https://tiwshirts.space/blog/como-a-maconha-foi-proibida-no-brasil-pito-do-pango-1938
   - Medicina & Ciência:
+    - https://tiwshirts.space/blog/tolerancia-thc-receptores-cb1-pausa-neuroimagem-pet
     - https://tiwshirts.space/blog/descarboxilacao-cannabis-thca-thc-cbda-cbd-temperatura-tempo
     - https://tiwshirts.space/blog/interacoes-medicamentosas-cannabis-cbd-thc-figado-citocromo-p450
     - https://tiwshirts.space/blog/cannabis-e-sono-latencia-fase-rem-cbn-evidencias
@@ -71,6 +73,7 @@
     - https://tiwshirts.space/blog/sistema-endocanabinoide-cb1-cb2-efeito-comitiva-tricomas
     - https://tiwshirts.space/blog/cannabis-medicinal-no-brasil-como-funciona-o-acesso
   - Malha & Modelagem:
+    - https://tiwshirts.space/blog/torcao-costura-malha-tubular-biopolimento-camiseta-algodao
     - https://tiwshirts.space/blog/simbolos-etiqueta-lavagem-abnt-nbr-iso-3758-secadora-algodao
     - https://tiwshirts.space/blog/por-que-camiseta-preta-desbota-tingimento-reativo-cloro-uv
     - https://tiwshirts.space/blog/algodao-vs-poliester-poliviscose-odor-respirabilidade-microplasticos
