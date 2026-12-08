@@ -545,6 +545,7 @@
                   <button class="btn btn-primary btn-sm" onclick="openCouponModal()">+ Novo Parceiro</button>
                 </div>
               </div>
+              <div id="coupons-action-feedback" class="ok-box" style="display:none;margin:12px 18px 0;"></div>
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -578,6 +579,7 @@
                 </div>
               </div>
               <div class="card-body">
+                <div id="partner-approval-feedback" class="ok-box" style="display:none;margin-bottom:14px;"></div>
                 <div id="partner-requests-list" class="action-list">
                   <div class="empty-state" style="padding:18px;">Carregando solicitações...</div>
                 </div>
@@ -1166,9 +1168,10 @@
           <div style="margin-bottom:14px;">
             <div class="field-hint" style="margin-bottom:6px;">Atalhos de regra:</div>
             <div class="pill-group">
-              <button type="button" class="pill" onclick="applyRulePreset(10,10)">10% OFF + 10% Com (Padrão)</button>
-              <button type="button" class="pill" onclick="applyRulePreset(15,10)">15% OFF + 10% Com (VIP)</button>
-              <button type="button" class="pill" onclick="applyRulePreset(10,0)">10% OFF + 0% Com (Promo Loja)</button>
+              <button type="button" class="pill" onclick="applyRulePreset(10,10,'')">10% OFF + 10% Com (Padrão)</button>
+              <button type="button" class="pill" onclick="applyRulePreset(15,10,'')">15% OFF + 10% Com (VIP)</button>
+              <button type="button" class="pill" onclick="applyRulePreset(35,0,1)">35% OFF Boas-vindas (1 checkout)</button>
+              <button type="button" class="pill" onclick="applyRulePreset(10,0,'')">10% OFF + 0% Com (Promo Loja)</button>
             </div>
           </div>
 
@@ -1431,8 +1434,7 @@
       const ctxEl = document.getElementById('topbar-ctx-action');
       if (ctxEl) {
         if (view === 'coupons') {
-          const firstCode = couponsCache[0] ? encodeURIComponent(couponsCache[0].code) : '';
-          ctxEl.innerHTML = `<a href="/parceiros${firstCode ? '?preview=' + firstCode : ''}" target="_blank" rel="noopener" class="btn btn-sand btn-sm">👁 Ver Área do Afiliado ↗</a> <button class="btn btn-primary btn-sm" onclick="openCouponModal()">+ Novo Parceiro / Cupom</button>`;
+          ctxEl.innerHTML = `<a href="/parceiros" target="_blank" rel="noopener" class="btn btn-sand btn-sm">👁 Ver Área do Afiliado ↗</a> <button class="btn btn-primary btn-sm" onclick="openCouponModal()">+ Novo Parceiro / Cupom</button>`;
         } else if (view === 'orders') {
           ctxEl.innerHTML = '<button class="btn btn-sm" onclick="exportOrdersCsv()">Exportar Pedidos CSV ↓</button>';
         } else if (view === 'catalog') {
@@ -2202,8 +2204,7 @@
 
       const openPortalBtn = document.getElementById('open-partner-portal-btn');
       if (openPortalBtn) {
-        const firstCode = couponsCache[0] ? encodeURIComponent(couponsCache[0].code) : '';
-        openPortalBtn.href = '/parceiros' + (firstCode ? '?preview=' + firstCode : '');
+        openPortalBtn.href = '/parceiros';
       }
     }
 
@@ -2245,8 +2246,18 @@
         return;
       }
 
+      const fbBox = document.getElementById('coupons-action-feedback');
+      if (fbBox && window.__lastCouponFeedbackHtml) {
+        fbBox.innerHTML = window.__lastCouponFeedbackHtml;
+        fbBox.style.display = 'block';
+      }
+
       tbody.innerHTML = list.map((c) => {
         const badge = c.active ? '<span class="badge b-paid">Ativo</span>' : '<span class="badge b-muted">Pausado</span>';
+        const isWelcome = c.coupon_kind === 'welcome_35';
+        const kindBadge = isWelcome
+          ? `<span class="badge b-pending" style="margin-left:4px;">35% Boas-vindas · 1 uso${c.parent_coupon_code ? ' (' + esc(c.parent_coupon_code) + ')' : ''}</span>`
+          : '';
         const portalBadge = c.has_portal_access
           ? `<span class="badge b-paid" title="Vinculado ao /parceiros">● Portal: ${esc(c.partner_email || 'vinculado')}</span>`
           : `<span class="badge b-pending" title="Vincule um e-mail em Editar para o afiliado acessar /parceiros">⚠ Sem e-mail p/ /parceiros</span>`;
@@ -2254,7 +2265,7 @@
         return `<tr>
           <td>
             <div class="mono-gold">${esc(c.code)}</div>
-            <div style="margin-top:4px;">${badge}</div>
+            <div style="margin-top:4px;">${badge}${kindBadge}</div>
           </td>
           <td>
             <div style="font-weight:600;">${esc(c.partner_name)}</div>
@@ -2378,9 +2389,13 @@
       }
     }
 
-    function applyRulePreset(disc, comm) {
+    function applyRulePreset(disc, comm, maxUses) {
       document.getElementById('cm-discount').value = disc;
       document.getElementById('cm-commission').value = comm;
+      if (maxUses !== undefined) {
+        const maxEl = document.getElementById('cm-max');
+        if (maxEl) maxEl.value = maxUses === '' ? '' : String(maxUses);
+      }
     }
 
     function openCouponModal(editId, focusEmail) {
@@ -2450,6 +2465,9 @@
         expires_at: document.getElementById('cm-expires').value || null,
         notes: document.getElementById('cm-notes').value.trim(),
       };
+      if (!id && payload.discount_pct === 35 && payload.commission_pct === 0 && Number(payload.max_uses) === 1) {
+        payload.coupon_kind = 'welcome_35';
+      }
 
       try {
         let res;
@@ -2464,6 +2482,16 @@
           return;
         }
         closeCouponModal();
+        if (!id && res.data) {
+          const wc = res.data.welcome_coupon;
+          const ch = res.data.comm_channels || {};
+          const emailMsg = ch.email === 'sent' ? 'E-mail automático enviado' : (payload.partner_email ? 'E-mail não enviado (configure Resend em Automação)' : 'Sem e-mail informado');
+          const waMsg = ch.whatsapp === 'sent' ? 'WhatsApp enviado via API' : 'WhatsApp pronto em 1 clique';
+          window.__lastCouponFeedbackHtml = `<strong>✓ Parceiro ${esc(payload.code)} criado!</strong>` +
+            (wc && wc.code ? ` Cupom pessoal 35% gerado: <code class="mono-gold">${esc(wc.code)}</code>.` : '') +
+            `<div class="muted" style="margin-top:4px;">${esc(emailMsg)} · ${esc(waMsg)}</div>` +
+            (res.data.comm_wa_url ? `<div style="margin-top:8px;"><a href="${esc(res.data.comm_wa_url)}" target="_blank" rel="noopener" class="btn btn-sand btn-xs">Abrir WhatsApp com os cupons ↗</a></div>` : '');
+        }
         toast(id ? 'Cupom atualizado!' : 'Cupom ' + payload.code + ' criado!');
         await loadAllData();
       } catch (err) {
@@ -2533,35 +2561,56 @@
 
     /* ================= PARTNER PORTAL REQUESTS ================= */
     function renderPartnerRequests() {
+      const fb = document.getElementById('partner-approval-feedback');
+      if (fb && window.__lastPartnerApprovalHtml) {
+        fb.innerHTML = window.__lastPartnerApprovalHtml;
+        fb.style.display = 'block';
+      }
       const box = document.getElementById('partner-requests-list');
       if (!box) return;
-      const pending = partnerRequestsCache.filter((r) => r.status === 'pendente');
-      const recent = partnerRequestsCache.slice(0, 12);
+      const recent = partnerRequestsCache.slice(0, 16);
       if (!recent.length) {
         box.innerHTML = '<div class="empty-state" style="padding:18px;">Nenhuma solicitação recebida pelo portal <code>/parceiros</code> ainda. Envie o link acima para seus parceiros cadastrarem o pedido de cupom.</div>';
         return;
       }
+      const tierMap = {
+        A_ALTA_AFINIDADE: ['★ Alta afinidade', 'b-paid'],
+        B_BOA_AFINIDADE: ['● Boa afinidade', 'b-pending'],
+        C_REVISAR: ['⚠ Revisar perfil', 'b-cancel'],
+      };
       box.innerHTML = recent.map((r) => {
         const stMap = { pendente: ['Pendente', 'b-pending'], aprovado: ['Aprovado', 'b-paid'], recusado: ['Recusado', 'b-cancel'] };
         const [lbl, cls] = stMap[r.status] || [r.status, 'b-muted'];
+        const qInfo = tierMap[r.qualification_tier];
+        const qualBadge = qInfo
+          ? `<span class="badge ${qInfo[1]}" style="margin-left:6px;">${esc(qInfo[0])}${r.qualification_score != null ? ' · ' + Number(r.qualification_score) + '/100' : ''}</span>`
+          : '';
         const phone = cleanPhoneDigits(r.whatsapp);
+        const welcomeGuess = 'EXP35-' + String(r.requested_code || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
         const waApproved = (phone ? 'https://wa.me/' + phone : 'https://wa.me/') + '?text=' + encodeURIComponent(
-          `Fala ${r.partner_name}! Seu cupom *${r.requested_code}* na TiwShirts foi aprovado!\n\nLink direto: https://tiwshirts.space/?cupom=${encodeURIComponent(r.requested_code)}\nAcompanhe suas vendas e comissões em: https://tiwshirts.space/parceiros`
+          `Fala ${r.partner_name}! Seu cupom de parceiro *${r.requested_code}* na TiwShirts foi aprovado!\n\n` +
+          `• Link para divulgar (10% OFF + 10% comissão): https://tiwshirts.space/?cupom=${encodeURIComponent(r.requested_code)}\n` +
+          `• Painel e Central de Cards: https://tiwshirts.space/parceiros\n\n` +
+          `Cupom pessoal de boas-vindas (35% OFF em 1 checkout para você conhecer a marca): *${welcomeGuess}*\n` +
+          `https://tiwshirts.space/?cupom=${encodeURIComponent(welcomeGuess)}`
         );
         return `<div class="action-item">
           <div class="action-item-info">
             <div class="action-item-title">
               <span class="mono-gold">${esc(r.requested_code)}</span> · ${esc(r.partner_name)}
               <span class="badge ${cls}" style="margin-left:6px;">${esc(lbl)}</span>
+              ${qualBadge}
             </div>
             <div class="action-item-sub">
-              ${esc(r.email)} · Zap: ${esc(r.whatsapp)} · Pix: ${esc(r.pix_key)}${r.instagram ? ' · ' + esc(r.instagram) : ''}
+              ${esc(r.email)} · Zap: ${esc(r.whatsapp)}${r.instagram ? ' · ' + esc(r.instagram) : ''}${r.profile_type ? ' · Perfil: ' + esc(r.profile_type) : ''}${r.audience_size ? ' (' + esc(r.audience_size) + ')' : ''}
             </div>
+            ${r.brand_connection ? `<div class="muted" style="margin-top:4px;color:var(--text);">Ligação com a marca: "${esc(r.brand_connection)}"</div>` : ''}
+            ${r.qualification_summary ? `<div class="muted" style="margin-top:2px;">Qualificação: ${esc(r.qualification_summary)}</div>` : ''}
             ${r.notes ? `<div class="muted" style="margin-top:3px;">Obs: ${esc(r.notes)}</div>` : ''}
           </div>
           <div class="actions-row">
             ${r.status === 'pendente'
-              ? `<button class="btn btn-primary btn-xs" onclick="approvePartnerRequest(${Number(r.id)}, '${escJsAttr(r.requested_code)}')">Aprovar (10% / 10%)</button>
+              ? `<button class="btn btn-primary btn-xs" onclick="approvePartnerRequest(${Number(r.id)}, '${escJsAttr(r.requested_code)}')">Aprovar + Boas-vindas 35%</button>
                  <button class="btn btn-danger btn-xs" onclick="rejectPartnerRequest(${Number(r.id)}, '${escJsAttr(r.requested_code)}')">Recusar</button>`
               : (r.status === 'aprovado' ? `<a href="${esc(waApproved)}" target="_blank" rel="noopener" class="btn btn-sand btn-xs">Avisar WhatsApp ↗</a>` : '')}
           </div>
@@ -2570,7 +2619,7 @@
     }
 
     async function approvePartnerRequest(id, code) {
-      const ok = await askConfirm('Aprovar cupom ' + code + '?', 'Isso vai gerar automaticamente o cupom ativo (10% OFF + 10% comissão) e vincular à conta do parceiro no portal /parceiros.');
+      const ok = await askConfirm('Aprovar cupom ' + code + '?', 'Isso vai ativar o cupom 10%/10%, gerar automaticamente o cupom pessoal 35% OFF (1 checkout concluído) e disparar aviso por e-mail e WhatsApp.');
       if (!ok) return;
       try {
         const res = await apiFetch('/api/partner-requests', {
@@ -2581,7 +2630,15 @@
           toast((res.data && res.data.error) || 'Não foi possível aprovar.', 'err');
           return;
         }
-        toast('Cupom ' + code + ' aprovado e ativado!');
+        const wc = res.data.welcome_coupon;
+        const ch = res.data.comm_channels || {};
+        const emailStatus = ch.email === 'sent' ? 'E-mail automático enviado' : 'E-mail não enviado (verifique Resend em Automação)';
+        const waStatus = ch.whatsapp === 'sent' ? 'WhatsApp automático enviado' : 'WhatsApp pronto para enviar em 1 clique';
+        window.__lastPartnerApprovalHtml = `<strong>✓ Parceiro ${esc(code)} aprovado!</strong>` +
+          (wc && wc.code ? ` Cupom pessoal 35% criado: <code class="mono-gold">${esc(wc.code)}</code>.` : '') +
+          `<div class="muted" style="margin-top:4px;">${esc(emailStatus)} · ${esc(waStatus)}</div>` +
+          (res.data.comm_wa_url ? `<div style="margin-top:8px;"><a href="${esc(res.data.comm_wa_url)}" target="_blank" rel="noopener" class="btn btn-sand btn-xs">Enviar WhatsApp agora ↗</a></div>` : '');
+        toast('Cupom ' + code + ' aprovado com boas-vindas 35%!');
         await loadAllData();
       } catch (err) { toast(err.message, 'err'); }
     }

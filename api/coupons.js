@@ -12,6 +12,8 @@ const {
   normalizeCouponCode,
   fetchValidCoupon,
 } = require('./_supabase');
+const { provisionWelcomeCoupon, formatWelcomeCommBlock } = require('./_welcome_coupon');
+const { dispatchCommEvent } = require('./_comms');
 
 function buildShareUrl(code) {
   return `https://tiwshirts.space/?cupom=${encodeURIComponent(code)}`;
@@ -42,6 +44,9 @@ async function handlePublicValidation(res, codeParam) {
       partner_name: result.coupon.partner_name,
       discount_pct: result.coupon.discount_pct,
       commission_pct: result.coupon.commission_pct,
+      coupon_kind: result.coupon.coupon_kind || 'affiliate',
+      max_uses: result.coupon.max_uses ?? null,
+      uses_count: Number(result.coupon.uses_count || 0),
     },
   });
 }
@@ -128,6 +133,8 @@ async function handleAdminList(res, headers) {
       uses_count: Number(c.uses_count || 0),
       expires_at: c.expires_at,
       created_at: c.created_at,
+      coupon_kind: c.coupon_kind || 'affiliate',
+      parent_coupon_code: c.parent_coupon_code || null,
       user_id: partner.user_id || null,
       partner_email: partner.partner_email || '',
       partner_phone: partner.partner_phone || '',
@@ -149,18 +156,71 @@ async function handleAdminList(res, headers) {
 }
 
 async function handleAdminCreate(res, headers, body) {
-  const code = normalizeCouponCode(body.code);
+  const couponKind = body.coupon_kind === 'welcome_35' ? 'welcome_35' : 'affiliate';
   const partnerName = String(body.partner_name || '').trim();
+  const partnerEmail = String(body.partner_email || '').toLowerCase().trim();
+  const partnerPhone = String(body.partner_phone || '').trim();
+  const partnerPix = String(body.partner_pix || '').trim();
+  const notes = String(body.notes || '').trim();
+  const expiresAt = body.expires_at ? new Date(body.expires_at).toISOString() : null;
+
+  if (!partnerName) {
+    return res.status(400).json({ success: false, error: 'Nome do parceiro é obrigatório.' });
+  }
+
+  if (couponKind === 'welcome_35') {
+    const prov = await provisionWelcomeCoupon({
+      headers,
+      affiliateCode: body.parent_coupon_code ? normalizeCouponCode(body.parent_coupon_code) : '',
+      partnerName,
+      partnerEmail,
+      partnerPhone,
+      customCode: body.code ? normalizeCouponCode(body.code) : null,
+      expiresAt,
+    });
+    if (!prov.coupon) {
+      return res.status(400).json({ success: false, error: prov.error || 'Não foi possível criar o cupom 35%.' });
+    }
+    let comm = { channels: {}, wa_url: '', message: '' };
+    if ((partnerEmail || partnerPhone) && !body.skip_comm) {
+      const shareUrl = prov.coupon.share_url || buildShareUrl(prov.coupon.code);
+      const personalMsg = `Fala ${partnerName}! Preparamos um cupom pessoal de boas-vindas com 35% OFF para você conhecer uma camiseta da TiwShirts no Pote Hermético oficial.\n• Cupom: *${prov.coupon.code}*\n• Vale em 1 checkout concluído na loja (sem limite de peças)\n• Usar agora: ${shareUrl}`;
+      comm = await dispatchCommEvent(
+        'affiliate.welcome_only',
+        {
+          subject: `Seu cupom de experiência 35% OFF na TiwShirts: ${prov.coupon.code}`,
+          staffSummary: `🎁 Cupom experiência 35% *${prov.coupon.code}* gerado para ${partnerName}`,
+          recipientPhone: partnerPhone,
+          recipientEmail: partnerEmail,
+          defaultMessage: personalMsg,
+          vars: { name: partnerName, code: prov.coupon.code, action_url: shareUrl },
+        },
+        { headers }
+      );
+    }
+    return res.status(201).json({
+      success: true,
+      coupon: {
+        ...prov.coupon,
+        partner_email: partnerEmail,
+        partner_phone: partnerPhone,
+        has_portal_access: Boolean(partnerEmail),
+        share_url: prov.coupon.share_url || buildShareUrl(prov.coupon.code),
+      },
+      comm_channels: comm.channels || {},
+      comm_wa_url: comm.wa_url || '',
+      comm_message: comm.message || '',
+      share_url: prov.coupon.share_url || buildShareUrl(prov.coupon.code),
+    });
+  }
+
+  const code = normalizeCouponCode(body.code);
   const discountPct = body.discount_pct !== undefined && body.discount_pct !== '' ? Number(body.discount_pct) : 10;
   const commissionPct = body.commission_pct !== undefined && body.commission_pct !== '' ? Number(body.commission_pct) : 10;
   const maxUses = body.max_uses !== undefined && body.max_uses !== '' && body.max_uses !== null ? Number(body.max_uses) : null;
-  const expiresAt = body.expires_at ? new Date(body.expires_at).toISOString() : null;
 
   if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
     return res.status(400).json({ success: false, error: 'Código deve ter 3 a 32 caracteres (A-Z, 0-9, _ ou -).' });
-  }
-  if (!partnerName) {
-    return res.status(400).json({ success: false, error: 'Nome do parceiro é obrigatório.' });
   }
   if (Number.isNaN(discountPct) || discountPct < 0 || discountPct > 50) {
     return res.status(400).json({ success: false, error: 'Desconto deve ficar entre 0% e 50%.' });
@@ -180,6 +240,7 @@ async function handleAdminCreate(res, headers, body) {
       active: body.active !== undefined ? Boolean(body.active) : true,
       max_uses: maxUses,
       expires_at: expiresAt,
+      coupon_kind: 'affiliate',
     },
   });
 
@@ -190,11 +251,6 @@ async function handleAdminCreate(res, headers, body) {
   }
 
   const created = Array.isArray(couponRes.data) ? couponRes.data[0] : couponRes.data;
-
-  const partnerEmail = String(body.partner_email || '').toLowerCase().trim();
-  const partnerPhone = String(body.partner_phone || '').trim();
-  const partnerPix = String(body.partner_pix || '').trim();
-  const notes = String(body.notes || '').trim();
 
   if (created && created.id && (partnerEmail || partnerPhone || partnerPix || notes)) {
     const pBody = {
@@ -220,6 +276,41 @@ async function handleAdminCreate(res, headers, body) {
     }
   }
 
+  let welcomeCoupon = null;
+  if (created && created.id && created.active && commissionPct > 0 && !body.skip_welcome_coupon) {
+    const wRes = await provisionWelcomeCoupon({
+      headers,
+      affiliateCode: code,
+      partnerName,
+      partnerEmail: partnerEmail || null,
+      partnerPhone: partnerPhone || null,
+    });
+    welcomeCoupon = wRes.coupon || null;
+  }
+
+  let comm = { channels: {}, wa_url: '', message: '' };
+  if ((partnerEmail || partnerPhone) && !body.skip_comm) {
+    comm = await dispatchCommEvent(
+      'affiliate.approved',
+      {
+        subject: `Seu cupom ${code} na TiwShirts está ativo!`,
+        staffSummary: `✅ Parceiro *${code}* cadastrado (${partnerName}) · ${discountPct}%/${commissionPct}%${welcomeCoupon ? ` + boas-vindas 35% (${welcomeCoupon.code})` : ''}`,
+        recipientPhone: partnerPhone,
+        recipientEmail: partnerEmail,
+        vars: {
+          name: partnerName,
+          code,
+          discount_pct: discountPct,
+          commission_pct: commissionPct,
+          share_url: buildShareUrl(code),
+          action_url: 'https://tiwshirts.space/parceiros',
+          welcome_block: formatWelcomeCommBlock(welcomeCoupon),
+        },
+      },
+      { headers }
+    );
+  }
+
   return res.status(201).json({
     success: true,
     coupon: {
@@ -231,6 +322,10 @@ async function handleAdminCreate(res, headers, body) {
       has_portal_access: Boolean(partnerEmail),
       share_url: buildShareUrl(code),
     },
+    welcome_coupon: welcomeCoupon,
+    comm_channels: comm.channels || {},
+    comm_wa_url: comm.wa_url || '',
+    comm_message: comm.message || '',
     share_url: buildShareUrl(code),
   });
 }

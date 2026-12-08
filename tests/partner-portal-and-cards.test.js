@@ -285,6 +285,46 @@ test('materiais-parceiros.html e kit.json: cupom travado sem fallback TIW10, UX 
   });
   assert.equal(sessRun.els.get('workspace-ready').style.display, 'block');
   assert.equal(sessRun.els.get('coupon-lock-pill').textContent, 'CUPOM TRAVADO: RELAXANATASHA');
+
+  // Critério 5: admin logado sem ?cupom= usa o próprio cupom afiliado, nunca welcome_35
+  const adminNoParamRun = await runMateriaisVm({
+    search: '',
+    partnerSession: { access_token: 'tok-edu' },
+    partnerScopePayload: {
+      success: true,
+      is_staff: true,
+      coupons: [
+        { code: 'EXP35-ADMIN', partner_name: 'Eduardo · TiwDoo', active: true, coupon_kind: 'welcome_35', commission_pct: 0 },
+        { code: 'ADMIN10', partner_name: 'Eduardo · TiwDoo', active: true, coupon_kind: 'affiliate', commission_pct: 10 },
+      ],
+    },
+    couponsMap: { ADMIN10: { code: 'ADMIN10', partner_name: 'Eduardo · TiwDoo', discount_pct: 10, commission_pct: 10, coupon_kind: 'affiliate' } },
+  });
+  assert.equal(adminNoParamRun.els.get('workspace-ready').style.display, 'block');
+  assert.equal(adminNoParamRun.els.get('coupon-lock-pill').textContent, 'CUPOM TRAVADO: ADMIN10');
+
+  // Critério 6: admin logado com ?cupom=RELAXANATASHA na URL respeita o parâmetro explícito
+  const adminOverrideRun = await runMateriaisVm({
+    search: '?cupom=RELAXANATASHA&origem=painel',
+    partnerSession: { access_token: 'tok-edu' },
+    partnerScopePayload: {
+      success: true,
+      is_staff: true,
+      coupons: [{ code: 'ADMIN10', partner_name: 'Eduardo · TiwDoo', active: true, coupon_kind: 'affiliate', commission_pct: 10 }],
+    },
+    couponsMap: { RELAXANATASHA: { code: 'RELAXANATASHA', partner_name: 'Natasha', discount_pct: 10, commission_pct: 10, coupon_kind: 'affiliate' } },
+  });
+  assert.equal(adminOverrideRun.els.get('workspace-ready').style.display, 'block');
+  assert.equal(adminOverrideRun.els.get('coupon-lock-pill').textContent, 'CUPOM TRAVADO: RELAXANATASHA');
+
+  // Critério 7: cupom welcome_35 é bloqueado na Central de Cards
+  const welcomeBlockedRun = await runMateriaisVm({
+    search: '?cupom=EXP35-PARCEIRO',
+    couponsMap: { 'EXP35-PARCEIRO': { code: 'EXP35-PARCEIRO', partner_name: 'Eduardo · TiwDoo', discount_pct: 35, commission_pct: 0, coupon_kind: 'welcome_35' } },
+  });
+  assert.equal(welcomeBlockedRun.els.get('workspace-ready').style.display, 'none');
+  assert.equal(welcomeBlockedRun.els.get('coupon-blocked-panel').style.display, 'block');
+  assert.ok(welcomeBlockedRun.els.get('blocked-title').textContent.includes('uso pessoal'));
 });
 
 test('POST /api/partner-requests request_payout registra partner_doc opcional sem quebrar compatibilidade', async () => {
@@ -355,5 +395,139 @@ test('POST /api/partner-requests request_payout registra partner_doc opcional se
     else process.env.SUPABASE_URL = prevUrl;
     if (prevKey === undefined) delete process.env.SUPABASE_ANON_KEY;
     else process.env.SUPABASE_ANON_KEY = prevKey;
+  }
+});
+
+test('qualificacao de parceiros, template de boas-vindas 35% e estruturas de UI parceiros/admin', async () => {
+  const { qualifyPartnerApplication } = require('../api/_partner_qualifier');
+  const { formatWelcomeCommBlock } = require('../api/_welcome_coupon');
+  const { DEFAULT_TEMPLATES, renderTemplate } = require('../api/_comms');
+
+  const high = await qualifyPartnerApplication({
+    partnerName: 'Verde Urbano',
+    instagram: '@verdeurbano420',
+    profileType: 'criador_canabico',
+    audienceSize: '10k_50k',
+    brandConnection: 'Falamos de redução de danos e cultura canábica no Instagram, já uso TiwShirts nos vídeos.',
+  });
+  assert.ok(high.score >= 75, `Esperado score >= 75, veio ${high.score}`);
+  assert.equal(high.tier, 'A_ALTA_AFINIDADE');
+
+  const low = await qualifyPartnerApplication({
+    partnerName: 'Teste',
+    instagram: '',
+    profileType: 'outro',
+    audienceSize: '',
+    brandConnection: 'quero cupom',
+  });
+  assert.ok(low.score < 48, `Esperado score < 48, veio ${low.score}`);
+  assert.equal(low.tier, 'C_REVISAR');
+
+  const wBlock = formatWelcomeCommBlock({ code: 'EXP35-VERDE', share_url: 'https://tiwshirts.space/?cupom=EXP35-VERDE' });
+  assert.ok(wBlock.includes('35% OFF'));
+  assert.ok(wBlock.includes('1 checkout concluído'));
+  const msg = renderTemplate(DEFAULT_TEMPLATES['affiliate.approved'], {
+    name: 'Verde',
+    code: 'VERDE10',
+    discount_pct: 10,
+    commission_pct: 10,
+    share_url: 'https://tiwshirts.space/?cupom=VERDE10',
+    action_url: 'https://tiwshirts.space/parceiros',
+    welcome_block: wBlock,
+  });
+  assert.ok(msg.includes('VERDE10') && msg.includes('EXP35-VERDE'));
+
+  const parceirosHtml = fs.readFileSync(path.join(ROOT, 'parceiros.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  for (const id of ['ap-profile-type', 'ap-audience-size', 'ap-connection', 'welcome-coupons-wrap', 'admin-welcome-panel']) {
+    assert.ok(parceirosHtml.includes(id), `parceiros.html deve conter ${id}`);
+  }
+  assert.equal(/paciente/i.test(parceirosHtml), false, 'parceiros.html não deve conter termo paciente');
+  for (const needle of ['partner-approval-feedback', 'coupons-action-feedback', 'qualification_tier', '35% Boas-vindas']) {
+    assert.ok(adminHtml.includes(needle), `admin.html deve conter ${needle}`);
+  }
+});
+
+test('POST /api/orders com cupom welcome_35 aplica 35% em múltiplas peças e grava sem_comissao', async () => {
+  const ordersHandler = require('../api/orders');
+  const prevFetch = global.fetch;
+  const prevSecret = process.env.SUPABASE_SECRET_KEY;
+  let insertedOrder = null;
+
+  try {
+    process.env.SUPABASE_SECRET_KEY = 'sb_secret_test_welcome35';
+    global.fetch = async (url, opts = {}) => {
+      const u = String(url);
+      const method = String(opts.method || 'GET').toUpperCase();
+      if (u.includes('/rest/v1/tiw_coupons?')) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify([
+            { id: 99, code: 'EXP35-PARCEIRO', partner_name: 'Parceiro', discount_pct: 35, commission_pct: 0, active: true, max_uses: 1, uses_count: 0, expires_at: null, coupon_kind: 'welcome_35' },
+          ]),
+        };
+      }
+      if (u.includes('/rest/v1/tiw_inventory')) {
+        return { ok: true, status: 200, text: async () => JSON.stringify([]) };
+      }
+      if (u.includes('api.checkout.infinitepay.io')) {
+        return { ok: true, status: 200, json: async () => ({ checkout_url: 'https://checkout.infinitepay.io/link/welcome35' }) };
+      }
+      if (u.includes('/rest/v1/tiw_orders') && method === 'POST') {
+        insertedOrder = JSON.parse(opts.body);
+        return { ok: true, status: 201, text: async () => '' };
+      }
+      return { ok: true, status: 200, text: async () => '[]' };
+    };
+
+    const res = {
+      statusCode: 200,
+      headers: {},
+      body: null,
+      setHeader(k, v) { this.headers[k] = v; },
+      status(c) { this.statusCode = c; return this; },
+      json(d) { this.body = d; return this; },
+      end() { return this; },
+    };
+
+    await ordersHandler(
+      {
+        method: 'POST',
+        headers: { origin: 'https://tiwshirts.space' },
+        query: {},
+        body: {
+          lgpd_accepted: true,
+          coupon_code: 'EXP35-PARCEIRO',
+          shipping: { service_id: 1 },
+          customer: {
+            name: 'Parceiro Teste',
+            email: 'parceiro@teste.com',
+            phone: '15999999999',
+            cep: '18040000',
+            street: 'Rua Exemplo',
+            number: '123',
+            city: 'Sorocaba',
+            state: 'SP',
+          },
+          items: [
+            { sku: 'tricomas_casca_preto_g', qty: 2, name: 'Eu Amo Tricomas', size: 'G' },
+          ],
+        },
+      },
+      res
+    );
+
+    assert.equal(res.statusCode, 201);
+    assert.ok(insertedOrder, 'Pedido deve ser inserido');
+    assert.equal(insertedOrder.coupon_code, 'EXP35-PARCEIRO');
+    assert.equal(insertedOrder.commission_pct, 0);
+    assert.equal(insertedOrder.commission_amount, 0);
+    assert.equal(insertedOrder.commission_status, 'sem_comissao');
+    assert.equal(insertedOrder.discount_amount, 125.3);
+  } finally {
+    global.fetch = prevFetch;
+    if (prevSecret === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = prevSecret;
   }
 });

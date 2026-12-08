@@ -19,7 +19,7 @@ const DEFAULT_TEMPLATES = {
   'affiliate.applied':
     'Fala {{name}}! Recebemos seu cadastro no Programa de Parceiros da TiwShirts para o cupom *{{code}}*. Nossa gestão de parceiros já vai liberar seu painel em tiwshirts.space/parceiros!',
   'affiliate.approved':
-    'Fala {{name}}! Seu cupom *{{code}}* está ATIVO na TiwShirts!\n• Link direto: {{share_url}}\n• Seu público ganha {{discount_pct}}% OFF e você recebe {{commission_pct}}% no Pix.\nPainel e extrato: https://tiwshirts.space/parceiros',
+    'Fala {{name}}! Seu cupom de parceiro *{{code}}* já está ATIVO na TiwShirts!\n• Link para divulgar: {{share_url}}\n• Seu público ganha {{discount_pct}}% OFF e você recebe {{commission_pct}}% no Pix.\n• Central de Cards e extrato: {{action_url}}{{welcome_block}}',
   'affiliate.payout_paid':
     'Fala {{name}}! Acabamos de enviar seu pagamento de comissão (*{{amount}}*) referente ao cupom *{{code}}* para a chave Pix cadastrada. Confere lá!',
   'b2b.qualified':
@@ -117,6 +117,12 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
 
   const logHeaders = serviceOrAnonHeaders({ Prefer: 'return=minimal' });
   const dispatches = [];
+  const channels = {
+    email: recipientEmail || cfg.notify_admin_email ? (cfg.resend_api_key ? 'pending' : 'unconfigured') : 'skipped_no_recipient',
+    whatsapp: recipientPhone ? 'unconfigured' : 'skipped_no_recipient',
+    telegram: cfg.telegram_bot_token && cfg.telegram_chat_id ? 'pending' : 'unconfigured',
+    discord: cfg.discord_webhook_url ? 'pending' : 'unconfigured',
+  };
 
   // 1. Alerta operacional no Telegram (HTML escapado para evitar injection)
   if (cfg.telegram_bot_token && cfg.telegram_chat_id) {
@@ -131,8 +137,9 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
           parse_mode: 'HTML',
         }),
       })
-        .then((r) =>
-          recordCommLog(
+        .then((r) => {
+          channels.telegram = r.ok ? 'sent' : 'failed';
+          return recordCommLog(
             {
               event_type: eventType,
               channel: 'telegram',
@@ -142,9 +149,11 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
               status: r.ok ? 'sent' : 'failed',
             },
             logHeaders
-          )
-        )
-        .catch(() => {})
+          );
+        })
+        .catch(() => {
+          channels.telegram = 'failed';
+        })
     );
   }
 
@@ -164,8 +173,9 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
             content: `**${subject}**\n${staffSummary}`,
           }),
         })
-          .then((r) =>
-            recordCommLog(
+          .then((r) => {
+            channels.discord = r.ok ? 'sent' : 'failed';
+            return recordCommLog(
               {
                 event_type: eventType,
                 channel: 'discord',
@@ -175,11 +185,15 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
                 status: r.ok ? 'sent' : 'failed',
               },
               logHeaders
-            )
-          )
-          .catch(() => {})
+            );
+          })
+          .catch(() => {
+            channels.discord = 'failed';
+          })
       );
-    } catch {}
+    } catch {
+      channels.discord = 'failed';
+    }
   }
 
   // 3. Disparo automático de WhatsApp via Webhook (validado anti-SSRF) + Fila 1-clique
@@ -191,6 +205,7 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
   }
 
   if (safeWaHook && recipientPhone && customerMessage) {
+    channels.whatsapp = 'pending';
     const waHeaders = { 'Content-Type': 'application/json' };
     if (cfg.whatsapp_webhook_token) {
       waHeaders.Authorization = `Bearer ${cfg.whatsapp_webhook_token}`;
@@ -210,8 +225,9 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
           vars,
         }),
       })
-        .then((r) =>
-          recordCommLog(
+        .then((r) => {
+          channels.whatsapp = r.ok ? 'sent' : 'failed';
+          return recordCommLog(
             {
               event_type: eventType,
               channel: 'whatsapp_api',
@@ -221,12 +237,15 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
               status: r.ok ? 'sent' : 'failed',
             },
             logHeaders
-          )
-        )
-        .catch(() => {})
+          );
+        })
+        .catch(() => {
+          channels.whatsapp = 'failed';
+        })
     );
   } else if (recipientPhone && customerMessage) {
     // Registra na fila inteligente de 1-clique do WhatsApp no Command Center
+    channels.whatsapp = 'queued_manual';
     dispatches.push(
       recordCommLog(
         {
@@ -281,8 +300,9 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
           html: htmlBody,
         }),
       })
-        .then((r) =>
-          recordCommLog(
+        .then((r) => {
+          channels.email = r.ok ? 'sent' : 'failed';
+          return recordCommLog(
             {
               event_type: eventType,
               channel: 'email',
@@ -292,9 +312,11 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
               status: r.ok ? 'sent' : 'failed',
             },
             logHeaders
-          )
-        )
-        .catch(() => {})
+          );
+        })
+        .catch(() => {
+          channels.email = 'failed';
+        })
     );
   }
 
@@ -303,6 +325,7 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
   return {
     message: customerMessage,
     wa_url: waDirectUrl,
+    channels,
   };
 }
 

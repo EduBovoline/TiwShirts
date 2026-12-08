@@ -980,8 +980,10 @@ async function ordersHandler(req, res) {
     }
 
     const total = Number((productsTotal + shippingAmount).toFixed(2));
-    const commissionAmount = validCoupon ? Math.round((totalCents * commissionPct) / 100) / 100 : 0;
-    const commissionStatus = validCoupon ? 'pendente' : 'sem_comissao';
+    const commissionAmount =
+      validCoupon && commissionPct > 0 ? Math.round((totalCents * commissionPct) / 100) / 100 : 0;
+    const commissionStatus =
+      validCoupon && commissionPct > 0 && commissionAmount > 0 ? 'pendente' : 'sem_comissao';
 
     const ts = Date.now().toString(36).toUpperCase().slice(-4);
     const rand = randomCode(2);

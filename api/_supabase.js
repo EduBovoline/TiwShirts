@@ -230,7 +230,7 @@ async function fetchValidCoupon(rawCode) {
   }
 
   const res = await sbFetch(
-    `/rest/v1/tiw_coupons?code=eq.${encodeURIComponent(code)}&select=id,code,partner_name,discount_pct,commission_pct,active,max_uses,uses_count,expires_at&limit=1`
+    `/rest/v1/tiw_coupons?code=eq.${encodeURIComponent(code)}&select=id,code,partner_name,discount_pct,commission_pct,active,max_uses,uses_count,expires_at,coupon_kind,parent_coupon_code&limit=1`
   );
 
   if (!res.ok) {
@@ -263,6 +263,10 @@ async function fetchValidCoupon(rawCode) {
       partner_name: row.partner_name,
       discount_pct: Number(row.discount_pct || 0),
       commission_pct: Number(row.commission_pct || 0),
+      coupon_kind: row.coupon_kind || 'affiliate',
+      parent_coupon_code: row.parent_coupon_code || null,
+      max_uses: row.max_uses != null ? Number(row.max_uses) : null,
+      uses_count: Number(row.uses_count || 0),
     },
   };
 }

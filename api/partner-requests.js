@@ -28,6 +28,8 @@ const {
   isMissingTableError,
 } = require('./_supabase');
 const { dispatchCommEvent } = require('./_comms');
+const { provisionWelcomeCoupon, formatWelcomeCommBlock } = require('./_welcome_coupon');
+const { qualifyPartnerApplication } = require('./_partner_qualifier');
 
 function extractBearer(req) {
   const auth = (req.headers && (req.headers.authorization || req.headers.Authorization)) || '';
@@ -218,6 +220,9 @@ async function partnerRequestsHandler(req, res) {
       const notes = String(body.notes || '').trim();
       const audienceChannel = String(body.audience_channel || 'instagram').trim();
       const inviteToken = String(body.invite_token || '').trim();
+      const profileType = String(body.profile_type || '').trim();
+      const audienceSize = String(body.audience_size || '').trim();
+      const brandConnection = String(body.brand_connection || '').trim();
 
       if (body.lgpd_accepted !== true) {
         return res.status(400).json({
@@ -317,6 +322,14 @@ async function partnerRequestsHandler(req, res) {
 
       const effectiveUserId = authUser ? authUser.user.id : createdUserId;
       const tier = inviteRow ? inviteRow.tier || '10_10' : '10_10';
+      const qual = await qualifyPartnerApplication({
+        partnerName,
+        instagram,
+        profileType,
+        audienceSize,
+        brandConnection,
+        notes,
+      });
 
       const basePayload = {
         user_id: effectiveUserId,
@@ -335,6 +348,12 @@ async function partnerRequestsHandler(req, res) {
         tier,
         invite_token: inviteToken || null,
         audience_channel: audienceChannel,
+        profile_type: profileType || null,
+        audience_size: audienceSize || null,
+        brand_connection: brandConnection || null,
+        qualification_score: qual.score,
+        qualification_tier: qual.tier,
+        qualification_summary: qual.summary,
       };
 
       let insRes = null;
@@ -379,6 +398,7 @@ async function partnerRequestsHandler(req, res) {
 
       // Se houver SERVICE_ROLE_KEY válida e Convite VIP com auto_approve, consome convite atomicamente antes de ativar
       let autoActivatedCoupon = null;
+      let autoWelcomeCoupon = null;
       if (!serviceKeyRejected && inviteRow && inviteRow.auto_approve && Boolean(getServiceKey())) {
         const svcHeaders = serviceOrAnonHeaders({ Prefer: 'return=representation' });
         const claimInv = await sbFetch(
@@ -400,6 +420,7 @@ async function partnerRequestsHandler(req, res) {
               discount_pct: Number(inviteRow.discount_pct || 10),
               commission_pct: Number(inviteRow.commission_pct || 10),
               active: true,
+              coupon_kind: 'affiliate',
             },
           });
           if (cpCreate.ok && Array.isArray(cpCreate.data) && cpCreate.data[0]) {
@@ -429,6 +450,17 @@ async function partnerRequestsHandler(req, res) {
                 body: { status: 'aprovado', coupon_id: autoActivatedCoupon.id, reviewed_at: new Date().toISOString() },
               });
             }
+            if (Number(inviteRow.commission_pct || 10) > 0) {
+              const wRes = await provisionWelcomeCoupon({
+                headers: svcHeaders,
+                affiliateCode: requestedCode,
+                partnerName,
+                userId: effectiveUserId,
+                partnerEmail: email,
+                partnerPhone: whatsapp,
+              });
+              autoWelcomeCoupon = wRes.coupon || null;
+            }
           }
         }
       }
@@ -439,7 +471,7 @@ async function partnerRequestsHandler(req, res) {
           subject: autoActivatedCoupon
             ? `Cupom ${requestedCode} ativado via Convite VIP!`
             : `Nova candidatura de afiliado: ${requestedCode} (${partnerName})`,
-          staffSummary: `${autoActivatedCoupon ? '★ CONVITE VIP ATIVADO' : '📩 NOVA CANDIDATURA AFILIADO'}: *${requestedCode}* · ${partnerName} (${email} · Zap: ${whatsapp})`,
+          staffSummary: `${autoActivatedCoupon ? '★ CONVITE VIP ATIVADO' : '📩 NOVA CANDIDATURA AFILIADO'}: *${requestedCode}* · ${partnerName} (${email} · Zap: ${whatsapp}) · ${qual.tier_label} (${qual.score}/100)${autoWelcomeCoupon ? ` + 35%: ${autoWelcomeCoupon.code}` : ''}`,
           recipientPhone: whatsapp,
           recipientEmail: email,
           vars: {
@@ -449,6 +481,7 @@ async function partnerRequestsHandler(req, res) {
             commission_pct: inviteRow ? inviteRow.commission_pct : 10,
             share_url: buildShareUrl(requestedCode),
             action_url: 'https://tiwshirts.space/parceiros',
+            welcome_block: formatWelcomeCommBlock(autoWelcomeCoupon),
           },
         }
       );
@@ -464,12 +497,15 @@ async function partnerRequestsHandler(req, res) {
         auto_activated: Boolean(autoActivatedCoupon),
         code: requestedCode,
         share_url: buildShareUrl(requestedCode),
+        welcome_coupon: autoWelcomeCoupon,
+        qualification: qual,
         thank_you_url: `${siteUrl}/parceiros-obrigado?codigo=${encodeURIComponent(requestedCode)}&status=${thankStatus}`,
         request: savedRow,
         wa_notify_manager: `https://wa.me/5515981512083?text=${encodeURIComponent(
           `Fala TiwShirts! Acabei de enviar meu cadastro de parceiro com o código *${requestedCode}* (${partnerName} · ${email}).`
         )}`,
         comm_wa_url: comm.wa_url,
+        comm_channels: comm.channels || {},
       });
     }
 
@@ -520,27 +556,54 @@ async function partnerRequestsHandler(req, res) {
 
       // Se for Gestor de Parceiros / Admin, disponibiliza lista de cupons e permite visualizar como qualquer afiliado
       let availableCoupons = [];
+      let welcomeCoupons = [];
       let rawCoupons = [];
       let rawPartners = [];
       if (isPartnerManager) {
         const [cpAllRes, ptAllRes] = await Promise.all([
-          sbFetch('/rest/v1/tiw_coupons?select=id,code,partner_name,discount_pct,commission_pct,active,max_uses,uses_count,expires_at,created_at&order=created_at.desc', { headers: staff.headers }),
+          sbFetch('/rest/v1/tiw_coupons?select=id,code,partner_name,discount_pct,commission_pct,active,max_uses,uses_count,expires_at,created_at,coupon_kind,parent_coupon_code&order=created_at.desc', { headers: staff.headers }),
           sbFetch('/rest/v1/tiw_coupon_partners?select=coupon_id,user_id,partner_email,partner_phone,partner_pix,notes', { headers: staff.headers }),
         ]);
         rawCoupons = cpAllRes.ok && Array.isArray(cpAllRes.data) ? cpAllRes.data : [];
         rawPartners = ptAllRes.ok && Array.isArray(ptAllRes.data) ? ptAllRes.data : [];
         const ptMap = new Map(rawPartners.map((p) => [p.coupon_id, p]));
-        availableCoupons = rawCoupons.map((c) => {
-          const p = ptMap.get(c.id) || {};
-          return {
-            id: c.id,
-            code: c.code,
-            partner_name: c.partner_name,
-            active: Boolean(c.active),
-            partner_email: p.partner_email || '',
-            has_portal_access: Boolean(p.user_id || p.partner_email),
-          };
-        });
+        availableCoupons = rawCoupons
+          .filter((c) => (c.coupon_kind || 'affiliate') !== 'welcome_35')
+          .map((c) => {
+            const p = ptMap.get(c.id) || {};
+            return {
+              id: c.id,
+              code: c.code,
+              partner_name: c.partner_name,
+              active: Boolean(c.active),
+              coupon_kind: c.coupon_kind || 'affiliate',
+              partner_email: p.partner_email || '',
+              has_portal_access: Boolean(p.user_id || p.partner_email),
+            };
+          });
+        welcomeCoupons = rawCoupons
+          .filter((c) => c.coupon_kind === 'welcome_35')
+          .map((c) => {
+            const p = ptMap.get(c.id) || {};
+            const maxUses = c.max_uses != null ? Number(c.max_uses) : 1;
+            const usesCount = Number(c.uses_count || 0);
+            return {
+              id: c.id,
+              code: c.code,
+              partner_name: c.partner_name,
+              discount_pct: Number(c.discount_pct || 35),
+              commission_pct: Number(c.commission_pct || 0),
+              active: Boolean(c.active),
+              max_uses: maxUses,
+              uses_count: usesCount,
+              used: usesCount >= maxUses,
+              expires_at: c.expires_at,
+              parent_coupon_code: c.parent_coupon_code || null,
+              partner_email: p.partner_email || '',
+              partner_phone: p.partner_phone || '',
+              share_url: buildShareUrl(c.code),
+            };
+          });
 
         const asCoupon = normalizeCouponCode(req.query && req.query.as_coupon);
         if (asCoupon) {
@@ -598,6 +661,8 @@ async function partnerRequestsHandler(req, res) {
             uses_count: Number(targetCoupon.uses_count || 0),
             expires_at: targetCoupon.expires_at,
             created_at: targetCoupon.created_at,
+            coupon_kind: targetCoupon.coupon_kind || 'affiliate',
+            parent_coupon_code: targetCoupon.parent_coupon_code || null,
             orders_total: previewBal.orders_total,
             orders_paid: previewBal.orders_paid,
             sales_paid: previewBal.sales_paid,
@@ -608,6 +673,35 @@ async function partnerRequestsHandler(req, res) {
             commission_awaiting_payment: previewBal.commission_awaiting_payment,
             share_url: buildShareUrl(targetCoupon.code),
           };
+
+          const linkedWelcome = rawCoupons.find(
+            (w) => w.coupon_kind === 'welcome_35' && normalizeCouponCode(w.parent_coupon_code) === asCoupon
+          );
+          const previewWelcomeMetrics = linkedWelcome
+            ? {
+                coupon_id: linkedWelcome.id,
+                code: linkedWelcome.code,
+                partner_name: linkedWelcome.partner_name,
+                discount_pct: Number(linkedWelcome.discount_pct || 35),
+                commission_pct: Number(linkedWelcome.commission_pct || 0),
+                active: Boolean(linkedWelcome.active),
+                max_uses: linkedWelcome.max_uses,
+                uses_count: Number(linkedWelcome.uses_count || 0),
+                expires_at: linkedWelcome.expires_at,
+                created_at: linkedWelcome.created_at,
+                coupon_kind: 'welcome_35',
+                parent_coupon_code: linkedWelcome.parent_coupon_code || asCoupon,
+                orders_total: 0,
+                orders_paid: 0,
+                sales_paid: 0,
+                commission_released: 0,
+                commission_pending_release: 0,
+                commission_pending: 0,
+                commission_paid: 0,
+                commission_awaiting_payment: 0,
+                share_url: buildShareUrl(linkedWelcome.code),
+              }
+            : null;
 
           return res.status(200).json({
             success: true,
@@ -622,9 +716,10 @@ async function partnerRequestsHandler(req, res) {
               has_portal_access: Boolean(targetPartner.user_id || targetPartner.partner_email),
             },
             available_coupons: availableCoupons,
+            welcome_coupons: welcomeCoupons,
             user: { id: staff.user.id, email: staff.email },
             requests: previewRequests,
-            coupons: [previewCouponMetrics],
+            coupons: previewWelcomeMetrics ? [previewCouponMetrics, previewWelcomeMetrics] : [previewCouponMetrics],
             orders: previewOrders,
             payouts: previewPayouts,
           });
@@ -681,6 +776,8 @@ async function partnerRequestsHandler(req, res) {
               : null;
             return {
               ...c,
+              coupon_kind: c.coupon_kind || 'affiliate',
+              parent_coupon_code: c.parent_coupon_code || null,
               discount_pct: Number(c.discount_pct || 0),
               commission_pct: Number(c.commission_pct || 0),
               orders_total: bal ? bal.orders_total : Number(c.orders_total || 0),
@@ -702,6 +799,7 @@ async function partnerRequestsHandler(req, res) {
         success: true,
         is_staff: isPartnerManager,
         available_coupons: isPartnerManager ? availableCoupons : [],
+        welcome_coupons: isPartnerManager ? welcomeCoupons : [],
         user: { id: (auth && auth.user && auth.user.id) || (staff && staff.user && staff.user.id), email: (auth && auth.email) || (staff && staff.email) },
         requests,
         coupons,
@@ -849,6 +947,9 @@ async function partnerRequestsHandler(req, res) {
       const whatsapp = String(body.whatsapp || '').trim();
       const pixKey = String(body.pix_key || '').trim();
       const notes = String(body.notes || '').trim();
+      const profileType = String(body.profile_type || '').trim();
+      const audienceSize = String(body.audience_size || '').trim();
+      const brandConnection = String(body.brand_connection || '').trim();
 
       if (!requestedCode || requestedCode.length < 3 || !partnerName || !whatsapp) {
         return res.status(400).json({ success: false, error: 'Preencha código (mín. 3 letras), nome e WhatsApp.' });
@@ -860,6 +961,15 @@ async function partnerRequestsHandler(req, res) {
       if (checkRes.ok && Array.isArray(checkRes.data) && checkRes.data.length > 0) {
         return res.status(409).json({ success: false, error: `O código ${requestedCode} já está em uso.` });
       }
+
+      const qual = await qualifyPartnerApplication({
+        partnerName,
+        instagram,
+        profileType,
+        audienceSize,
+        brandConnection,
+        notes,
+      });
 
       const insertRes = await sbFetch('/rest/v1/tiw_partner_requests', {
         method: 'POST',
@@ -873,6 +983,12 @@ async function partnerRequestsHandler(req, res) {
           whatsapp,
           pix_key: pixKey || '',
           notes: notes || null,
+          profile_type: profileType || null,
+          audience_size: audienceSize || null,
+          brand_connection: brandConnection || null,
+          qualification_score: qual.score,
+          qualification_tier: qual.tier,
+          qualification_summary: qual.summary,
           status: 'pendente',
         },
       });
@@ -881,12 +997,12 @@ async function partnerRequestsHandler(req, res) {
       }
       await dispatchCommEvent('affiliate.applied', {
         subject: `Nova solicitação de cupom: ${requestedCode}`,
-        staffSummary: `📩 Solicitação de cupom *${requestedCode}* por ${partnerName} (${auth.email})`,
+        staffSummary: `📩 Solicitação de cupom *${requestedCode}* por ${partnerName} (${auth.email}) · ${qual.tier_label} (${qual.score}/100)`,
         recipientPhone: whatsapp,
         recipientEmail: auth.email,
         vars: { name: partnerName, code: requestedCode, action_url: 'https://tiwshirts.space/parceiros' },
       });
-      return res.status(201).json({ success: true, request: Array.isArray(insertRes.data) ? insertRes.data[0] : insertRes.data });
+      return res.status(201).json({ success: true, request: Array.isArray(insertRes.data) ? insertRes.data[0] : insertRes.data, qualification: qual });
     }
 
     // ================= PATCH (Approve/Reject Request OR Pay Payout) =================
@@ -1003,6 +1119,7 @@ async function partnerRequestsHandler(req, res) {
           discount_pct: discountPct,
           commission_pct: commissionPct,
           active: true,
+          coupon_kind: 'affiliate',
         },
       });
 
@@ -1042,13 +1159,26 @@ async function partnerRequestsHandler(req, res) {
         }
       }
 
+      let welcomeCoupon = null;
+      if (createdCoupon && createdCoupon.id && commissionPct > 0) {
+        const wRes = await provisionWelcomeCoupon({
+          headers,
+          affiliateCode: code,
+          partnerName: pr.partner_name,
+          userId: pr.user_id || null,
+          partnerEmail: pr.email || null,
+          partnerPhone: pr.whatsapp || null,
+        });
+        welcomeCoupon = wRes.coupon || null;
+      }
+
       await sbFetch(`/rest/v1/tiw_partner_requests?id=eq.${requestId}`, {
         method: 'PATCH',
         headers: { ...headers, Prefer: 'return=minimal' },
         body: {
           status: 'aprovado',
           coupon_id: createdCoupon ? createdCoupon.id : null,
-          admin_notes: String(body.admin_notes || '').trim() || `Cupom ${code} aprovado (${discountPct}% OFF + ${commissionPct}% comissão).`,
+          admin_notes: String(body.admin_notes || '').trim() || `Cupom ${code} aprovado (${discountPct}% OFF + ${commissionPct}% comissão)${welcomeCoupon ? ` + boas-vindas 35% (${welcomeCoupon.code})` : ''}.`,
           reviewed_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         },
@@ -1058,7 +1188,7 @@ async function partnerRequestsHandler(req, res) {
         'affiliate.approved',
         {
           subject: `Seu cupom ${code} na TiwShirts foi aprovado!`,
-          staffSummary: `✅ Cupom *${code}* aprovado p/ ${pr.partner_name} (${discountPct}% OFF / ${commissionPct}% COM)`,
+          staffSummary: `✅ Cupom *${code}* aprovado p/ ${pr.partner_name} (${discountPct}% OFF / ${commissionPct}% COM)${welcomeCoupon ? ` + cupom pessoal 35% (${welcomeCoupon.code})` : ''}`,
           recipientPhone: pr.whatsapp,
           recipientEmail: pr.email,
           vars: {
@@ -1068,6 +1198,7 @@ async function partnerRequestsHandler(req, res) {
             commission_pct: commissionPct,
             share_url: buildShareUrl(code),
             action_url: 'https://tiwshirts.space/parceiros',
+            welcome_block: formatWelcomeCommBlock(welcomeCoupon),
           },
         },
         { headers }
@@ -1078,6 +1209,9 @@ async function partnerRequestsHandler(req, res) {
         id: requestId,
         status: 'aprovado',
         comm_wa_url: comm.wa_url,
+        comm_channels: comm.channels || {},
+        comm_message: comm.message || '',
+        welcome_coupon: welcomeCoupon,
         coupon: {
           ...createdCoupon,
           partner_phone: pr.whatsapp,

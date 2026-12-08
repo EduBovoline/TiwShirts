@@ -1660,8 +1660,9 @@
         var candidateCode = '';
         var sessionPartnerName = '';
         var sessionCouponPaused = false;
+        var urlCode = sanitizeCode(qp.get('cupom') || qp.get('codigo') || '');
 
-        // (a) Fonte 1: Sessão/login do parceiro (quando existir e não for preview admin)
+        // (a) Fonte 1: Sessão/login (parceiro comum sempre usa o próprio cupom afiliado; admin usa o próprio se não houver ?cupom= explícito na URL)
         try {
           var sess = JSON.parse(localStorage.getItem('tiw_partner_session') || 'null');
           if (sess && sess.access_token) {
@@ -1669,10 +1670,13 @@
               headers: { Authorization: 'Bearer ' + sess.access_token },
             });
             var pd = await pr.json().catch(function () { return null; });
-            if (pr.ok && pd && pd.success && !pd.is_staff && Array.isArray(pd.coupons) && pd.coupons.length > 0) {
-              var activeC = pd.coupons.find(function (c) { return c.active; });
-              var chosenC = activeC || pd.coupons[0];
-              if (chosenC && chosenC.code) {
+            if (pr.ok && pd && pd.success && Array.isArray(pd.coupons) && pd.coupons.length > 0) {
+              var affiliateList = pd.coupons.filter(function (c) {
+                return c && c.coupon_kind !== 'welcome_35' && (c.commission_pct === undefined || Number(c.commission_pct) > 0);
+              });
+              var activeC = affiliateList.find(function (c) { return c.active; });
+              var chosenC = activeC || affiliateList[0];
+              if (chosenC && chosenC.code && (!pd.is_staff || !urlCode)) {
                 candidateCode = sanitizeCode(chosenC.code);
                 sessionPartnerName = String(chosenC.partner_name || '').trim();
                 sessionCouponPaused = !chosenC.active;
@@ -1683,7 +1687,7 @@
 
         // (b) Fonte 2: Parâmetro cupom (ou codigo) da URL
         if (!candidateCode) {
-          candidateCode = sanitizeCode(qp.get('cupom') || qp.get('codigo') || '');
+          candidateCode = urlCode;
         }
 
         if (!candidateCode || candidateCode.length < 3) {
@@ -1716,6 +1720,13 @@
             showBlocked(
               'O cupom ' + candidateCode + ' não está ativo na loja',
               (data && data.message) || 'Verifique se o código foi digitado corretamente ou volte ao Painel do Parceiro para conferir a aprovação.'
+            );
+            return;
+          }
+          if (data.coupon.coupon_kind === 'welcome_35' || Number(data.coupon.commission_pct || 0) <= 0) {
+            showBlocked(
+              'O cupom ' + candidateCode + ' é de uso pessoal (não gera comissão)',
+              'Cupons de experiência com 35% OFF servem apenas para sua compra pessoal em 1 checkout na loja. Use seu cupom principal de afiliado para gerar cards e comissões.'
             );
             return;
           }

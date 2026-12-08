@@ -159,6 +159,10 @@
     .admin-preview-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 6px; background: rgba(197,168,128,0.18); border: 1px solid rgba(197,168,128,0.45); color: var(--sand); }
     .admin-preview-select { background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); padding: 6px 10px; border-radius: 7px; font-size: 12.5px; font-family: var(--mono); min-width: 240px; }
     .admin-preview-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .welcome-card { border-color: rgba(197,168,128,0.42); background: linear-gradient(135deg, rgba(197,168,128,0.08), rgba(20,20,24,0.95)); }
+    .welcome-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; margin-bottom: 14px; }
+    .welcome-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .welcome-row:last-child { border-bottom: none; }
   </style>
   <!-- Microsoft Clarity -->
   <script type="text/javascript">
@@ -283,6 +287,40 @@
             </div>
           </div>
 
+          <div class="form-2">
+            <div class="field">
+              <label for="ap-profile-type">Seu perfil / canal *</label>
+              <select id="ap-profile-type" required>
+                <option value="">Selecione como você atua...</option>
+                <option value="criador_canabico">Criador de conteúdo canábico</option>
+                <option value="reducao_danos">Educação / Redução de danos</option>
+                <option value="skateshop_streetwear">Skateshop / Loja streetwear</option>
+                <option value="headshop_growshop">Headshop / Growshop / Tabacaria conceitual</option>
+                <option value="saude_associacao">Associação / Coletivo / Canal medicinal</option>
+                <option value="arte_musica_cultura">Música / Arte / Cultura urbana</option>
+                <option value="cliente_fa">Cliente da marca divulgando entre amigos</option>
+                <option value="outro">Outro perfil</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ap-audience-size">Alcance aproximado</label>
+              <select id="ap-audience-size">
+                <option value="">Opcional</option>
+                <option value="ate_2k">Até 2 mil seguidores</option>
+                <option value="2k_10k">2 mil a 10 mil seguidores</option>
+                <option value="10k_50k">10 mil a 50 mil seguidores</option>
+                <option value="50k+">Acima de 50 mil seguidores</option>
+                <option value="loja_fisica">Loja física / Balcão / Comunidade local</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ap-connection">Qual a sua ligação com a TiwShirts e com o tema da marca? *</label>
+            <textarea id="ap-connection" rows="2" required maxlength="400" placeholder="Conte rápido por que seu público ou espaço conversa com cultura canábica, contracultura, streetwear e redução de danos."></textarea>
+            <div class="field-hint">Usamos essa resposta para priorizar aprovações alinhadas à marca.</div>
+          </div>
+
           <div class="field-hint" style="margin-bottom:12px;">
             Chave Pix e CPF/CNPJ não entram agora: pedimos somente quando você tiver saldo liberado para sacar.
           </div>
@@ -381,6 +419,8 @@
       <!-- TAB 1: LINKS & QR CODE -->
       <section id="ptab-links" role="tabpanel" class="ptab-sec">
         <div id="coupons-cards-wrap"></div>
+        <div id="welcome-coupons-wrap"></div>
+        <div id="admin-welcome-panel" style="display:none;"></div>
       </section>
 
       <!-- TAB 2: EXTRATO PEDIDO A PEDIDO & SAQUE PIX -->
@@ -506,8 +546,10 @@
     let isStaffUser = false;
     let previewCode = '';
     let availableCoupons = [];
+    let welcomeCoupons = [];
     let adminPreviewMeta = null;
     let forcedPublicOnboarding = false;
+    let lastWelcomeCreatedHtml = '';
 
     const OFFICIAL_PHOTOS = [
       { name: 'Maconheiro', src: '/assets/maconheiro-1.jpeg' },
@@ -683,6 +725,9 @@
       const partnerName = document.getElementById('ap-name').value.trim();
       const whatsapp = document.getElementById('ap-wa').value.trim();
       const instagram = document.getElementById('ap-ig').value.trim();
+      const profileType = (document.getElementById('ap-profile-type') && document.getElementById('ap-profile-type').value) || '';
+      const audienceSize = (document.getElementById('ap-audience-size') && document.getElementById('ap-audience-size').value) || '';
+      const brandConnection = (document.getElementById('ap-connection') && document.getElementById('ap-connection').value.trim()) || '';
       const email = document.getElementById('ap-email').value.trim().toLowerCase();
       const password = document.getElementById('ap-pass').value;
       const lgpdOk = Boolean(document.getElementById('ap-lgpd') && document.getElementById('ap-lgpd').checked);
@@ -692,6 +737,18 @@
         errEl.textContent = 'Escolha um código de cupom com pelo menos 3 letras ou números.';
         errEl.style.display = 'block';
         document.getElementById('ap-code').focus();
+        return;
+      }
+      if (!profileType) {
+        errEl.textContent = 'Selecione o seu perfil ou canal de atuação para qualificarmos o pedido.';
+        errEl.style.display = 'block';
+        document.getElementById('ap-profile-type').focus();
+        return;
+      }
+      if (brandConnection.length < 10) {
+        errEl.textContent = 'Conte em pelo menos uma frase curta qual a sua ligação com a marca e o tema.';
+        errEl.style.display = 'block';
+        document.getElementById('ap-connection').focus();
         return;
       }
       if (!partnerName || !whatsapp || !email || password.length < 6) {
@@ -721,6 +778,9 @@
             partner_name: partnerName,
             requested_code: code,
             instagram,
+            profile_type: profileType,
+            audience_size: audienceSize,
+            brand_connection: brandConnection,
             whatsapp,
             pix_key: '',
             notes: '',
@@ -1060,15 +1120,23 @@
       const bar = document.getElementById('admin-preview-bar');
       const sel = document.getElementById('admin-preview-select');
       const acc = document.getElementById('admin-preview-access');
+      const badgeEl = bar ? bar.querySelector('.admin-preview-badge') : null;
       if (!bar || !sel) return;
       if (!isStaffUser) {
         bar.style.display = 'none';
         return;
       }
       bar.style.display = 'flex';
-      const opts = availableCoupons.map((c) => {
+      const ownAffiliate = (partnerState.coupons || []).find((c) => c.coupon_kind !== 'welcome_35');
+      const opts = [];
+      if (!previewCode && ownAffiliate) {
+        opts.push(`<option value="">🏠 Meu painel (${esc(ownAffiliate.code)} — ${esc(ownAffiliate.partner_name)})</option>`);
+      } else {
+        opts.push('<option value="">🏠 Meu painel oficial (conta Admin)</option>');
+      }
+      availableCoupons.forEach((c) => {
         const statusTag = c.has_portal_access ? '● vinculado' : '⚠ sem e-mail';
-        return `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.partner_name)} (${statusTag})</option>`;
+        opts.push(`<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.partner_name)} (${statusTag})</option>`);
       });
       opts.push('<option value="__PUBLIC__">📝 Ver tela pública de cadastro (Criar meu cupom)</option>');
       sel.innerHTML = opts.join('');
@@ -1076,6 +1144,14 @@
         sel.value = '__PUBLIC__';
       } else if (previewCode && availableCoupons.some((c) => c.code === previewCode)) {
         sel.value = previewCode;
+      } else {
+        sel.value = '';
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = (!forcedPublicOnboarding && (!adminPreviewMeta || !adminPreviewMeta.active))
+          ? '● MODO ADMIN · SEU PAINEL OFICIAL TIWDOO'
+          : '👁 MODO ADMIN · VOCÊ ESTÁ VENDO A PRÉVIA DE UM AFILIADO (sua conta continua Admin)';
       }
 
       if (acc) {
@@ -1086,7 +1162,7 @@
             ? `<span style="color:var(--green);">● Acesso vinculado: ${esc(adminPreviewMeta.partner_email || 'via user_id')}</span>`
             : `<span style="color:var(--warn);">⚠ Cupom sem e-mail vinculado — parceiro ainda não vê no /parceiros</span>`;
         } else {
-          acc.textContent = '';
+          acc.innerHTML = `<span style="color:var(--green);">● Painel próprio vinculado (${esc((session && session.email) || '')})</span>`;
         }
       }
     }
@@ -1117,6 +1193,7 @@
 
         isStaffUser = Boolean(data.is_staff);
         availableCoupons = Array.isArray(data.available_coupons) ? data.available_coupons : [];
+        welcomeCoupons = Array.isArray(data.welcome_coupons) ? data.welcome_coupons : [];
         adminPreviewMeta = data.admin_preview || null;
 
         if (isStaffUser && !previewCode && (!data.coupons || data.coupons.length === 0) && availableCoupons.length > 0) {
@@ -1173,28 +1250,31 @@
 
     function renderPartnerPortal() {
       const { coupons, requests, orders, payouts } = partnerState;
-      const activeCoupons = coupons.filter((c) => c.active);
+      const affiliateCoupons = coupons.filter((c) => c.coupon_kind !== 'welcome_35' && (c.commission_pct === undefined || Number(c.commission_pct) > 0));
+      const myWelcomeCoupons = coupons.filter((c) => c.coupon_kind === 'welcome_35');
+      const activeCoupons = affiliateCoupons.filter((c) => c.active);
       const primaryActive = activeCoupons[0] || null;
 
-      const totalReleased = coupons.reduce((s, c) => s + Number(c.commission_released !== undefined ? c.commission_released : 0), 0);
-      const totalGuarantee = coupons.reduce((s, c) => s + Number(c.commission_pending_release !== undefined ? c.commission_pending_release : (c.commission_pending || 0)), 0);
+      const totalReleased = affiliateCoupons.reduce((s, c) => s + Number(c.commission_released !== undefined ? c.commission_released : 0), 0);
+      const totalGuarantee = affiliateCoupons.reduce((s, c) => s + Number(c.commission_pending_release !== undefined ? c.commission_pending_release : (c.commission_pending || 0)), 0);
 
       document.getElementById('pk-active').textContent = activeCoupons.length;
-      document.getElementById('pk-orders').textContent = coupons.reduce((s, c) => s + Number(c.orders_paid || 0), 0);
+      document.getElementById('pk-orders').textContent = affiliateCoupons.reduce((s, c) => s + Number(c.orders_paid || 0), 0);
       document.getElementById('pk-pending').textContent = fmtMoney(totalReleased);
       document.getElementById('pk-guarantee-sub').textContent = 'Em garantia (7d pós-entrega): ' + fmtMoney(totalGuarantee);
-      document.getElementById('pk-paid').textContent = fmtMoney(coupons.reduce((s, c) => s + Number(c.commission_paid || 0), 0));
+      document.getElementById('pk-paid').textContent = fmtMoney(affiliateCoupons.reduce((s, c) => s + Number(c.commission_paid || 0), 0));
 
       const banner = document.getElementById('no-coupon-banner');
       const quickBar = document.getElementById('quick-launch-bar');
       const quickKitBtn = document.getElementById('quick-kit-btn');
       const quickCopyBtn = document.getElementById('primary-copy-link-btn');
       const wrap = document.getElementById('coupons-cards-wrap');
+      const welcomeWrap = document.getElementById('welcome-coupons-wrap');
 
       if (!primaryActive) {
         if (quickBar) quickBar.style.display = 'none';
         const pend = requests.find((r) => r.status === 'pendente');
-        const pausedCoupon = coupons.find((c) => !c.active);
+        const pausedCoupon = affiliateCoupons.find((c) => !c.active);
         banner.style.display = 'block';
         if (pend) {
           banner.innerHTML = `<strong>⏳ Pedido do cupom <code>${esc(pend.requested_code)}</code> em revisão (ainda não está ativo na loja)</strong><br>Assim que nossa equipe aprovar, seus botões de "Copiar meu link" e "Criar Story" aparecem aqui em cima.`;
@@ -1218,7 +1298,7 @@
         }
       }
 
-      if (!coupons.length) {
+      if (!affiliateCoupons.length) {
         wrap.innerHTML = '';
       } else {
         const DEST_OPTIONS = [
@@ -1240,7 +1320,7 @@
         ];
         const prodOpts = DEST_OPTIONS.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
 
-        wrap.innerHTML = coupons.map((c) => {
+        wrap.innerHTML = affiliateCoupons.map((c) => {
           const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(c.share_url)}`;
           const cRel = Number(c.commission_released !== undefined ? c.commission_released : 0);
           const cGuar = Number(c.commission_pending_release !== undefined ? c.commission_pending_release : (c.commission_pending || 0));
@@ -1281,6 +1361,36 @@
           </div>`;
         }).join('');
       }
+
+      if (welcomeWrap) {
+        welcomeWrap.innerHTML = myWelcomeCoupons.map((wc) => {
+          const maxU = wc.max_uses != null ? Number(wc.max_uses) : 1;
+          const usedU = Number(wc.uses_count || 0);
+          const isUsed = usedU >= maxU;
+          const isAvailable = wc.active && !isUsed;
+          return `<div class="card welcome-card">
+            <div class="card-head">
+              <div>
+                <span class="mono" style="font-size:17px;font-weight:800;color:var(--sand);">${esc(wc.code)}</span>
+                <span class="badge ${isAvailable ? 'b-paid' : 'b-muted'}" style="margin-left:8px;">${isUsed ? 'Já utilizado (' + usedU + '/' + maxU + ')' : (wc.active ? 'Disponível (' + usedU + '/' + maxU + ' checkout)' : 'Pausado')}</span>
+              </div>
+              <span class="mono muted">35% OFF pessoal · 1 checkout concluído · 0% comissão</span>
+            </div>
+            <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div style="font-size:13px;color:var(--text-dim);max-width:620px;line-height:1.5;">
+                Seu cupom pessoal para conhecer a camiseta e o pote hermético oficial com <strong style="color:var(--text);">35% de desconto</strong>.
+                Vale em <strong style="color:var(--text);">1 checkout concluído</strong> na loja (sem limite de peças no carrinho) e não gera comissão nem serve para divulgação pública.
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sand btn-sm" onclick="copyText('${esc(wc.code)}', 'Cupom pessoal copiado!')">Copiar código</button>
+                ${isAvailable ? `<a href="${esc(wc.share_url)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Usar 35% OFF na loja ↗</a>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      renderAdminWelcomePanel();
 
       // Statement (Extrato Pedido a Pedido)
       const ordBody = document.getElementById('partner-orders-tbody');
@@ -1323,13 +1433,13 @@
 
       // Payout selector & saved Pix / Doc preservation
       const poSel = document.getElementById('po-coupon');
-      poSel.innerHTML = coupons.length
-        ? coupons.map((c) => {
+      poSel.innerHTML = affiliateCoupons.length
+        ? affiliateCoupons.map((c) => {
             const relAmt = Number(c.commission_released !== undefined ? c.commission_released : 0);
             const guarAmt = Number(c.commission_pending_release !== undefined ? c.commission_pending_release : (c.commission_pending || 0));
             return `<option value="${esc(c.code)}" data-amt="${relAmt}" data-guar="${guarAmt}">${esc(c.code)} — Liberado: ${fmtMoney(relAmt)} (A liberar: ${fmtMoney(guarAmt)})</option>`;
           }).join('')
-        : '<option value="">Sem cupons na conta</option>';
+        : '<option value="">Sem cupons de comissão na conta</option>';
 
       const savedPix = (adminPreviewMeta && adminPreviewMeta.partner_pix) || (requests.find((r) => r.pix_key)?.pix_key) || '';
       if (savedPix && !document.getElementById('po-pix').value) {
@@ -1347,7 +1457,7 @@
         : 'Nenhum saque solicitado ainda.';
 
       // Quick Media Kit (Copies revisadas)
-      const mainCode = (primaryActive && primaryActive.code) || (coupons[0] && coupons[0].code) || '';
+      const mainCode = (primaryActive && primaryActive.code) || (affiliateCoupons[0] && affiliateCoupons[0].code) || '';
       const kitParam = mainCode ? `?cupom=${encodeURIComponent(mainCode)}&origem=painel` : '';
       const fullKitLink = document.getElementById('open-full-kit-link');
       if (fullKitLink) fullKitLink.href = '/materiais-parceiros' + kitParam;
@@ -1389,6 +1499,110 @@
       rqBox.innerHTML = requests.length
         ? requests.map((r) => `<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><div><strong class="mono" style="color:var(--sand);">${esc(r.requested_code)}</strong> · ${esc(r.partner_name)}<div class="muted">${esc(fmtDate(r.created_at))}</div></div><span class="badge ${r.status === 'aprovado' ? 'b-paid' : (r.status === 'recusado' ? 'b-cancel' : 'b-pending')}">${esc(r.status)}</span></div>`).join('')
         : '<div class="empty-state">Nenhuma solicitação encontrada.</div>';
+    }
+
+    function renderAdminWelcomePanel() {
+      const panel = document.getElementById('admin-welcome-panel');
+      if (!panel) return;
+      if (!isStaffUser) {
+        panel.style.display = 'none';
+        panel.innerHTML = '';
+        return;
+      }
+      panel.style.display = 'block';
+      const rowsHtml = welcomeCoupons.length
+        ? welcomeCoupons.map((w) => {
+            const waText = encodeURIComponent(
+              `Fala ${w.partner_name}! Preparamos um cupom pessoal de boas-vindas com 35% OFF para você conhecer a TiwShirts e o nosso pote hermético oficial.\n\nCódigo: *${w.code}*\nVale em 1 checkout concluído na loja (sem limite de peças).\nAcesse com desconto aplicado: ${w.share_url}`
+            );
+            const digits = String(w.partner_phone || '').replace(/\D/g, '');
+            const waPhone = digits ? (digits.startsWith('55') ? digits : '55' + digits) : '';
+            const waUrl = (waPhone ? 'https://wa.me/' + waPhone : 'https://wa.me/') + '?text=' + waText;
+            return `<div class="welcome-row">
+              <div>
+                <strong class="mono" style="color:var(--sand);">${esc(w.code)}</strong> · ${esc(w.partner_name)}
+                <span class="badge ${w.used ? 'b-muted' : (w.active ? 'b-paid' : 'b-pending')}" style="margin-left:6px;">${w.used ? 'Usado (1/1)' : (w.active ? 'Disponível (0/1)' : 'Pausado')}</span>
+                <div class="muted">${w.parent_coupon_code ? 'Parceiro ' + esc(w.parent_coupon_code) + ' · ' : ''}${esc(w.partner_email || 'sem e-mail')} ${w.partner_phone ? '· ' + esc(w.partner_phone) : ''}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" onclick="copyText('${esc(w.share_url)}', 'Link 35% copiado!')">Copiar Link</button>
+                <a href="${esc(waUrl)}" target="_blank" rel="noopener" class="btn btn-sand btn-sm">WhatsApp ↗</a>
+              </div>
+            </div>`;
+          }).join('')
+        : '<div class="muted">Nenhum cupom 35% gerado ainda.</div>';
+
+      panel.innerHTML = `<div class="card">
+        <div class="card-head">
+          <div class="card-title">🎁 Administração: Cupons 35% OFF (1 Checkout Concluído)</div>
+          <span class="muted">Todo afiliado aprovado já recebe automaticamente · Use aqui para parceiro pequeno avulso</span>
+        </div>
+        <div class="card-body">
+          <form onsubmit="createStandaloneWelcomeCoupon(event)" class="welcome-form-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label for="adm-w35-name">Nome do parceiro / loja *</label>
+              <input id="adm-w35-name" type="text" required placeholder="Ex: Lucas Skateshop" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="adm-w35-email">E-mail (envio automático)</label>
+              <input id="adm-w35-email" type="email" placeholder="parceiro@exemplo.com" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="adm-w35-wa">WhatsApp</label>
+              <input id="adm-w35-wa" type="tel" placeholder="(15) 99999-9999" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="adm-w35-code">Código (opcional)</label>
+              <input id="adm-w35-code" type="text" placeholder="Auto: EXP35-XXXX" style="text-transform:uppercase;font-family:var(--mono);" />
+            </div>
+            <button type="submit" id="adm-w35-btn" class="btn btn-green">+ Gerar 35% (1 uso)</button>
+          </form>
+          <div id="adm-w35-result" style="display:${lastWelcomeCreatedHtml ? 'block' : 'none'};margin-bottom:14px;" class="ok-box">${lastWelcomeCreatedHtml}</div>
+          <div>${rowsHtml}</div>
+        </div>
+      </div>`;
+    }
+
+    async function createStandaloneWelcomeCoupon(e) {
+      e.preventDefault();
+      const btn = document.getElementById('adm-w35-btn');
+      const resBox = document.getElementById('adm-w35-result');
+      const partnerName = document.getElementById('adm-w35-name').value.trim();
+      const partnerEmail = document.getElementById('adm-w35-email').value.trim().toLowerCase();
+      const partnerPhone = document.getElementById('adm-w35-wa').value.trim();
+      const code = document.getElementById('adm-w35-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (!partnerName) return;
+      btn.disabled = true;
+      btn.textContent = 'Gerando...';
+      try {
+        const r = await fetch('/api/coupons', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+          body: JSON.stringify({
+            coupon_kind: 'welcome_35',
+            partner_name: partnerName,
+            partner_email: partnerEmail,
+            partner_phone: partnerPhone,
+            code,
+          }),
+        });
+        const d = await r.json().catch(() => null);
+        if (!r.ok || !d || !d.success) throw new Error((d && d.error) || 'Não foi possível criar o cupom.');
+        const emailInfo = d.comm_channels && d.comm_channels.email === 'sent' ? 'E-mail enviado!' : (partnerEmail ? 'E-mail pendente de Resend API Key no /admin.' : 'Sem e-mail informado.');
+        lastWelcomeCreatedHtml = `<strong>✓ Cupom ${esc(d.coupon.code)} (35% OFF · 1 checkout) criado!</strong><br>
+          Link direto: <code>${esc(d.share_url)}</code> · ${esc(emailInfo)}
+          ${d.comm_wa_url ? `<div style="margin-top:8px;"><a href="${esc(d.comm_wa_url)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Enviar no WhatsApp agora ↗</a></div>` : ''}`;
+        resBox.innerHTML = lastWelcomeCreatedHtml;
+        resBox.style.display = 'block';
+        toast('Cupom 35% ' + d.coupon.code + ' gerado!');
+        await loadPartnerData();
+      } catch (err) {
+        showPortalErr(err.message);
+        toast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Gerar 35% (1 uso)';
+      }
     }
 
     function updateCouponDest(code, destVal) {
