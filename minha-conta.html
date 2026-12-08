@@ -491,10 +491,11 @@
       const okEl = document.getElementById('auth-ok');
       errEl.style.display = 'none'; okEl.style.display = 'none';
       if (!email) { errEl.textContent = 'Digite seu e-mail primeiro.'; errEl.style.display = 'block'; return; }
-      const r = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+      const redirectTo = window.location.origin + '/minha-conta';
+      const r = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, create_user: false, email_redirect_to: window.location.origin + '/minha-conta' }),
+        body: JSON.stringify({ email, create_user: false, email_redirect_to: redirectTo }),
       });
       if (r.ok) {
         okEl.textContent = `Link Mágico enviado para ${email}! Ao clicar, você entra direto na sua área.`;
@@ -508,10 +509,11 @@
     async function sendReset() {
       const email = document.getElementById('li-email').value.trim().toLowerCase();
       if (!email) { document.getElementById('auth-err').textContent = 'Digite seu e-mail acima.'; document.getElementById('auth-err').style.display = 'block'; return; }
-      await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+      const redirectTo = window.location.origin + '/parceiros';
+      await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, redirect_to: window.location.origin + '/parceiros' }),
+        body: JSON.stringify({ email, redirect_to: redirectTo }),
       });
       document.getElementById('auth-ok').textContent = `Link de redefinição enviado para ${email}.`;
       document.getElementById('auth-ok').style.display = 'block';

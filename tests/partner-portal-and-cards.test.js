@@ -33,6 +33,8 @@ test('parceiros.html: abertura clara, cadastro enxuto, revisao honesta, acessibi
     'senha anterior foi mantida',
     'signupData.identities.length === 0',
     'VOCÊ ESTÁ VENDO A PRÉVIA DE UM AFILIADO',
+    '/auth/v1/otp?redirect_to=',
+    '/auth/v1/recover?redirect_to=',
   ]) {
     assert.ok(html.includes(needle), `parceiros.html deve conter "${needle}"`);
   }

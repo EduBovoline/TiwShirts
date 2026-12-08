@@ -895,7 +895,7 @@
       btn.disabled = true; btn.textContent = 'Enviando Link Mágico...';
       try {
         const redirectTo = window.location.origin + '/parceiros';
-        const resp = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+        const resp = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
           method: 'POST',
           headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, create_user: true, email_redirect_to: redirectTo }),
@@ -922,7 +922,7 @@
         return;
       }
       const redirectTo = window.location.origin + '/parceiros';
-      const resp = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+      const resp = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, redirect_to: redirectTo }),
