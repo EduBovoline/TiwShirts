@@ -92,7 +92,7 @@
     if (Cart && typeof Cart.getItemPostageLabel === 'function') {
       return Cart.getItemPostageLabel(status);
     }
-    if (status === 'PRONTA_ENTREGA') return 'Pronta entrega · Postagem em até 24h úteis';
+    if (status === 'PRONTA_ENTREGA') return 'Pronta entrega · Postagem em até 1 dia útil';
     if (status === 'ENVIO_3_DIAS' || status === 'SOB_ENCOMENDA') return 'Produção rápida · Postagem em até 3 dias úteis';
     if (status === 'PRE_COMPRA') return 'Sob encomenda · Postagem em 7 a 10 dias úteis';
     if (status === 'CARREGANDO') return 'Consultando disponibilidade...';
@@ -368,7 +368,7 @@
       sizesWrap.innerHTML = sizes.map(function (sz, i) {
         var isSel = i === state.sizeIdx;
         var isUnavail = state.catalogStatus !== 'loading' && !sz.available;
-        var immDot = sz.status === 'PRONTA_ENTREGA' ? '<span class="dot-imm" title="Pronta entrega · Postagem em até 24h úteis"></span>' : '';
+        var immDot = sz.status === 'PRONTA_ENTREGA' ? '<span class="dot-imm" title="Pronta entrega · Postagem em até 1 dia útil"></span>' : '';
         var sizeCls = 'size-btn' + (isSel ? ' active' : '') + (isUnavail ? ' size-unavail' : '');
         return '<button type="button" class="' + sizeCls + '" onclick="tiwSelectSize(' + i + ')">' + esc(sz.size) + immDot + '</button>';
       }).join('');

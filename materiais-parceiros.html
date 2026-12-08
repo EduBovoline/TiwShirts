@@ -896,7 +896,7 @@
           box.style.display = 'block';
           box.innerHTML = '<strong>Estoque ao vivo da loja:</strong> ' +
             (readyCount > 0
-              ? (readyCount + ' variação(ões) em pronta entrega (24h úteis) e demais opções elegíveis sob encomenda (7 a 10 dias úteis).')
+              ? (readyCount + ' variação(ões) em pronta entrega (até 1 dia útil) e demais opções elegíveis sob encomenda (7 a 10 dias úteis).')
               : 'produção sob encomenda (7 a 10 dias úteis) nas variantes ativas.');
           return;
         }
@@ -910,7 +910,7 @@
         var hasReady = opts.some(function (o) { return (o.sizes || []).some(function (s) { return s.status === 'PRONTA_ENTREGA'; }); });
         var hasMto = opts.some(function (o) { return (o.sizes || []).some(function (s) { return s.status === 'PRE_COMPRA'; }); });
         var msg = hasReady
-          ? 'há tamanho(s) em pronta entrega (postagem até 24h úteis)' + (hasMto ? ' e outros sob encomenda (7 a 10 dias úteis).' : '.')
+          ? 'há tamanho(s) em pronta entrega (postagem em até 1 dia útil)' + (hasMto ? ' e outros sob encomenda (7 a 10 dias úteis).' : '.')
           : hasMto
             ? 'postagem em 7 a 10 dias úteis (produção sob encomenda).'
             : 'sem estoque disponível no momento para esta seleção.';

@@ -166,7 +166,7 @@ test('GET /api/catalog diferencia 3 estados (24h, 3d com reserva, ate 10d sob en
     const pretaP = tricomas.options.find((o) => o.key === 'pf:preto').sizes.find((s) => s.size === 'P');
     assert.equal(offwhiteGg.status, 'PRONTA_ENTREGA');
     assert.equal(offwhiteGg.available, true);
-    assert.equal(offwhiteGg.lead, '24h');
+    assert.equal(offwhiteGg.lead, 'até 1 dia útil');
     assert.equal(pretaP.status, 'PRE_COMPRA');
     assert.equal(pretaP.available, true);
     assert.equal(pretaP.lead, '7 a 10 dias úteis');

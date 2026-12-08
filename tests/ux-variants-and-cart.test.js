@@ -180,7 +180,7 @@ test('TiwCart.getLeadTimeLines separa postagem e entrega para todos os status', 
   assert.deepEqual(
     plain(TiwCart.getLeadTimeLines([{ status: 'PRONTA_ENTREGA', qty: 1 }], null)),
     {
-      postagem: 'Postagem em até 24h úteis',
+      postagem: 'Postagem em até 1 dia útil',
       entrega: 'Entrega estimada: calculada após escolher o frete',
     }
   );
@@ -350,7 +350,7 @@ test('home.js: combinacao incompativel em Eu Amo Tricomas nao troca silenciosame
   const cartTotalsHtml = ctx2.getEl('cart-totals-area').innerHTML;
   assert.equal(cartTotalsHtml.includes('TOTAL DO PEDIDO'), false, 'Antes do frete nao deve exibir TOTAL DO PEDIDO');
   assert.ok(cartTotalsHtml.includes('SUBTOTAL DAS PEÇAS'));
-  assert.ok(cartTotalsHtml.includes('Postagem em até 24h úteis'));
+  assert.ok(cartTotalsHtml.includes('Postagem em até 1 dia útil'));
   assert.ok(cartTotalsHtml.includes('Entrega estimada: calculada após escolher o frete'));
 });
 

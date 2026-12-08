@@ -369,7 +369,7 @@
   /* ===== TOTAIS EM CENTAVOS ===== */
   function getItemPostageLabel(status) {
     var st = String(status || 'INDISPONIVEL');
-    if (st === 'PRONTA_ENTREGA') return 'Pronta entrega · Postagem em até 24h úteis';
+    if (st === 'PRONTA_ENTREGA') return 'Pronta entrega · Postagem em até 1 dia útil';
     if (st === 'ENVIO_3_DIAS' || st === 'SOB_ENCOMENDA') return 'Produção rápida · Postagem em até 3 dias úteis';
     if (st === 'PRE_COMPRA') return 'Sob encomenda · Postagem em 7 a 10 dias úteis';
     if (st === 'CARREGANDO') return 'Consultando disponibilidade...';
@@ -398,7 +398,7 @@
       var extraLead = (typeof item.blank_qty === 'number' && item.blank_qty > 0)
         ? 'produção rápida (3 dias úteis)'
         : 'sob encomenda (7 a 10 dias úteis)';
-      return item.finished_qty + ' un. pronta entrega (24h úteis) + ' + extraQty + ' un. ' + extraLead;
+      return item.finished_qty + ' un. pronta entrega (até 1 dia útil) + ' + extraQty + ' un. ' + extraLead;
     }
     return getItemPostageLabel(getEffectiveItemStatus(item));
   }
@@ -457,7 +457,7 @@
   function getLeadTimeLines(items, shippingOption) {
     var prodDays = getMaxProductionDays(items);
     var postagem = prodDays <= 1
-      ? 'Postagem em até 24h úteis'
+      ? 'Postagem em até 1 dia útil'
       : prodDays <= 3
         ? 'Postagem em até 3 dias úteis'
         : 'Postagem em 7 a 10 dias úteis';

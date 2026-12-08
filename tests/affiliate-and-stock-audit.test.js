@@ -96,7 +96,7 @@ function withFreshRequire(modules, fn) {
   }
 }
 
-test('Estoque e prazos: 24h vs 7 a 10 dias úteis + transicao de quantidade 1 -> 2 -> 1 e sacola mista', () => {
+test('Estoque e prazos: 1 dia útil vs 7 a 10 dias úteis + transicao de quantidade 1 -> 2 -> 1 e sacola mista', () => {
   const catalog = require('../api/catalog');
 
   // Produção com tiw_inventory vazio -> tricomas_pf_offwhite_gg cai em PRE_COMPRA ('7 a 10 dias úteis')
@@ -106,14 +106,15 @@ test('Estoque e prazos: 24h vs 7 a 10 dias úteis + transicao de quantidade 1 ->
   assert.equal(prodLike.lead, '7 a 10 dias úteis');
   assert.equal(prodLike.label, '● Sob encomenda · Postagem em 7 a 10 dias úteis');
 
-  // Prévia com 1 unidade conferida em estoque pronto -> PRONTA_ENTREGA 24h
+  // Prévia com 1 unidade conferida em estoque pronto -> PRONTA_ENTREGA em até 1 dia útil
   const readyInv = { verified: true, finishedMap: { tricomas_pf_offwhite_gg: 1 }, blankMap: {}, mtoMap: {} };
   const readySku = catalog.resolveSkuAvailability('tricomas_pf_offwhite_gg', 'pf', 'offwhite', 'GG', readyInv);
   assert.equal(readySku.status, 'PRONTA_ENTREGA');
   assert.equal(readySku.finished_qty, 1);
-  assert.equal(readySku.lead, '24h');
+  assert.equal(readySku.lead, 'até 1 dia útil');
+  assert.equal(readySku.label, '● Pronta entrega · Postagem em até 1 dia útil');
 
-  // Carrinho com finished_qty=1: 1 un = 24h, 2 un = 1 pronta + 1 sob encomenda (7 a 10d), volta para 1 un = 24h
+  // Carrinho com finished_qty=1: 1 un = 1 dia útil, 2 un = 1 pronta + 1 sob encomenda (7 a 10d), volta para 1 un = 1 dia útil
   const { TiwCart } = loadTiwCart();
   TiwCart.addItem({
     sku: 'tricomas_pf_offwhite_gg',
@@ -124,7 +125,7 @@ test('Estoque e prazos: 24h vs 7 a 10 dias úteis + transicao de quantidade 1 ->
     price: 139,
     qty: 1,
     status: 'PRONTA_ENTREGA',
-    lead: '24h',
+    lead: 'até 1 dia útil',
     finished_qty: 1,
     blank_qty: 0,
     made_to_order_enabled: true,
@@ -133,7 +134,7 @@ test('Estoque e prazos: 24h vs 7 a 10 dias úteis + transicao de quantidade 1 ->
   let cart = TiwCart.getCart();
   assert.equal(cart[0].qty, 1);
   assert.equal(TiwCart.getEffectiveItemStatus(cart[0]), 'PRONTA_ENTREGA');
-  assert.equal(TiwCart.getItemCartLeadLabel(cart[0]), 'Pronta entrega · Postagem em até 24h úteis');
+  assert.equal(TiwCart.getItemCartLeadLabel(cart[0]), 'Pronta entrega · Postagem em até 1 dia útil');
   assert.equal(TiwCart.getMaxProductionDays(cart), 1);
 
   TiwCart.changeQty(0, 1);
@@ -142,7 +143,7 @@ test('Estoque e prazos: 24h vs 7 a 10 dias úteis + transicao de quantidade 1 ->
   assert.equal(TiwCart.getEffectiveItemStatus(cart[0]), 'PRE_COMPRA');
   assert.equal(
     TiwCart.getItemCartLeadLabel(cart[0]),
-    '1 un. pronta entrega (24h úteis) + 1 un. sob encomenda (7 a 10 dias úteis)'
+    '1 un. pronta entrega (até 1 dia útil) + 1 un. sob encomenda (7 a 10 dias úteis)'
   );
   assert.equal(TiwCart.getMaxProductionDays(cart), 10);
 
@@ -152,7 +153,7 @@ test('Estoque e prazos: 24h vs 7 a 10 dias úteis + transicao de quantidade 1 ->
   assert.equal(TiwCart.getEffectiveItemStatus(cart[0]), 'PRONTA_ENTREGA');
   assert.equal(TiwCart.getMaxProductionDays(cart), 1);
 
-  // Sacola mista (pronta 24h + sob encomenda 7 a 10d) e separação do frete
+  // Sacola mista (pronta até 1 dia útil + sob encomenda 7 a 10d) e separação do frete
   TiwCart.addItem({
     sku: 'tricomas_pf_preto_p',
     id: 'tricomas',
@@ -165,7 +166,7 @@ test('Estoque e prazos: 24h vs 7 a 10 dias úteis + transicao de quantidade 1 ->
     lead: '7 a 10 dias úteis',
   });
   cart = TiwCart.getCart();
-  assert.equal(TiwCart.getItemCartLeadLabel(cart[0]), 'Pronta entrega · Postagem em até 24h úteis');
+  assert.equal(TiwCart.getItemCartLeadLabel(cart[0]), 'Pronta entrega · Postagem em até 1 dia útil');
   assert.equal(TiwCart.getItemCartLeadLabel(cart[1]), 'Sob encomenda · Postagem em 7 a 10 dias úteis');
   const lines = JSON.parse(JSON.stringify(TiwCart.getLeadTimeLines(cart, { delivery_days: 5 })));
   assert.deepEqual(lines, {

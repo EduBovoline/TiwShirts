@@ -342,7 +342,7 @@ test('Medição funil sintético: link InfinitePay registra order_created (0 pur
         price: 139,
         qty: 1,
         status: 'PRONTA_ENTREGA',
-        lead: 'até 24h úteis',
+        lead: 'até 1 dia útil',
       });
       return TiwCart.submitOrder({ lgpdAccepted: true, customer: syntheticCustomer });
     };

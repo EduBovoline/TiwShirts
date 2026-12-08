@@ -221,8 +221,8 @@ function resolveSkuAvailability(sku, lineId, colorId, size, invState) {
       made_to_order_enabled: mtoEnabled,
       available: true,
       status: 'PRONTA_ENTREGA',
-      label: '● Pronta entrega · Postagem em até 24h úteis',
-      lead: '24h',
+      label: '● Pronta entrega · Postagem em até 1 dia útil',
+      lead: 'até 1 dia útil',
     };
   }
   if (blankQty > 0) {
@@ -295,7 +295,7 @@ function buildCatalogPayload(invState) {
     success: verified,
     inventory_verified: verified,
     ...(verified ? {} : { error: (invState && invState.error) || 'Não foi possível verificar o estoque agora.' }),
-    lead_immediate: '24h',
+    lead_immediate: 'até 1 dia útil',
     lead_blank: '3 dias úteis',
     lead_reprint: '7 a 10 dias úteis',
     checkout_provider: 'infinitepay',
