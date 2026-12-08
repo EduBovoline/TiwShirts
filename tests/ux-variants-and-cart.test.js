@@ -222,7 +222,10 @@ test('index.html e camiseta/*.html tem tabelas padronizadas, vitrine limpa e Ver
   assert.equal(indexHtml.includes('CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3'), false);
   assert.equal((indexHtml.match(/Ver detalhes →/g) || []).length, 7);
   assert.ok(indexHtml.includes('id="pm-size-guide-btn"'));
-  assert.ok(indexHtml.includes('home.js?v=20261130b'));
+  assert.ok(indexHtml.includes('home.js?v=20261206a'));
+  assert.ok(indexHtml.includes('id="cart-street"'));
+  assert.ok(indexHtml.includes('id="cart-number"'));
+  assert.equal(indexHtml.includes('id="cart-address"'), false);
   assert.ok(indexHtml.includes('Programa de Afiliados'));
   assert.equal(indexHtml.includes('101%'), false, 'index.html nao deve citar 101%');
 
@@ -231,7 +234,10 @@ test('index.html e camiseta/*.html tem tabelas padronizadas, vitrine limpa e Ver
   for (const file of camisetaFiles) {
     const html = fs.readFileSync(path.join(ROOT, 'camiseta', file), 'utf8');
     assert.ok(html.includes('id="p-size-guide-btn"'), `${file} deve ter botao Ver medidas`);
-    assert.ok(html.includes('product-page.js?v=20261130b'), `${file} deve atualizar cache busting`);
+    assert.ok(html.includes('product-page.js?v=20261206a'), `${file} deve atualizar cache busting`);
+    assert.ok(html.includes('id="ck-street"'), `${file} deve ter campo estruturado de rua`);
+    assert.ok(html.includes('id="ck-number"'), `${file} deve ter campo estruturado de numero`);
+    assert.equal(html.includes('id="ck-address"'), false, `${file} nao deve manter campo legado ck-address`);
     assert.ok(html.includes('30 dias'), `${file} deve citar 30 dias para troca`);
     assert.ok(html.includes('Comparativo de Caimento'), `${file} deve ter comparativo de caimento`);
     assert.ok(html.includes('/blog/'), `${file} deve ter links complementares do Blog`);
@@ -239,29 +245,58 @@ test('index.html e camiseta/*.html tem tabelas padronizadas, vitrine limpa e Ver
   }
 });
 
-test('home.js: combinacao incompativel em Eu Amo Tricomas nao troca silenciosamente e preserva tamanho M', () => {
-  const { sandbox, windowObj, getEl } = loadTiwCartSandbox();
-
-  // Simula parentNode do size group no DOM
-  const sizesWrap = getEl('pm-sizes');
-  const sizeGroup = createMockElement('pm-size-group');
-  sizeGroup.appendChild(sizesWrap);
+test('home.js: combinacao incompativel em Eu Amo Tricomas nao troca silenciosamente e preserva tamanho M', async () => {
+  const catalogMockPayload = {
+    success: true,
+    inventory_verified: true,
+    products: [{
+      id: 'tricomas',
+      options: [
+        {
+          line_id: 'pf',
+          color_id: 'preto',
+          sizes: [
+            { size: 'P', sku: 'tricomas_pf_preto_p', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+            { size: 'M', sku: 'tricomas_pf_preto_m', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+            { size: 'G', sku: 'tricomas_pf_preto_g', status: 'PRONTA_ENTREGA', available: true, lead: '24h' },
+            { size: 'GG', sku: 'tricomas_pf_preto_gg', status: 'INDISPONIVEL', available: false, lead: null },
+          ],
+        },
+        {
+          line_id: 'pf',
+          color_id: 'azul-marinho',
+          sizes: [
+            { size: 'M', sku: 'tricomas_pf_azul-marinho_m', status: 'PRONTA_ENTREGA', available: true, lead: '24h' },
+          ],
+        },
+        {
+          line_id: 'casca',
+          color_id: 'preto',
+          sizes: [
+            { size: 'P', sku: 'tricomas_casca_preto_p', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+            { size: 'M', sku: 'tricomas_casca_preto_m', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+            { size: 'G', sku: 'tricomas_casca_preto_g', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+            { size: 'GG', sku: 'tricomas_casca_preto_gg', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+          ],
+        },
+      ],
+    }],
+  };
 
   const homeSrc = fs.readFileSync(path.join(ROOT, 'assets', 'home.js'), 'utf8');
-  vm.runInContext(homeSrc, sandbox);
-
-  // Abre Eu Amo Tricomas no modal
-  const openBtn = createMockElement('open-tricomas');
-  const lookBtnAttrs = new Map([['data-look-open', 'tricomas']]);
-  openBtn.getAttribute = (k) => lookBtnAttrs.get(k) || null;
-
-  // Como querySelectorAll estava vazio no bindEvents, abrimos clicando via helper ou simulando
-  // Vamos rodar novamente com o botao tricomas no querySelectorAll
-  const ctx2 = loadTiwCartSandbox();
+  const ctx2 = loadTiwCartSandbox({
+    fetch: async (url) => {
+      if (String(url).includes('/api/catalog')) {
+        return { ok: true, json: async () => catalogMockPayload };
+      }
+      return { ok: false, json: async () => null };
+    },
+  });
   const tricomasBtn = createMockElement('look-tricomas');
   tricomasBtn.setAttribute('data-look-open', 'tricomas');
   ctx2.document.querySelectorAll = (sel) => (sel === '[data-look-open]' ? [tricomasBtn] : []);
   vm.runInContext(homeSrc, ctx2.sandbox);
+  await new Promise((r) => setTimeout(r, 20));
 
   tricomasBtn.dispatchEvent({ type: 'click' });
 
@@ -319,13 +354,55 @@ test('home.js: combinacao incompativel em Eu Amo Tricomas nao troca silenciosame
   assert.ok(cartTotalsHtml.includes('Entrega estimada: calculada após escolher o frete'));
 });
 
-test('product-page.js: preserva tamanho e nao troca cor/modelagem silenciosamente em /camiseta/eu-amo-tricomas', () => {
+test('product-page.js: preserva tamanho e nao troca cor/modelagem silenciosamente em /camiseta/eu-amo-tricomas', async () => {
   const html = fs.readFileSync(path.join(ROOT, 'camiseta', 'eu-amo-tricomas.html'), 'utf8');
   const m = html.match(/window\.TIW_PRODUCT\s*=\s*(\{[\s\S]*?\});<\/script>/);
   assert.ok(m, 'TIW_PRODUCT deve existir em eu-amo-tricomas.html');
   const productData = JSON.parse(m[1]);
 
-  const ctx = loadTiwCartSandbox({ TIW_PRODUCT: productData });
+  const ctx = loadTiwCartSandbox({
+    TIW_PRODUCT: productData,
+    fetch: async (url) => {
+      if (String(url).includes('/api/catalog')) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            inventory_verified: true,
+            products: [{
+              id: 'tricomas',
+              options: [
+                {
+                  line_id: 'pf',
+                  color_id: 'preto',
+                  sizes: [
+                    { size: 'P', sku: 'tricomas_pf_preto_p', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+                    { size: 'M', sku: 'tricomas_pf_preto_m', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+                    { size: 'G', sku: 'tricomas_pf_preto_g', status: 'PRONTA_ENTREGA', available: true, lead: '24h' },
+                  ],
+                },
+                {
+                  line_id: 'pf',
+                  color_id: 'azul-marinho',
+                  sizes: [{ size: 'M', sku: 'tricomas_pf_azul-marinho_m', status: 'PRONTA_ENTREGA', available: true, lead: '24h' }],
+                },
+                {
+                  line_id: 'casca',
+                  color_id: 'preto',
+                  sizes: [
+                    { size: 'P', sku: 'tricomas_casca_preto_p', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+                    { size: 'M', sku: 'tricomas_casca_preto_m', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+                    { size: 'G', sku: 'tricomas_casca_preto_g', status: 'PRE_COMPRA', available: true, lead: '7 a 10 dias úteis' },
+                  ],
+                },
+              ],
+            }],
+          }),
+        };
+      }
+      return { ok: false, json: async () => null };
+    },
+  });
   const sizeGroup = createMockElement('p-size-group');
   const sizesWrap = ctx.getEl('p-size-btns');
   sizesWrap.closest = () => sizeGroup;
@@ -335,6 +412,7 @@ test('product-page.js: preserva tamanho e nao troca cor/modelagem silenciosament
 
   const prodSrc = fs.readFileSync(path.join(ROOT, 'assets', 'product-page.js'), 'utf8');
   vm.runInContext(prodSrc, ctx.sandbox);
+  await new Promise((r) => setTimeout(r, 20));
 
   // Seleciona azul-marinho e depois casca -> bloqueia compra com aviso
   ctx.windowObj.tiwSelectColor('azul-marinho');
@@ -421,11 +499,12 @@ test('product-page.js: deep-link ?cor=azul-marinho&cupom=CHICO10 seleciona cor c
         ok: true,
         json: async () => ({
           success: true,
+          inventory_verified: true,
           products: [{
             id: 'tricomas',
             options: [
-              { line_id: 'pf', color_id: 'preto', sizes: [{ size: 'G', sku: 'tricomas_pf_preto_g', status: 'PRONTA_ENTREGA', lead: '24h' }] },
-              { line_id: 'pf', color_id: 'azul-marinho', sizes: [{ size: 'M', sku: 'tricomas_pf_azul-marinho_m', status: 'PRONTA_ENTREGA', lead: '24h' }] },
+              { line_id: 'pf', color_id: 'preto', sizes: [{ size: 'G', sku: 'tricomas_pf_preto_g', status: 'PRONTA_ENTREGA', available: true, lead: '24h' }] },
+              { line_id: 'pf', color_id: 'azul-marinho', sizes: [{ size: 'M', sku: 'tricomas_pf_azul-marinho_m', status: 'PRONTA_ENTREGA', available: true, lead: '24h' }] },
             ],
           }],
         }),
@@ -465,4 +544,64 @@ test('product-page.js: deep-link ?cor=azul-marinho&cupom=CHICO10 seleciona cor c
   ctx.windowObj.tiwAddToCart();
   assert.ok(gaEvents.some((e) => e.name === 'view_item'));
   assert.ok(gaEvents.some((e) => e.name === 'add_to_cart'));
+});
+
+test('TiwCart.submitOrder valida rua/numero e envia campos estruturados completos', async () => {
+  let postedBody = null;
+  const ctx = loadTiwCartSandbox({
+    fetch: async (url, opts) => {
+      if (String(url).includes('/api/orders')) {
+        postedBody = JSON.parse(opts.body);
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            order_id: 'TIW-TEST-99',
+            total: 163.31,
+            checkout_url: 'https://checkout.infinitepay.io/teste',
+          }),
+        };
+      }
+      return { ok: false, json: async () => null };
+    },
+  });
+  const { TiwCart } = ctx.windowObj;
+  TiwCart.addItem({ sku: 'maconheiro_pf_preto_g', name: 'Maconheiro', fit: 'Linha Clássica 30.1', size: 'G', qty: 1, price: 139 });
+
+  const noStreet = await TiwCart.submitOrder({
+    lgpdAccepted: true,
+    customer: { name: 'Roberto', cep: '37653000', address: 'Monte Verde - Camanducaia/MG' },
+  });
+  assert.equal(noStreet.ok, false);
+  assert.ok(noStreet.error.includes('rua'));
+  assert.equal(postedBody, null);
+
+  const noNumber = await TiwCart.submitOrder({
+    lgpdAccepted: true,
+    customer: { name: 'Roberto', cep: '37653000', street: 'Av. Monte Verde', number: '', neighborhood: 'Monte Verde', city: 'Camanducaia', uf: 'MG' },
+  });
+  assert.equal(noNumber.ok, false);
+
+  const ok = await TiwCart.submitOrder({
+    lgpdAccepted: true,
+    customer: {
+      name: 'Roberto Trindade',
+      cpf: '12345678900',
+      email: 'roberto@exemplo.com',
+      phone: '11999999999',
+      cep: '37653-000',
+      street: 'Av. Monte Verde',
+      number: '450',
+      complement: 'Casa 2',
+      neighborhood: 'Monte Verde',
+      city: 'Camanducaia',
+      uf: 'mg',
+    },
+  });
+  assert.equal(ok.ok, true);
+  assert.equal(postedBody.customer.street, 'Av. Monte Verde');
+  assert.equal(postedBody.customer.number, '450');
+  assert.equal(postedBody.customer.complement, 'Casa 2');
+  assert.equal(postedBody.customer.uf, 'MG');
+  assert.equal(postedBody.customer.address, 'Av. Monte Verde, 450 (Casa 2) - Monte Verde - Camanducaia/MG');
 });

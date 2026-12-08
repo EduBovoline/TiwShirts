@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiwShirts — Loja Atacado B2B (Acesso Restrito)</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070708;
+      --surface: #121215;
+      --surface-2: #18181c;
+      --surface-hover: #202026;
+      --border: rgba(255,255,255,0.09);
+      --border-strong: rgba(255,255,255,0.16);
+      --accent: #2D5A27;
+      --accent-hover: #387031;
+      --green: #4ade80;
+      --sand: #C5A880;
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --text: #F4F4F5;
+      --text-dim: #A1A1AA;
+      --text-muted: #71717A;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(7,7,8,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--green); box-shadow: 0 0 12px rgba(74,222,128,0.55); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.14s ease; white-space: nowrap; }
+    .btn:hover { background: var(--surface-hover); border-color: rgba(255,255,255,0.25); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: rgba(74,222,128,0.4); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-green { background: var(--green); border-color: var(--green); color: #05150a; font-weight: 800; }
+    .btn-sand { background: rgba(197,168,128,0.12); border-color: rgba(197,168,128,0.35); color: var(--sand); }
+    .btn-danger { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.3); color: var(--danger); }
+    .btn-sm { padding: 6px 11px; font-size: 11.5px; border-radius: 6px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 5px; font-family: var(--mono); }
+
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .dim { color: var(--text-dim); font-size: 12.5px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .b-ok { background: rgba(74,222,128,0.14); color: var(--green); border: 1px solid rgba(74,222,128,0.35); }
+    .b-warn { background: rgba(245,158,11,0.14); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
+    .b-muted { background: rgba(255,255,255,0.06); color: var(--text-dim); border: 1px solid rgba(255,255,255,0.14); }
+
+    .err-box { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: var(--danger); padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 14px; }
+    .ok-box { background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.35); color: var(--green); padding: 12px 14px; border-radius: 8px; font-size: 12.5px; margin-bottom: 14px; }
+
+    /* ================= GATE VIEW ================= */
+    .gate-wrap { max-width: 960px; margin: 0 auto; padding: 42px 20px 72px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: start; }
+    @media (max-width: 840px) { .gate-wrap { grid-template-columns: 1fr; padding-top: 24px; } }
+    .gate-pitch h1 { font-size: clamp(1.65rem, 3.2vw, 2.3rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+    .gate-pitch p { color: var(--text-dim); margin-top: 12px; font-size: 14.5px; }
+    .gate-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .gate-item { padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 12.5px; color: var(--text-dim); }
+    .gate-item strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    .gate-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+    .gate-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; margin-bottom: 18px; }
+    .gate-tab { padding: 9px 10px; border: none; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .gate-tab.active { background: var(--surface-2); color: #fff; border: 1px solid var(--border-strong); }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    .field label { font-family: var(--mono); font-size: 10.5px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.06em; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 13px; outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green); }
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .form-2 { grid-template-columns: 1fr; } }
+
+    /* ================= ADMIN STRIP & STICKY MOQ BAR ================= */
+    .admin-strip { background: linear-gradient(90deg, rgba(197,168,128,0.16), rgba(45,90,39,0.22)); border-bottom: 1px solid rgba(197,168,128,0.38); padding: 9px 24px; display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .moq-sticky { position: sticky; top: 57px; z-index: 35; background: rgba(14,14,17,0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-strong); padding: 12px 24px; }
+    .moq-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .moq-progress-wrap { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 6px; }
+    .moq-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .moq-fill { height: 100%; width: 0%; background: var(--warn); transition: width 0.2s ease, background 0.2s ease; }
+    .moq-fill.ok { background: var(--green); }
+    .moq-stats { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; }
+
+    /* ================= STORE CATALOG ================= */
+    .store-main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 80px; }
+    .toolbar { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-size: 12px; font-weight: 500; cursor: pointer; }
+    .pill.active { background: var(--surface-hover); border-color: var(--sand); color: #fff; }
+    .search-inp { min-width: 220px; flex: 1; max-width: 320px; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 12.5px; outline: none; }
+    .search-inp:focus { border-color: var(--sand); }
+
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+    @media (max-width: 440px) { .catalog-grid { grid-template-columns: 1fr; } }
+
+    .prod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .prod-media { position: relative; background: #0a0a0c; aspect-ratio: 4/3; border-bottom: 1px solid var(--border); overflow: hidden; }
+    .prod-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-cart-tag { position: absolute; top: 10px; right: 10px; background: rgba(7,7,8,0.88); border: 1px solid rgba(74,222,128,0.5); color: var(--green); font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; }
+    .prod-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .prod-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .prod-name { font-size: 16px; font-weight: 700; }
+    .prod-price-tag { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--green); text-align: right; }
+    .prod-price-tag small { display: block; font-size: 10px; color: var(--text-muted); font-weight: 500; }
+
+    .sel-label { font-family: var(--mono); font-size: 10px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; display: block; }
+    .opt-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .opt-btn { padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-dim); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .opt-btn.active { background: rgba(45,90,39,0.28); border-color: var(--green); color: #fff; }
+
+    .grade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 7px; }
+    .size-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; display: flex; flex-direction: column; gap: 5px; }
+    .size-box.picked { border-color: var(--green); }
+    .size-box-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .step-btn { width: 24px; height: 26px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer; }
+    .step-btn:hover { border-color: var(--sand); }
+    .step-inp { width: 42px; height: 26px; text-align: center; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); border-radius: 5px; font-family: var(--mono); font-size: 12px; font-weight: 700; }
+
+    .card-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* ================= DRAWER CART & CHECKOUT ================= */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 80; display: none; justify-content: flex-end; }
+    .overlay.open { display: flex; }
+    .drawer { width: 100%; max-width: 580px; height: 100vh; background: var(--surface); border-left: 1px solid var(--border-strong); display: flex; flex-direction: column; overflow: hidden; }
+    .drawer-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+    .drawer-foot { padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface-2); }
+
+    .sec-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .sec-title { font-family: var(--mono); font-size: 11px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .cart-row:last-child { border-bottom: none; }
+    .ship-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg); cursor: pointer; margin-top: 7px; }
+    .ship-opt.selected { border-color: var(--green); background: rgba(74,222,128,0.08); }
+    .kv { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12.5px; }
+
+    .toast-stack { position: fixed; bottom: 20px; right: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 8px; font-size: 12.5px; box-shadow: 0 12px 28px rgba(0,0,0,0.55); }
+    .toast.err { border-left-color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="/atacado" class="brand-mark"><span class="brand-dot"></span> TIWSHIRTS · LOJA ATACADO B2B (ACESSO RESTRITO)</a>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-actions">
+      <a href="/atacado" class="btn btn-sm">Portal Atacado</a>
+      <a href="/" class="btn btn-sm">Loja D2C ↗</a>
+    </div>
+  </header>
+
+  <div id="b2b-admin-strip" class="admin-strip">
+    <div class="mono" style="font-size:11.5px;color:var(--sand);">👁 MODO ADMIN · Visualizando Loja Restrita Atacado B2B</div>
+    <a href="/admin?view=b2b" class="btn btn-sm btn-sand">← Voltar ao /admin</a>
+  </div>
+
+  <!-- ================= ACCESS GATE VIEW ================= -->
+  <div id="b2b-gate-view" style="display:none;">
+    <main class="gate-wrap">
+      <div class="gate-pitch">
+        <span class="badge b-ok" style="margin-bottom:12px;">Área Exclusiva p/ Lojistas Credenciados</span>
+        <h1>Monte sua grade completa no atacado e feche direto no sistema.</h1>
+        <p>Escolha estampas, modelagens (Clássica 30.1, OverHeavy 220g e OverLight G1–G3), cores e grade de tamanhos com tabela lojista e cálculo de frete em tempo real.</p>
+        <div class="gate-list">
+          <div class="gate-item">
+            <strong>Tabela Atacado Oficial (Pote Hermético incluso)</strong>
+            Clássica 30.1: <strong>R$ 69,00</strong> (revenda R$ 139) · OverHeavy 220g e OverLight G1–G3: <strong>R$ 89,00</strong> (revenda R$ 179).
+          </div>
+          <div class="gate-item">
+            <strong>Regra da Caixa: Múltiplos de 12 peças</strong>
+            Pedido mínimo de 12 unidades e reposições em múltiplos de 12 (12, 24, 36...) com grade 100% livre.
+          </div>
+          <div class="gate-item">
+            <strong>Produção &amp; NF-e</strong>
+            7 a 12 dias úteis saindo de Sorocaba/SP (peças em pronta-entrega saem antes), com Nota Fiscal Eletrônica e checkout via InfinitePay.
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-card">
+        <div class="gate-tabs">
+          <button type="button" class="gate-tab active" id="gtab-buyer" onclick="switchGateTab('buyer')">🔑 Acesso do Lojista</button>
+          <button type="button" class="gate-tab" id="gtab-admin" onclick="switchGateTab('admin')">🛡 Acesso Admin / Equipe</button>
+        </div>
+
+        <div id="gate-err" class="err-box" style="display:none;"></div>
+
+        <form id="form-buyer-gate" onsubmit="handleBuyerLogin(event)">
+          <div class="field">
+            <label for="gate-protocol">Protocolo B2B *</label>
+            <input id="gate-protocol" type="text" required placeholder="Ex: B2B-TEST-001" style="text-transform:uppercase;font-family:var(--mono);font-weight:700;" />
+          </div>
+          <div class="field">
+            <label for="gate-code">Chave de Acesso *</label>
+            <input id="gate-code" type="text" required placeholder="Ex: TIW-XXXX" style="font-family:var(--mono);font-weight:700;" />
+          </div>
+          <button type="submit" class="btn btn-green" style="width:100%;padding:12px;" id="gate-buyer-btn">Entrar na Loja Atacado →</button>
+          <div class="muted" style="margin-top:14px;text-align:center;">
+            Ainda não é lojista credenciado? <a href="/atacado" style="color:var(--sand);text-decoration:underline;">Solicite aprovação em /atacado →</a>
+          </div>
+        </form>
+
+        <form id="form-admin-gate" style="display:none;" onsubmit="handleAdminGateLogin(event)">
+          <div class="field">
+            <label for="ga-email">E-mail da Equipe / Admin *</label>
+            <input id="ga-email" type="email" required placeholder="admin@tiwshirts.space" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="ga-pass">Senha *</label>
+            <input id="ga-pass" type="password" required placeholder="Digite sua senha" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;" id="gate-admin-btn">Entrar em Modo Admin →</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= AUTHENTICATED B2B STORE VIEW ================= -->
+  <div id="b2b-store-view" style="display:none;">
+    <div id="b2b-moq-bar" class="moq-sticky">
+      <div class="moq-inner">
+        <div class="moq-progress-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span id="moq-status-pill" class="badge b-warn">0 peças · Faltam 12 pç p/ fechar 12</span>
+            <span class="muted mono" id="moq-box-info">1 caixa = 12 Potes Herméticos</span>
+          </div>
+          <div class="moq-track"><div id="moq-fill" class="moq-fill"></div></div>
+        </div>
+        <div class="moq-stats">
+          <div><span class="muted">Atacado:</span> <strong id="moq-b2b" style="color:var(--green);">R$ 0,00</strong></div>
+          <div><span class="muted">Revenda:</span> <strong id="moq-d2c">R$ 0,00</strong></div>
+          <div><span class="muted">Diferença:</span> <strong id="moq-diff" style="color:var(--sand);">R$ 0,00</strong></div>
+        </div>
+        <button type="button" class="btn btn-green btn-sm" onclick="openB2BCartDrawer()">Ver Carrinho &amp; Frete →</button>
+      </div>
+    </div>
+
+    <main class="store-main">
+      <div class="toolbar">
+        <div class="pill-group" id="b2b-line-pills">
+          <button type="button" class="pill active" data-line="all" onclick="setStoreLineFilter('all')">Todas as Linhas</button>
+          <button type="button" class="pill" data-line="pf" onclick="setStoreLineFilter('pf')">Clássica 30.1 (R$ 69)</button>
+          <button type="button" class="pill" data-line="casca" onclick="setStoreLineFilter('casca')">OverHeavy 220g (R$ 89)</button>
+          <button type="button" class="pill" data-line="espacoso" onclick="setStoreLineFilter('espacoso')">OverLight G1–G3 (R$ 89)</button>
+        </div>
+        <input id="b2b-cat-search" class="search-inp" type="text" placeholder="Buscar estampa ou cor..." oninput="renderStoreCatalog()" />
+      </div>
+
+      <div style="margin-bottom:18px;padding:11px 14px;background:rgba(197,168,128,0.08);border:1px solid rgba(197,168,128,0.28);border-radius:8px;font-size:12.5px;color:var(--text-dim);">
+        <strong style="color:var(--sand);">Grade 100% livre:</strong> misture estampas, modelos, cores e tamanhos em múltiplos de 12 peças. Todas as peças vão vedadas no Pote Hermético Oficial.
+      </div>
+
+      <div id="b2b-catalog-grid" class="catalog-grid">
+        <div class="muted">Carregando catálogo B2B...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= B2B CART & CHECKOUT DRAWER ================= -->
+  <div id="b2b-cart-drawer" class="overlay" onclick="if(event.target===this) closeB2BCartDrawer()">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="mono" style="font-size:15px;font-weight:800;color:var(--sand);">📦 Caixa Atacado B2B</div>
+          <div class="muted" id="drawer-moq-sub">Feche múltiplos exatos de 12 peças para liberar o checkout</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeB2BCartDrawer()">✕</button>
+      </div>
+
+      <div class="drawer-body" id="b2b-drawer-body">
+        <div id="b2b-order-success" style="display:none;"></div>
+
+        <div id="b2b-drawer-flow">
+          <div id="drawer-moq-alert" class="err-box" style="display:none;"></div>
+
+          <div class="sec-box">
+            <div class="sec-title">
+              <span>1. Itens na Caixa</span>
+              <button type="button" class="btn btn-xs btn-danger" onclick="clearB2BCart()">Limpar Caixa</button>
+            </div>
+            <div id="b2b-cart-items-wrap"></div>
+          </div>
+
+          <div class="sec-box" style="margin-top:14px;">
+            <div class="sec-title">
+              <span>2. Frete da Caixa (Melhor Envio)</span>
+              <span class="muted" id="b2b-box-weight">0,00 kg</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input id="b2b-chk-cep" type="text" placeholder="CEP da loja (8 dígitos)" style="flex:1;background:var(--bg);border:1px solid var(--border-strong);color:var(--text);padding:9px 11px;border-radius:7px;font-family:var(--mono);font-size:12.5px;" />
+              <button type="button" class="btn btn-sand btn-sm" id="b2b-quote-btn" onclick="quoteB2BCartShipping()">Calcular Frete</button>
+            </div>
+            <div id="b2b-shipping-options"></div>
+          </div>
+
+          <form id="b2b-checkout-form" onsubmit="submitB2BOrder(event)" style="margin-top:14px;">
+            <div class="sec-box">
+              <div class="sec-title"><span>3. Dados da Loja (NF-e) &amp; Entrega</span></div>
+              <div class="form-2">
+                <div class="field"><label for="chk-store">Loja / Razão Social *</label><input id="chk-store" required /></div>
+                <div class="field"><label for="chk-doc">CNPJ ou CPF (NF-e) *</label><input id="chk-doc" required placeholder="00.000.000/0001-00" /></div>
+              </div>
+              <div class="form-2">
+                <div class="field"><label for="chk-name">Responsável *</label><input id="chk-name" required /></div>
+                <div class="field"><label for="chk-phone">WhatsApp *</label><input id="chk-phone" type="tel" required /></div>
+              </div>
+              <div class="field"><label for="chk-email">E-mail p/ NF-e e Rastreio *</label><input id="chk-email" type="email" required /></div>
+              <div style="display:grid;grid-template-columns:1fr 120px;gap:10px;">
+                <div class="field"><label for="chk-street">Rua / Avenida / Estrada *</label><input id="chk-street" required autocomplete="address-line1" placeholder="Ex: Av. Paulista" /></div>
+                <div class="field"><label for="chk-number">Número (ou S/N) *</label><input id="chk-number" required placeholder="Nº *" /></div>
+              </div>
+              <div class="form-2">
+                <div class="field"><label for="chk-complement">Complemento (opcional)</label><input id="chk-complement" autocomplete="address-line2" placeholder="Sala, loja, galpão..." /></div>
+                <div class="field"><label for="chk-neighborhood">Bairro *</label><input id="chk-neighborhood" required placeholder="Bairro *" /></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 84px;gap:10px;">
+                <div class="field"><label for="chk-city">Cidade *</label><input id="chk-city" required autocomplete="address-level2" placeholder="Cidade *" /></div>
+                <div class="field"><label for="chk-uf">UF *</label><input id="chk-uf" required maxlength="2" autocomplete="address-level1" placeholder="UF" style="text-transform:uppercase;" /></div>
+              </div>
+              <div class="field" style="margin-bottom:8px;"><label for="chk-notes">Observações (opcional)</label><input id="chk-notes" placeholder="Ex: Horário de recebimento, inscrição estadual..." /></div>
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--text-dim);cursor:pointer;">
+                <input id="b2b-chk-lgpd" type="checkbox" required style="margin-top:2px;accent-color:#4ade80;" />
+                <span>Concordo com as condições B2B (múltiplos de 12, 7–12 dias úteis de produção, NF-e) e a <a href="/politicas" target="_blank" style="color:var(--sand);text-decoration:underline;">Política de Privacidade (LGPD)</a>.</span>
+              </label>
+            </div>
+
+            <div class="sec-box" style="margin-top:14px;">
+              <div class="kv"><span>Mercadoria (<span id="sum-qty">0</span> peças · <span id="sum-boxes">0</span> cx)</span><strong class="mono" id="sum-sub">R$ 0,00</strong></div>
+              <div class="kv"><span>Frete selecionado</span><strong class="mono" id="sum-ship">Calcule acima</strong></div>
+              <div class="kv" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;font-size:15px;">
+                <strong>Total Atacado</strong>
+                <strong class="mono" style="color:var(--green);" id="sum-total">R$ 0,00</strong>
+              </div>
+              <div class="muted" style="margin-top:4px;">Revenda sugerida: <span id="sum-d2c">R$ 0,00</span> · Diferença bruta: <strong style="color:var(--sand);" id="sum-diff">R$ 0,00</strong></div>
+            </div>
+
+            <div id="b2b-chk-err" class="err-box" style="display:none;margin-top:12px;"></div>
+
+            <button type="submit" id="b2b-checkout-btn" class="btn btn-green" style="width:100%;padding:13px;margin-top:14px;" disabled>
+              Fechar Pedido Atacado →
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://msschydwkaektxjlbmjc.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_oes4HCZimIPiK91wp3grLw_xT5gJJdz';
+    const B2B_SESSION_KEY = 'tiw_b2b_session';
+    const B2B_CART_KEY = 'tiw_b2b_cart';
+    const WHOLESALE_PRICES = { pf: 69, casca: 89, espacoso: 89 };
+    const RETAIL_PRICES = { pf: 139, casca: 179, espacoso: 179 };
+
+    const COLOR_IMAGE_MAP = {
+      'maconheiro': '/assets/maconheiro-1.jpeg',
+      'legaliza': '/assets/legaliza-1.jpeg',
+      'justdoobit:preto': '/assets/justdoobit-black-1.jpeg',
+      'justdoobit:branco': '/assets/justdoobit-white-1.jpeg',
+      'justdoobit:offwhite': '/assets/justdoobit-white-1.jpeg',
+      'salvavidas:preto': '/assets/maconhasalvavidas-black-1.jpeg',
+      'salvavidas:branco': '/assets/maconhasalvavidas-1.jpeg',
+      'salvavidas:offwhite': '/assets/maconhasalvavidas-1.jpeg',
+      'tricomas:preto': '/assets/tricomas-purple-1.jpeg',
+      'tricomas:azul-marinho': '/assets/tricomas-sourdiesel-1.jpeg',
+      'tricomas:offwhite': '/assets/tricomas-ogkush-1.jpeg',
+      'sugiro': '/assets/sugiromaconha-1.jpeg',
+      'medicina': '/assets/medicinaancestral-1.jpeg',
+    };
+
+    let b2bAuth = null; // { mode: 'admin'|'lojista', protocol, accessCode, token, buyer }
+    let catalogProducts = [];
+    let storeLineFilter = 'all';
+    let cardSelections = {}; // { [productId]: { lineId, colorId, picks: { [size]: qty } } }
+    let b2bCart = []; // [{ sku, product_id, name, line_id, line_name, color_id, color_name, size, qty, wholesale_price, retail_price }]
+    let shippingOptions = [];
+    let selectedShipping = null;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function escAttr(s) {
+      return String(s == null ? '' : s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function fmtMoney(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
+    function toast(msg, isErr) {
+      const s = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isErr ? ' err' : '');
+      el.textContent = msg;
+      s.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2900);
+    }
+
+    function getProductImage(prodId, colorId) {
+      return COLOR_IMAGE_MAP[`${prodId}:${colorId}`] || COLOR_IMAGE_MAP[prodId] || '/assets/capa-hero.webp';
+    }
+
+    function switchGateTab(tab) {
+      document.getElementById('gtab-buyer').classList.toggle('active', tab === 'buyer');
+      document.getElementById('gtab-admin').classList.toggle('active', tab === 'admin');
+      document.getElementById('form-buyer-gate').style.display = tab === 'buyer' ? 'block' : 'none';
+      document.getElementById('form-admin-gate').style.display = tab === 'admin' ? 'block' : 'none';
+      document.getElementById('gate-err').style.display = 'none';
+    }
+
+    function saveCart() {
+      try { localStorage.setItem(B2B_CART_KEY, JSON.stringify(b2bCart)); } catch {}
+    }
+
+    function loadSavedCart() {
+      try {
+        const raw = localStorage.getItem(B2B_CART_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) b2bCart = parsed;
+        }
+      } catch { b2bCart = []; }
+    }
+
+    function getCartStats() {
+      let totalQty = 0;
+      let totalB2B = 0;
+      let totalD2C = 0;
+      for (const it of b2bCart) {
+        const q = Math.max(0, Number(it.qty || 0));
+        totalQty += q;
+        totalB2B += q * (WHOLESALE_PRICES[it.line_id] || 69);
+        totalD2C += q * (RETAIL_PRICES[it.line_id] || 139);
+      }
+      const isValidMoq = totalQty >= 12 && totalQty % 12 === 0;
+      const nextMultiple = Math.max(12, Math.ceil(Math.max(1, totalQty) / 12) * 12);
+      const missing = isValidMoq ? 0 : (totalQty === 0 ? 12 : nextMultiple - totalQty);
+      return { totalQty, totalB2B, totalD2C, diff: totalD2C - totalB2B, isValidMoq, nextMultiple, missing };
+    }
+
+    function updateMoqUI() {
+      const st = getCartStats();
+      const fill = document.getElementById('moq-fill');
+      const pill = document.getElementById('moq-status-pill');
+      const boxInfo = document.getElementById('moq-box-info');
+      const pct = st.totalQty === 0 ? 0 : (st.isValidMoq ? 100 : Math.min(96, Math.round(((st.totalQty % 12) / 12) * 100)));
+
+      if (fill) {
+        fill.style.width = pct + '%';
+        fill.classList.toggle('ok', st.isValidMoq);
+      }
+      if (pill) {
+        pill.className = 'badge ' + (st.isValidMoq ? 'b-ok' : 'b-warn');
+        pill.textContent = st.isValidMoq
+          ? `✓ ${st.totalQty} peças (${st.totalQty / 12} caixa(s)) · Múltiplo de 12 OK`
+          : `${st.totalQty} peças · Faltam ${st.missing} pç para fechar ${st.nextMultiple}`;
+      }
+      if (boxInfo) {
+        boxInfo.textContent = st.isValidMoq
+          ? `${st.totalQty / 12} caixa(s) de Potes Herméticos`
+          : '1 caixa = 12 Potes Herméticos';
+      }
+      const elB = document.getElementById('moq-b2b');
+      const elD = document.getElementById('moq-d2c');
+      const elDiff = document.getElementById('moq-diff');
+      if (elB) elB.textContent = fmtMoney(st.totalB2B);
+      if (elD) elD.textContent = fmtMoney(st.totalD2C);
+      if (elDiff) elDiff.textContent = fmtMoney(st.diff);
+
+      const cartBtn = document.getElementById('b2b-open-cart-btn');
+      if (cartBtn) {
+        cartBtn.textContent = `📦 Caixa: ${st.totalQty} pç · ${fmtMoney(st.totalB2B)}`;
+      }
+    }
+
+    async function checkExistingSession() {
+      const qp = new URLSearchParams(window.location.search || '');
+      const urlProto = (qp.get('protocolo') || '').trim().toUpperCase();
+      const urlKey = (qp.get('chave') || '').trim();
+
+      if (urlProto && urlKey) {
+        try {
+          const r = await fetch(`/api/b2b?scope=session&protocol=${encodeURIComponent(urlProto)}&access_code=${encodeURIComponent(urlKey)}`);
+          const d = await r.json();
+          if (r.ok && d.authorized) {
+            b2bAuth = { mode: 'lojista', protocol: urlProto, accessCode: urlKey, buyer: d.buyer };
+            localStorage.setItem(B2B_SESSION_KEY, JSON.stringify({ protocol: urlProto, accessCode: urlKey }));
+            history.replaceState(null, '', window.location.pathname);
+            return true;
+          }
+        } catch {}
+      }
+
+      // Check Admin session
+      try {
+        const rawAdmin = sessionStorage.getItem('tiw_admin_session') || localStorage.getItem('tiw_auth_session');
+        if (rawAdmin) {
+          const parsed = JSON.parse(rawAdmin);
+          if (parsed && parsed.access_token) {
+            const r = await fetch('/api/b2b?scope=session', {
+              headers: { Authorization: 'Bearer ' + parsed.access_token },
+            });
+            const d = await r.json();
+            if (r.ok && d.authorized) {
+              b2bAuth = { mode: 'admin', protocol: d.buyer.protocol, token: parsed.access_token, buyer: d.buyer };
+              return true;
+            }
+          }
+        }
+      } catch {}
+
+      // Check Buyer session
+      try {
+        const rawBuyer = localStorage.getItem(B2B_SESSION_KEY);
+        if (rawBuyer) {
+          const p = JSON.parse(rawBuyer);
+          if (p && p.protocol && p.accessCode) {
+            const r = await fetch(`/api/b2b?scope=session&protocol=${encodeURIComponent(p.protocol)}&access_code=${encodeURIComponent(p.accessCode)}`);
+            const d = await r.json();
+            if (r.ok && d.authorized) {
+              b2bAuth = { mode: 'lojista', protocol: p.protocol, accessCode: p.accessCode, buyer: d.buyer };
+              return true;
+            }
+          }
+        }
+      } catch {}
+      return false;
+    }
+
+    async function handleBuyerLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('gate-err');
+      errEl.style.display = 'none';
+      const protocol = document.getElementById('gate-protocol').value.trim().toUpperCase();
+      const accessCode = document.getElementById('gate-code').value.trim();
+      const btn = document.getElementById('gate-buyer-btn');
+      btn.disabled = true; btn.textContent = 'Validando acesso...';
+      try {
+        const r = await fetch('/api/b2b', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify_access', protocol, access_code: accessCode }),
+        });
+        const d = await r.json();
+        if (!r.ok || !d.authorized) {
+          errEl.textContent = (d && d.error) || 'Credenciais inválidas ou cadastro ainda não aprovado.';
+          errEl.style.display = 'block';
+          return;
+        }
+        b2bAuth = { mode: 'lojista', protocol, accessCode, buyer: d.buyer };
+        localStorage.setItem(B2B_SESSION_KEY, JSON.stringify({ protocol, accessCode }));
+        await enterStore();
+      } catch (err) {
+        errEl.textContent = 'Erro de conexão: ' + err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar na Loja Atacado →';
+      }
+    }
+
+    async function handleAdminGateLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('gate-err');
+      errEl.style.display = 'none';
+      const email = document.getElementById('ga-email').value.trim();
+      const password = document.getElementById('ga-pass').value;
+      const btn = document.getElementById('gate-admin-btn');
+      btn.disabled = true; btn.textContent = 'Autenticando...';
+      try {
+        const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data || !data.access_token) {
+          errEl.textContent = 'E-mail ou senha inválidos.';
+          errEl.style.display = 'block';
+          return;
+        }
+        const sess = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Date.now() + (data.expires_in || 3600) * 1000,
+          email: (data.user && data.user.email) || email,
+        };
+        const chk = await fetch('/api/b2b?scope=session', {
+          headers: { Authorization: 'Bearer ' + sess.access_token },
+        });
+        const chkData = await chk.json();
+        if (!chk.ok || !chkData.authorized) {
+          errEl.textContent = 'Esta conta não tem permissão de Admin / Gestor da Loja.';
+          errEl.style.display = 'block';
+          return;
+        }
+        sessionStorage.setItem('tiw_admin_session', JSON.stringify(sess));
+        localStorage.setItem('tiw_auth_session', JSON.stringify(sess));
+        b2bAuth = { mode: 'admin', protocol: chkData.buyer.protocol, token: sess.access_token, buyer: chkData.buyer };
+        await enterStore();
+      } catch (err) {
+        errEl.textContent = 'Erro de conexão: ' + err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar em Modo Admin →';
+      }
+    }
+
+    function logoutB2B() {
+      localStorage.removeItem(B2B_SESSION_KEY);
+      b2bAuth = null;
+      location.reload();
+    }
+
+    async function enterStore() {
+      document.getElementById('b2b-gate-view').style.display = 'none';
+      document.getElementById('b2b-store-view').style.display = 'block';
+      document.getElementById('b2b-admin-strip').style.display = b2bAuth.mode === 'admin' ? 'flex' : 'none';
+
+      const buyer = b2bAuth.buyer || {};
+      document.getElementById('topbar-actions').innerHTML = `
+        <span class="badge b-muted">${esc(buyer.loja || 'Lojista')} · ${esc(b2bAuth.protocol)}</span>
+        <button type="button" id="b2b-open-cart-btn" class="btn btn-green btn-sm" onclick="openB2BCartDrawer()">📦 Caixa: 0 pç · R$ 0,00</button>
+        <button type="button" class="btn btn-sm" onclick="logoutB2B()">Sair</button>
+      `;
+
+      // Pre-fill checkout fields
+      document.getElementById('chk-store').value = buyer.loja || '';
+      document.getElementById('chk-name').value = buyer.nome || '';
+      document.getElementById('chk-phone').value = buyer.zap || '';
+      document.getElementById('chk-email').value = buyer.email || '';
+
+      loadSavedCart();
+      updateMoqUI();
+
+      try {
+        const res = await fetch('/api/catalog');
+        const data = await res.json();
+        catalogProducts = (data && data.products) || [];
+      } catch {
+        catalogProducts = [];
+      }
+      initCardSelections();
+      renderStoreCatalog();
+    }
+
+    function initCardSelections() {
+      catalogProducts.forEach((p) => {
+        if (!cardSelections[p.id] && p.options && p.options.length > 0) {
+          const first = p.options[0];
+          cardSelections[p.id] = { lineId: first.line_id, colorId: first.color_id, picks: {} };
+        }
+      });
+    }
+
+    function setStoreLineFilter(line) {
+      storeLineFilter = line;
+      document.querySelectorAll('#b2b-line-pills .pill').forEach((b) => b.classList.toggle('active', b.dataset.line === line));
+      renderStoreCatalog();
+    }
+
+    function selectCardLine(prodId, lineId) {
+      const prod = catalogProducts.find((p) => p.id === prodId);
+      if (!prod) return;
+      const lineOpts = (prod.options || []).filter((o) => o.line_id === lineId);
+      if (!lineOpts.length) return;
+      const prev = cardSelections[prodId] || {};
+      const sameColor = lineOpts.find((o) => o.color_id === prev.colorId);
+      cardSelections[prodId] = {
+        lineId,
+        colorId: sameColor ? sameColor.color_id : lineOpts[0].color_id,
+        picks: {},
+      };
+      renderStoreCatalog();
+    }
+
+    function selectCardColor(prodId, colorId) {
+      const sel = cardSelections[prodId];
+      if (!sel) return;
+      sel.colorId = colorId;
+      sel.picks = {};
+      renderStoreCatalog();
+    }
+
+    function stepCardPick(prodId, size, delta) {
+      const sel = cardSelections[prodId];
+      if (!sel) return;
+      const cur = Math.max(0, Number(sel.picks[size] || 0));
+      sel.picks[size] = Math.max(0, cur + delta);
+      renderStoreCatalog();
+    }
+
+    function setCardPick(prodId, size, rawVal) {
+      const sel = cardSelections[prodId];
+      if (!sel) return;
+      sel.picks[size] = Math.max(0, Math.floor(Number(rawVal || 0)));
+      renderStoreCatalog();
+    }
+
+    function addCardPicksToCart(prodId) {
+      const prod = catalogProducts.find((p) => p.id === prodId);
+      const sel = cardSelections[prodId];
+      if (!prod || !sel) return;
+      const opt = (prod.options || []).find((o) => o.line_id === sel.lineId && o.color_id === sel.colorId);
+      if (!opt) return;
+
+      let added = 0;
+      (opt.sizes || []).forEach((sz) => {
+        const q = Math.max(0, Number(sel.picks[sz.size] || 0));
+        if (q <= 0) return;
+        added += q;
+        const existing = b2bCart.find((it) => it.sku === sz.sku);
+        if (existing) {
+          existing.qty += q;
+        } else {
+          b2bCart.push({
+            sku: sz.sku,
+            product_id: prod.id,
+            name: prod.name,
+            line_id: opt.line_id,
+            line_name: opt.line_name,
+            color_id: opt.color_id,
+            color_name: opt.color_name + (opt.label ? ' (' + opt.label + ')' : ''),
+            size: sz.size,
+            qty: q,
+            wholesale_price: WHOLESALE_PRICES[opt.line_id] || 69,
+            retail_price: RETAIL_PRICES[opt.line_id] || 139,
+          });
+        }
+      });
+
+      if (added === 0) {
+        toast('Selecione a quantidade de pelo menos 1 tamanho acima.', true);
+        return;
+      }
+
+      sel.picks = {};
+      saveCart();
+      shippingOptions = [];
+      selectedShipping = null;
+      updateMoqUI();
+      renderStoreCatalog();
+      toast(`+${added} peça(s) de ${prod.name} adicionadas à caixa!`);
+    }
+
+    function renderStoreCatalog() {
+      const grid = document.getElementById('b2b-catalog-grid');
+      if (!grid) return;
+      const q = (document.getElementById('b2b-cat-search')?.value || '').trim().toLowerCase();
+
+      const cards = catalogProducts.map((p) => {
+        const validOptions = (p.options || []).filter((o) => storeLineFilter === 'all' || o.line_id === storeLineFilter);
+        if (!validOptions.length) return '';
+        if (q) {
+          const hay = [p.name, ...validOptions.map((o) => `${o.line_name} ${o.color_name} ${o.label || ''}`)].join(' ').toLowerCase();
+          if (!hay.includes(q)) return '';
+        }
+
+        let sel = cardSelections[p.id];
+        if (!sel || !validOptions.some((o) => o.line_id === sel.lineId && o.color_id === sel.colorId)) {
+          sel = { lineId: validOptions[0].line_id, colorId: validOptions[0].color_id, picks: {} };
+          cardSelections[p.id] = sel;
+        }
+
+        const uniqueLines = [];
+        const seenLineIds = new Set();
+        validOptions.forEach((o) => {
+          if (!seenLineIds.has(o.line_id)) {
+            seenLineIds.add(o.line_id);
+            uniqueLines.push({ id: o.line_id, name: o.line_name });
+          }
+        });
+
+        const colorsForLine = validOptions.filter((o) => o.line_id === sel.lineId);
+        const activeOpt = colorsForLine.find((o) => o.color_id === sel.colorId) || colorsForLine[0];
+        const wholesalePrice = WHOLESALE_PRICES[activeOpt.line_id] || 69;
+        const retailPrice = RETAIL_PRICES[activeOpt.line_id] || 139;
+        const img = getProductImage(p.id, activeOpt.color_id);
+
+        const inCartCount = b2bCart
+          .filter((it) => it.product_id === p.id)
+          .reduce((s, it) => s + Number(it.qty || 0), 0);
+
+        let pickedCount = 0;
+        const sizesHtml = (activeOpt.sizes || []).map((sz) => {
+          const pq = Math.max(0, Number(sel.picks[sz.size] || 0));
+          pickedCount += pq;
+          const statusMini = sz.finished_qty > 0
+            ? `<span style="color:var(--green);font-size:9.5px;">● 24h (${sz.finished_qty})</span>`
+            : `<span style="color:var(--text-muted);font-size:9.5px;">● 7-12d</span>`;
+          return `<div class="size-box ${pq > 0 ? 'picked' : ''}">
+            <div class="size-box-top">
+              <span>${esc(sz.size)}</span>
+              ${statusMini}
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepCardPick('${escAttr(p.id)}','${escAttr(sz.size)}',-1)">−</button>
+              <input type="number" min="0" class="step-inp" value="${pq}" onchange="setCardPick('${escAttr(p.id)}','${escAttr(sz.size)}',this.value)" />
+              <button type="button" class="step-btn" onclick="stepCardPick('${escAttr(p.id)}','${escAttr(sz.size)}',1)">+</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        return `<article class="prod-card">
+          <div class="prod-media">
+            <img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" />
+            ${inCartCount > 0 ? `<div class="prod-cart-tag">${inCartCount} pç na caixa</div>` : ''}
+          </div>
+          <div class="prod-body">
+            <div class="prod-title-row">
+              <div class="prod-name">${esc(p.name)}</div>
+              <div class="prod-price-tag">${fmtMoney(wholesalePrice)}<small>Revenda ${fmtMoney(retailPrice)}</small></div>
+            </div>
+
+            <div>
+              <span class="sel-label">1. Modelo / Linha</span>
+              <div class="opt-pills">
+                ${uniqueLines.map((l) => `<button type="button" class="opt-btn ${l.id === activeOpt.line_id ? 'active' : ''}" onclick="selectCardLine('${escAttr(p.id)}','${escAttr(l.id)}')">${esc(l.name.replace('Linha ', ''))}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <span class="sel-label">2. Cor disponível neste modelo</span>
+              <div class="opt-pills">
+                ${colorsForLine.map((c) => `<button type="button" class="opt-btn ${c.color_id === activeOpt.color_id ? 'active' : ''}" onclick="selectCardColor('${escAttr(p.id)}','${escAttr(c.color_id)}')">${esc(c.color_name)}${c.label ? ' · ' + esc(c.label) : ''}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <span class="sel-label">3. Grade de Tamanhos</span>
+              <div class="grade-grid">${sizesHtml}</div>
+            </div>
+
+            <div class="card-foot">
+              <div class="mono" style="font-size:11.5px;color:var(--text-dim);">
+                Selecionadas: <strong style="color:var(--text);">${pickedCount} pç</strong> (${fmtMoney(pickedCount * wholesalePrice)})
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addCardPicksToCart('${escAttr(p.id)}')">+ Adicionar Grade à Caixa</button>
+            </div>
+          </div>
+        </article>`;
+      }).filter(Boolean);
+
+      grid.innerHTML = cards.length
+        ? cards.join('')
+        : '<div class="muted">Nenhuma estampa encontrada para este filtro.</div>';
+    }
+
+    function openB2BCartDrawer() {
+      document.getElementById('b2b-order-success').style.display = 'none';
+      document.getElementById('b2b-drawer-flow').style.display = 'block';
+      renderB2BCartDrawer();
+      document.getElementById('b2b-cart-drawer').classList.add('open');
+    }
+
+    function closeB2BCartDrawer() {
+      document.getElementById('b2b-cart-drawer').classList.remove('open');
+    }
+
+    function stepCartItem(sku, delta) {
+      const idx = b2bCart.findIndex((i) => i.sku === sku);
+      if (idx === -1) return;
+      b2bCart[idx].qty = Math.max(0, Number(b2bCart[idx].qty || 0) + delta);
+      if (b2bCart[idx].qty === 0) b2bCart.splice(idx, 1);
+      saveCart();
+      shippingOptions = [];
+      selectedShipping = null;
+      updateMoqUI();
+      renderStoreCatalog();
+      renderB2BCartDrawer();
+    }
+
+    function removeCartItem(sku) {
+      b2bCart = b2bCart.filter((i) => i.sku !== sku);
+      saveCart();
+      shippingOptions = [];
+      selectedShipping = null;
+      updateMoqUI();
+      renderStoreCatalog();
+      renderB2BCartDrawer();
+    }
+
+    function clearB2BCart() {
+      b2bCart = [];
+      shippingOptions = [];
+      selectedShipping = null;
+      saveCart();
+      updateMoqUI();
+      renderStoreCatalog();
+      renderB2BCartDrawer();
+    }
+
+    function selectShippingOption(serviceId) {
+      selectedShipping = shippingOptions.find((o) => Number(o.service_id) === Number(serviceId)) || null;
+      renderB2BCartDrawer();
+    }
+
+    function renderB2BCartDrawer() {
+      const st = getCartStats();
+      const wrap = document.getElementById('b2b-cart-items-wrap');
+      const alertEl = document.getElementById('drawer-moq-alert');
+      const subEl = document.getElementById('drawer-moq-sub');
+      const weightEl = document.getElementById('b2b-box-weight');
+      const chkBtn = document.getElementById('b2b-checkout-btn');
+
+      if (subEl) {
+        subEl.textContent = st.isValidMoq
+          ? `✓ ${st.totalQty} peças (${st.totalQty / 12} caixa(s)) prontas para fechar`
+          : `Faltam ${st.missing} peça(s) para fechar múltiplo de ${st.nextMultiple}`;
+      }
+      if (weightEl) weightEl.textContent = `${(st.totalQty * 0.45).toFixed(2)} kg · ${st.totalQty} potes`;
+
+      if (!b2bCart.length) {
+        wrap.innerHTML = '<div class="muted" style="padding:10px 0;">Sua caixa está vazia. Adicione peças no catálogo ao lado.</div>';
+      } else {
+        wrap.innerHTML = b2bCart.map((it) => {
+          const unit = WHOLESALE_PRICES[it.line_id] || 69;
+          return `<div class="cart-row">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:13px;">${esc(it.name)} · ${esc(it.size)}</div>
+              <div class="muted">${esc(it.line_name.replace('Linha ', ''))} · ${esc(it.color_name)} · ${fmtMoney(unit)}/un</div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepCartItem('${escAttr(it.sku)}',-1)">−</button>
+              <span class="mono" style="min-width:26px;text-align:center;font-weight:700;">${it.qty}</span>
+              <button type="button" class="step-btn" onclick="stepCartItem('${escAttr(it.sku)}',1)">+</button>
+            </div>
+            <div class="mono" style="font-weight:700;min-width:74px;text-align:right;">${fmtMoney(unit * it.qty)}</div>
+            <button type="button" class="btn btn-xs btn-danger" onclick="removeCartItem('${escAttr(it.sku)}')">✕</button>
+          </div>`;
+        }).join('');
+      }
+
+      if (!st.isValidMoq) {
+        alertEl.style.display = 'block';
+        alertEl.textContent = st.totalQty === 0
+          ? 'Adicione pelo menos 12 peças para fechar seu pedido atacado.'
+          : `Regra do atacado B2B: faltam ${st.missing} peça(s) para completar ${st.nextMultiple} peças (múltiplo exato de 12).`;
+      } else {
+        alertEl.style.display = 'none';
+      }
+
+      const shipWrap = document.getElementById('b2b-shipping-options');
+      if (shippingOptions.length) {
+        shipWrap.innerHTML = shippingOptions.map((o) => {
+          const active = selectedShipping && Number(selectedShipping.service_id) === Number(o.service_id);
+          return `<div class="ship-opt ${active ? 'selected' : ''}" onclick="selectShippingOption(${Number(o.service_id)})">
+            <div>
+              <strong>${esc(o.company)} ${esc(o.name)}</strong>
+              <div class="muted">Entrega em até ${Number(o.delivery_days || 0)} dia(s) úteis</div>
+            </div>
+            <strong class="mono" style="color:var(--green);">${fmtMoney(o.price)}</strong>
+          </div>`;
+        }).join('');
+      } else {
+        shipWrap.innerHTML = '';
+      }
+
+      const shipPrice = selectedShipping ? Number(selectedShipping.price || 0) : 0;
+      document.getElementById('sum-qty').textContent = st.totalQty;
+      document.getElementById('sum-boxes').textContent = st.isValidMoq ? (st.totalQty / 12) : '—';
+      document.getElementById('sum-sub').textContent = fmtMoney(st.totalB2B);
+      document.getElementById('sum-ship').textContent = selectedShipping ? fmtMoney(shipPrice) : 'Calcule acima';
+      document.getElementById('sum-total').textContent = fmtMoney(st.totalB2B + shipPrice);
+      document.getElementById('sum-d2c').textContent = fmtMoney(st.totalD2C);
+      document.getElementById('sum-diff').textContent = fmtMoney(st.diff);
+
+      const canSubmit = st.isValidMoq && Boolean(selectedShipping);
+      chkBtn.disabled = !canSubmit;
+      chkBtn.textContent = !st.isValidMoq
+        ? `Feche múltiplo de 12 (faltam ${st.missing} pç)`
+        : (!selectedShipping ? 'Calcule e selecione o frete acima' : `Fechar Pedido Atacado (${fmtMoney(st.totalB2B + shipPrice)}) →`);
+    }
+
+    async function quoteB2BCartShipping() {
+      const cep = (document.getElementById('b2b-chk-cep').value || '').replace(/\D/g, '');
+      if (cep.length !== 8) {
+        toast('Informe um CEP válido com 8 dígitos.', true);
+        return;
+      }
+      if (!b2bCart.length) {
+        toast('Adicione peças à caixa antes de cotar o frete.', true);
+        return;
+      }
+      const btn = document.getElementById('b2b-quote-btn');
+      btn.disabled = true; btn.textContent = 'Cotando...';
+      try {
+        const [shipResp, viaResp] = await Promise.all([
+          fetch('/api/shipping', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to_cep: cep,
+              items: b2bCart.map((it) => ({ sku: it.sku, qty: it.qty, unit_price: it.wholesale_price })),
+            }),
+          }).then((r) => r.json()),
+          fetch(`https://viacep.com.br/ws/${cep}/json/`).then((r) => r.json()).catch(() => null),
+        ]);
+
+        if (viaResp && !viaResp.erro) {
+          const fillB2BField = (id, val) => {
+            const field = document.getElementById(id);
+            if (!field) return;
+            const clean = String(val || '').trim();
+            const wasAutofilled = field.dataset.autofilled === '1';
+            if (!field.value.trim() || wasAutofilled) {
+              field.value = clean;
+              field.dataset.autofilled = clean ? '1' : '0';
+            }
+            if (!field._b2bManualTrack) {
+              field._b2bManualTrack = true;
+              field.addEventListener('input', () => {
+                field.dataset.autofilled = '0';
+              });
+            }
+          };
+          fillB2BField('chk-street', viaResp.logradouro || '');
+          fillB2BField('chk-neighborhood', viaResp.bairro || '');
+          fillB2BField('chk-city', viaResp.localidade || '');
+          fillB2BField('chk-uf', (viaResp.uf || '').toUpperCase());
+        }
+
+        if (!shipResp || !shipResp.success || !Array.isArray(shipResp.options) || !shipResp.options.length) {
+          toast((shipResp && shipResp.error) || 'Não foi possível cotar o frete.', true);
+          return;
+        }
+        shippingOptions = shipResp.options;
+        selectedShipping = shipResp.options[0];
+        renderB2BCartDrawer();
+      } catch (err) {
+        toast('Erro ao cotar frete: ' + err.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Calcular Frete';
+      }
+    }
+
+    async function submitB2BOrder(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('b2b-chk-err');
+      errEl.style.display = 'none';
+      const st = getCartStats();
+      if (!st.isValidMoq) {
+        errEl.textContent = `Faltam ${st.missing} peça(s) para fechar múltiplo de 12.`;
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!selectedShipping) {
+        errEl.textContent = 'Calcule e selecione uma opção de frete antes de fechar.';
+        errEl.style.display = 'block';
+        return;
+      }
+      const cep = (document.getElementById('b2b-chk-cep').value || '').replace(/\D/g, '');
+      const street = document.getElementById('chk-street').value.trim();
+      const number = document.getElementById('chk-number').value.trim();
+      const complement = document.getElementById('chk-complement').value.trim();
+      const neighborhood = document.getElementById('chk-neighborhood').value.trim();
+      const city = document.getElementById('chk-city').value.trim();
+      const uf = document.getElementById('chk-uf').value.trim().toUpperCase().slice(0, 2);
+      if (street.length < 2 || number.length < 1 || neighborhood.length < 2 || city.length < 2 || uf.length !== 2) {
+        errEl.textContent = 'Preencha o endereço completo de entrega: rua/logradouro, número (use S/N se não houver), bairro, cidade e UF.';
+        errEl.style.display = 'block';
+        return;
+      }
+      const line1 = street + ', ' + number + (complement ? ' (' + complement + ')' : '');
+      const formattedAddr = [line1, neighborhood, `${city}/${uf}`].filter(Boolean).join(' - ');
+      const btn = document.getElementById('b2b-checkout-btn');
+      btn.disabled = true; btn.textContent = 'Registrando pedido B2B...';
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (b2bAuth && b2bAuth.token) {
+          headers.Authorization = 'Bearer ' + b2bAuth.token;
+        }
+        const resp = await fetch('/api/orders', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            order_type: 'b2b',
+            b2b_protocol: b2bAuth.protocol,
+            b2b_access_code: b2bAuth.accessCode || '',
+            lgpd_accepted: Boolean(document.getElementById('b2b-chk-lgpd').checked),
+            shipping: { service_id: selectedShipping.service_id },
+            items: b2bCart.map((it) => ({
+              sku: it.sku,
+              qty: it.qty,
+              name: it.name,
+              size: it.size,
+              lead: '7 a 12 dias úteis (B2B)',
+            })),
+            customer: {
+              store_name: document.getElementById('chk-store').value.trim(),
+              cnpj: document.getElementById('chk-doc').value.trim(),
+              cpf: document.getElementById('chk-doc').value.trim(),
+              name: document.getElementById('chk-name').value.trim(),
+              phone: document.getElementById('chk-phone').value.trim(),
+              email: document.getElementById('chk-email').value.trim(),
+              street,
+              number,
+              complement,
+              neighborhood,
+              city,
+              uf,
+              address: formattedAddr,
+              notes: document.getElementById('chk-notes').value.trim(),
+              cep,
+            },
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) {
+          errEl.textContent = (data && data.error) || 'Não foi possível fechar o pedido.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        b2bCart = [];
+        shippingOptions = [];
+        selectedShipping = null;
+        saveCart();
+        updateMoqUI();
+        renderStoreCatalog();
+
+        document.getElementById('b2b-drawer-flow').style.display = 'none';
+        const suc = document.getElementById('b2b-order-success');
+        suc.style.display = 'block';
+        suc.innerHTML = `
+          <div class="ok-box">
+            <strong style="font-size:15px;">✓ Pedido Atacado Registrado · ${esc(data.order_id)}</strong><br>
+            <span class="dim">${Number(data.total_qty || st.totalQty)} peças (${Number(data.boxes || st.totalQty / 12)} caixa(s) de Potes Herméticos) · Total com frete: <strong>${fmtMoney(data.total)}</strong></span>
+          </div>
+          <div class="sec-box">
+            <div class="kv"><span>Mercadoria atacado</span><strong class="mono">${fmtMoney(data.subtotal)}</strong></div>
+            <div class="kv"><span>Frete (${esc(data.shipping?.company || '')} ${esc(data.shipping?.name || '')})</span><strong class="mono">${fmtMoney(data.shipping_amount)}</strong></div>
+            <div class="kv" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;font-size:15px;"><strong>Total</strong><strong class="mono" style="color:var(--green);">${fmtMoney(data.total)}</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
+            <a href="${esc(data.checkout_url)}" target="_blank" rel="noopener" class="btn btn-green" style="width:100%;padding:13px;">Pagar via InfinitePay (Pix / Cartão) ↗</a>
+            <a href="${esc(data.wa_url)}" target="_blank" rel="noopener" class="btn btn-sand" style="width:100%;padding:12px;">Confirmar Grade no WhatsApp ↗</a>
+            <button type="button" class="btn" onclick="closeB2BCartDrawer()">Continuar na Loja B2B</button>
+          </div>
+        `;
+      } catch (err) {
+        errEl.textContent = 'Erro de conexão: ' + err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        renderB2BCartDrawer();
+      }
+    }
+
+    (async function init() {
+      const ok = await checkExistingSession();
+      if (ok) {
+        await enterStore();
+      } else {
+        document.getElementById('b2b-gate-view').style.display = 'block';
+        document.getElementById('b2b-store-view').style.display = 'none';
+      }
+    })();
+  </script>
+</body>
+</html>

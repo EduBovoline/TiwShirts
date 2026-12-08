@@ -87,7 +87,7 @@ async function handleAdminList(res, headers) {
     const total = Number(ord.total || 0);
     const comm = Number(ord.commission_amount || 0);
     const isCancelled = ord.status === 'cancelado' || ord.commission_status === 'cancelado';
-    const isOrderPaid = ord.status === 'pago' || ord.status === 'producao' || ord.status === 'enviado';
+    const isOrderPaid = ord.status === 'pago' || ord.status === 'producao' || ord.status === 'enviado' || ord.status === 'entregue';
 
     m.orders_total += 1;
     if (!isCancelled) {
@@ -128,9 +128,12 @@ async function handleAdminList(res, headers) {
       uses_count: Number(c.uses_count || 0),
       expires_at: c.expires_at,
       created_at: c.created_at,
+      user_id: partner.user_id || null,
+      partner_email: partner.partner_email || '',
       partner_phone: partner.partner_phone || '',
       partner_pix: partner.partner_pix || '',
       notes: partner.notes || '',
+      has_portal_access: Boolean(partner.user_id || partner.partner_email),
       share_url: buildShareUrl(c.code),
       orders_total: m.orders_total,
       orders_paid: m.orders_paid,
@@ -188,31 +191,44 @@ async function handleAdminCreate(res, headers, body) {
 
   const created = Array.isArray(couponRes.data) ? couponRes.data[0] : couponRes.data;
 
+  const partnerEmail = String(body.partner_email || '').toLowerCase().trim();
   const partnerPhone = String(body.partner_phone || '').trim();
   const partnerPix = String(body.partner_pix || '').trim();
   const notes = String(body.notes || '').trim();
 
-  if (created && created.id && (partnerPhone || partnerPix || notes)) {
-    await sbFetch('/rest/v1/tiw_coupon_partners', {
+  if (created && created.id && (partnerEmail || partnerPhone || partnerPix || notes)) {
+    const pBody = {
+      coupon_id: created.id,
+      partner_email: partnerEmail || null,
+      partner_phone: partnerPhone || null,
+      partner_pix: partnerPix || null,
+      notes: notes || null,
+      updated_at: new Date().toISOString(),
+    };
+    const pRes = await sbFetch('/rest/v1/tiw_coupon_partners', {
       method: 'POST',
       headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: {
-        coupon_id: created.id,
-        partner_phone: partnerPhone || null,
-        partner_pix: partnerPix || null,
-        notes: notes || null,
-        updated_at: new Date().toISOString(),
-      },
+      body: pBody,
     });
+    if (!pRes.ok) {
+      delete pBody.partner_email;
+      await sbFetch('/rest/v1/tiw_coupon_partners', {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: pBody,
+      });
+    }
   }
 
   return res.status(201).json({
     success: true,
     coupon: {
       ...created,
+      partner_email: partnerEmail,
       partner_phone: partnerPhone,
       partner_pix: partnerPix,
       notes,
+      has_portal_access: Boolean(partnerEmail),
       share_url: buildShareUrl(code),
     },
     share_url: buildShareUrl(code),
@@ -226,7 +242,7 @@ async function handleAdminPatch(res, headers, body) {
       return res.status(400).json({ success: false, error: 'coupon_code obrigatório para quitar comissões.' });
     }
     const settleRes = await sbFetch(
-      `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(code)}&status=in.(pago,producao,enviado)&commission_status=eq.pendente`,
+      `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(code)}&status=in.(pago,producao,enviado,entregue)&commission_status=eq.pendente`,
       {
         method: 'PATCH',
         headers: { ...headers, Prefer: 'return=representation' },
@@ -267,18 +283,41 @@ async function handleAdminPatch(res, headers, body) {
     }
   }
 
-  if (body.partner_phone !== undefined || body.partner_pix !== undefined || body.notes !== undefined) {
-    await sbFetch('/rest/v1/tiw_coupon_partners', {
+  if (
+    body.partner_email !== undefined ||
+    body.partner_phone !== undefined ||
+    body.partner_pix !== undefined ||
+    body.notes !== undefined
+  ) {
+    const partnerBody = {
+      coupon_id: couponId,
+      updated_at: new Date().toISOString(),
+    };
+    if (body.partner_email !== undefined) {
+      partnerBody.partner_email = String(body.partner_email || '').toLowerCase().trim() || null;
+    }
+    if (body.partner_phone !== undefined) {
+      partnerBody.partner_phone = String(body.partner_phone || '').trim() || null;
+    }
+    if (body.partner_pix !== undefined) {
+      partnerBody.partner_pix = String(body.partner_pix || '').trim() || null;
+    }
+    if (body.notes !== undefined) {
+      partnerBody.notes = String(body.notes || '').trim() || null;
+    }
+    const pUpd = await sbFetch('/rest/v1/tiw_coupon_partners', {
       method: 'POST',
       headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: {
-        coupon_id: couponId,
-        partner_phone: body.partner_phone !== undefined ? String(body.partner_phone || '').trim() || null : undefined,
-        partner_pix: body.partner_pix !== undefined ? String(body.partner_pix || '').trim() || null : undefined,
-        notes: body.notes !== undefined ? String(body.notes || '').trim() || null : undefined,
-        updated_at: new Date().toISOString(),
-      },
+      body: partnerBody,
     });
+    if (!pUpd.ok && partnerBody.partner_email !== undefined) {
+      delete partnerBody.partner_email;
+      await sbFetch('/rest/v1/tiw_coupon_partners', {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: partnerBody,
+      });
+    }
   }
 
   return res.status(200).json({ success: true, id: couponId });

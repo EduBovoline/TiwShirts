@@ -78,7 +78,7 @@
     <section class="p-gallery" aria-label="Galeria da peça">
       <div class="p-stage">
         <img id="p-main-img" src="/assets/maconheiro-1.jpeg" alt="Camiseta Maconheiro TiwShirts — malha premium em pote hermético" fetchpriority="high" width="900" height="1000" />
-        <div class="p-counter" id="p-img-counter">1 / 5</div>
+        <div class="p-counter" id="p-img-counter">1 / 4</div>
         <button type="button" class="p-arrow prev" onclick="tiwGalleryStep(-1)" aria-label="Foto anterior">‹</button>
         <button type="button" class="p-arrow next" onclick="tiwGalleryStep(1)" aria-label="Próxima foto">›</button>
       </div>
@@ -98,18 +98,14 @@
     <button type="button" class="p-thumb " onclick="tiwGallerySelect(3)" aria-label="Ver foto 4 da Camiseta Maconheiro">
       <img src="/assets/maconheiro-9.jpeg" alt="Camiseta Maconheiro TiwShirts — foto 4" loading="lazy" decoding="async" width="72" height="72" />
     </button>
-  
-    <button type="button" class="p-thumb " onclick="tiwGallerySelect(4)" aria-label="Ver foto 5 da Camiseta Maconheiro">
-      <img src="/assets/pote-shoot-vert-1.webp" alt="Camiseta Maconheiro TiwShirts — foto 5" loading="lazy" decoding="async" width="72" height="72" />
-    </button>
   </div>
     </section>
 
     <!-- INFORMAÇÕES & COMPRA -->
     <aside class="p-panel">
-      <div class="p-tag">CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3</div>
+      <div class="p-tag">ESTAMPA AUTORAL · REAPROPRIAÇÃO NO PEITO</div>
       <h1 class="p-title">Camiseta Maconheiro</h1>
-      <p class="p-desc">A palavra que usaram pra apontar o dedo agora vai estampada no peito. Sem pedir licença e sem baixar o tom. Tipografia frontal limpa na barra da peça, disponível nas três linhas oficiais: Clássica (Algodão 30.1), OverHeavy (Suedine 220g) e OverLight (Extra G do G1 ao G3).</p>
+      <p class="p-desc">A palavra que usaram pra apontar o dedo agora vai estampada no peito, sem pedir licença e sem baixar o tom. Tipografia frontal limpa aplicada na barra da peça pra sustentar o peso do nome no dia a dia.</p>
 
       <div class="p-price-row">
         <div id="p-price-display"><span class="price-now">R$ 139</span></div>
@@ -140,6 +136,14 @@
         <button type="button" class="btn-outline-add" onclick="tiwAddToCart()">+ SACOLA</button>
       </div>
 
+      <div class="p-jar-card">
+        <img src="/assets/pote-shoot-vert-1.webp" alt="Pote hermético reutilizável da TiwShirts" loading="lazy" decoding="async" width="52" height="64" />
+        <div>
+          <div class="p-jar-title">Embalagem inclusa: pote hermético reutilizável</div>
+          <div class="p-jar-note">Todas as variantes saem vedadas neste pote com rótulo autoral. A foto mostra a embalagem, não uma cor ou variação da camiseta.</div>
+        </div>
+      </div>
+
       <!-- SIMULADOR DE FRETE MELHOR ENVIO -->
       <div class="ship-box">
         <div class="sel-label"><span>Simular Frete &amp; Prazo (Melhor Envio)</span><span>Origem Sorocaba/SP</span></div>
@@ -158,7 +162,7 @@
 
   <!-- ESPECIFICAÇÕES & MODELAGENS (CONTEÚDO ESTÁTICO SEO) -->
   <section class="p-section">
-    <h2>Comparativo de Caimento e 3 Linhas Oficiais</h2>
+    <h2>Comparativo de Caimento, Medidas e Acabamento</h2>
     <div class="specs-grid">
       <div class="spec-card">
         <h3>Clássica 30.1 · R$ 139 — reta e leve</h3>
@@ -283,7 +287,18 @@
             <input id="ck-email" type="email" required placeholder="E-mail p/ rastreio *" />
             <input id="ck-phone" type="tel" required placeholder="WhatsApp c/ DDD *" />
           </div>
-          <input id="ck-address" type="text" required placeholder="Rua, número, complemento, bairro, cidade/UF *" />
+          <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;">
+            <input id="ck-street" type="text" required autocomplete="address-line1" placeholder="Rua / Avenida / Estrada *" />
+            <input id="ck-number" type="text" required placeholder="Nº (ou S/N) *" />
+          </div>
+          <div class="ck-grid-2">
+            <input id="ck-complement" type="text" autocomplete="address-line2" placeholder="Complemento (apto, casa...)" />
+            <input id="ck-neighborhood" type="text" required placeholder="Bairro *" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 74px;gap:8px;">
+            <input id="ck-city" type="text" required autocomplete="address-level2" placeholder="Cidade *" />
+            <input id="ck-uf" type="text" required maxlength="2" autocomplete="address-level1" placeholder="UF *" style="text-transform:uppercase;" />
+          </div>
 
           <div class="ip-badge">⚡ Pix Taxa Zero ou Cartão até 12x · Checkout Seguro InfinitePay</div>
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#A1A1AA;line-height:1.45;margin:4px 0;cursor:pointer;">
@@ -302,8 +317,8 @@
 
   <div id="p-toast" class="p-toast"></div>
 
-  <script>window.TIW_PRODUCT = {"id":"maconheiro","slug":"maconheiro","name":"Maconheiro","tagRight":"CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3","seoKeywords":"camiseta maconheiro, camiseta streetwear preta, camiseta algodão 30.1, camiseta suedine 220g","thumb":"assets/maconheiro-1.jpeg","desc":"A palavra que usaram pra apontar o dedo agora vai estampada no peito. Sem pedir licença e sem baixar o tom. Tipografia frontal limpa na barra da peça, disponível nas três linhas oficiais: Clássica (Algodão 30.1), OverHeavy (Suedine 220g) e OverLight (Extra G do G1 ao G3).","images":["assets/maconheiro-1.jpeg","assets/maconheiro-2.jpeg","assets/maconheiro-8.jpeg","assets/maconheiro-9.jpeg","assets/pote-shoot-vert-1.webp"],"variants":[{"lineId":"pf","colorId":"preto","price":139,"fit":"Linha Clássica 30.1 Preta (P ao GG)"},{"lineId":"casca","colorId":"preto","price":179,"fit":"Linha OverHeavy Suedine 220g Preta (P ao GG)"},{"lineId":"espacoso","colorId":"preto","price":179,"fit":"Linha OverLight Extra G Preta (G1 ao G3)"}]};</script>
-  <script src="/assets/tiw-cart.js?v=20261130b" defer></script>
-  <script src="/assets/product-page.js?v=20261130b" defer></script>
+  <script>window.TIW_PRODUCT = {"id":"maconheiro","slug":"maconheiro","name":"Maconheiro","tagRight":"ESTAMPA AUTORAL · REAPROPRIAÇÃO NO PEITO","seoKeywords":"camiseta maconheiro, camiseta streetwear preta, camiseta algodão 30.1, camiseta suedine 220g","thumb":"assets/maconheiro-1.jpeg","desc":"A palavra que usaram pra apontar o dedo agora vai estampada no peito, sem pedir licença e sem baixar o tom. Tipografia frontal limpa aplicada na barra da peça pra sustentar o peso do nome no dia a dia.","images":["assets/maconheiro-1.jpeg","assets/maconheiro-2.jpeg","assets/maconheiro-8.jpeg","assets/maconheiro-9.jpeg"],"variants":[{"lineId":"pf","colorId":"preto","price":139,"fit":"Linha Clássica 30.1 Preta (P ao GG)"},{"lineId":"casca","colorId":"preto","price":179,"fit":"Linha OverHeavy Suedine 220g Preta (P ao GG)"},{"lineId":"espacoso","colorId":"preto","price":179,"fit":"Linha OverLight Extra G Preta (G1 ao G3)"}]};</script>
+  <script src="/assets/tiw-cart.js?v=20261206a" defer></script>
+  <script src="/assets/product-page.js?v=20261206a" defer></script>
 </body>
 </html>

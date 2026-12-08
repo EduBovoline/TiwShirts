@@ -60,6 +60,16 @@
     if (qty > 50) qty = 50;
     var price = Number(raw.price);
     if (!Number.isFinite(price) || price <= 0) price = 139;
+    var finishedQty = null;
+    if (raw.finished_qty !== undefined && raw.finished_qty !== null && raw.finished_qty !== '') {
+      var fq = parseInt(raw.finished_qty, 10);
+      if (Number.isFinite(fq) && fq >= 0) finishedQty = Math.min(50, fq);
+    }
+    var blankQty = null;
+    if (raw.blank_qty !== undefined && raw.blank_qty !== null && raw.blank_qty !== '') {
+      var bq = parseInt(raw.blank_qty, 10);
+      if (Number.isFinite(bq) && bq >= 0) blankQty = Math.min(50, bq);
+    }
     return {
       sku: sku,
       id: String(raw.id || sku.split('_')[0] || '').trim(),
@@ -68,8 +78,11 @@
       size: String(raw.size || 'M').slice(0, 12),
       price: price,
       qty: qty,
-      status: String(raw.status || 'PRE_COMPRA'),
-      lead: String(raw.lead || '7 a 10 dias úteis'),
+      status: String(raw.status || 'INDISPONIVEL'),
+      lead: raw.lead ? String(raw.lead) : '',
+      ...(finishedQty !== null ? { finished_qty: finishedQty } : {}),
+      ...(blankQty !== null ? { blank_qty: blankQty } : {}),
+      ...(typeof raw.made_to_order_enabled === 'boolean' ? { made_to_order_enabled: raw.made_to_order_enabled } : {}),
     };
   }
 
@@ -120,6 +133,9 @@
         cart[i].qty = Math.min(50, cart[i].qty + clean.qty);
         cart[i].status = clean.status || cart[i].status;
         cart[i].lead = clean.lead || cart[i].lead;
+        if (typeof clean.finished_qty === 'number') cart[i].finished_qty = clean.finished_qty;
+        if (typeof clean.blank_qty === 'number') cart[i].blank_qty = clean.blank_qty;
+        if (typeof clean.made_to_order_enabled === 'boolean') cart[i].made_to_order_enabled = clean.made_to_order_enabled;
         found = true;
         break;
       }
@@ -161,10 +177,14 @@
         localStorage.removeItem(COUPON_KEY);
         return null;
       }
+      var discountPct = Number(parsed.discount_pct) || 0;
+      if (discountPct <= 0) {
+        return null;
+      }
       return {
         code: String(parsed.code).toUpperCase(),
         partner_name: String(parsed.partner_name || ''),
-        discount_pct: Number(parsed.discount_pct) || 0,
+        discount_pct: discountPct,
         commission_pct: Number(parsed.commission_pct) || 0,
         expiresAt: Number.isFinite(expiresAt) ? expiresAt : Date.now() + SEVEN_DAYS_MS,
       };
@@ -173,14 +193,18 @@
     }
   }
 
-  function saveCoupon(couponObj) {
+  function saveCoupon(couponObj, opts) {
     if (!couponObj || !couponObj.code) return null;
+    var discountPct = Number(couponObj.discount_pct) || 0;
+    if (discountPct <= 0) return null;
+    var o = opts || {};
+    var keepExpiry = o.preserveExpiry && Number.isFinite(Number(o.existingExpiresAt)) && Number(o.existingExpiresAt) > Date.now();
     var record = {
       code: String(couponObj.code).trim().toUpperCase(),
       partner_name: String(couponObj.partner_name || ''),
-      discount_pct: Number(couponObj.discount_pct) || 0,
+      discount_pct: discountPct,
       commission_pct: Number(couponObj.commission_pct) || 0,
-      expiresAt: Date.now() + SEVEN_DAYS_MS,
+      expiresAt: keepExpiry ? Number(o.existingExpiresAt) : (Date.now() + SEVEN_DAYS_MS),
     };
     try {
       localStorage.setItem(COUPON_KEY, JSON.stringify(record));
@@ -196,7 +220,8 @@
     emit('tiw:coupon-change', { coupon: null });
   }
 
-  async function applyCoupon(rawCode, silent) {
+  async function applyCoupon(rawCode, silent, opts) {
+    var o = opts || {};
     var clean = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
     if (!clean) {
       return { ok: false, coupon: getCoupon(), error: silent ? '' : 'Digite um código de cupom.' };
@@ -204,9 +229,12 @@
     try {
       var res = await fetch(BACKEND_URL + '/api/coupons?code=' + encodeURIComponent(clean));
       var data = await res.json().catch(function () { return null; });
-      if (data && data.valid && data.coupon) {
-        var saved = saveCoupon(data.coupon);
-        return { ok: true, coupon: saved, error: '' };
+      if (data && data.valid && data.coupon && Number(data.coupon.discount_pct || 0) > 0) {
+        var saved = saveCoupon(data.coupon, {
+          preserveExpiry: Boolean(o.preserveExpiry),
+          existingExpiresAt: o.existingExpiresAt,
+        });
+        return { ok: Boolean(saved), coupon: saved, error: '' };
       }
       if (!silent) {
         return {
@@ -215,8 +243,11 @@
           error: (data && (data.message || data.error)) || 'Cupom inválido ou inativo.',
         };
       }
-      removeCoupon();
-      return { ok: false, coupon: null, error: '' };
+      if (o.clearOnInvalid !== false) {
+        removeCoupon();
+        return { ok: false, coupon: null, error: '' };
+      }
+      return { ok: false, coupon: getCoupon(), error: '' };
     } catch (e) {
       return {
         ok: false,
@@ -227,16 +258,20 @@
   }
 
   async function initCouponFromUrl() {
+    var existing = getCoupon();
     try {
       var params = new URLSearchParams(global.location.search || '');
       var urlCode = params.get('cupom') || params.get('ref') || params.get('coupon');
       if (urlCode) {
-        return await applyCoupon(urlCode, true);
+        return await applyCoupon(urlCode, true, { clearOnInvalid: false });
       }
     } catch (e) {}
-    var existing = getCoupon();
     if (existing && existing.code) {
-      return await applyCoupon(existing.code, true);
+      return await applyCoupon(existing.code, true, {
+        preserveExpiry: true,
+        existingExpiresAt: existing.expiresAt,
+        clearOnInvalid: true,
+      });
     }
     return { ok: Boolean(existing), coupon: existing, error: '' };
   }
@@ -333,20 +368,51 @@
 
   /* ===== TOTAIS EM CENTAVOS ===== */
   function getItemPostageLabel(status) {
-    var st = String(status || 'PRE_COMPRA');
-    if (st === 'PRONTA_ENTREGA') return 'Postagem em até 24h úteis';
-    if (st === 'ENVIO_3_DIAS' || st === 'SOB_ENCOMENDA') return 'Postagem em até 3 dias úteis';
-    return 'Postagem em 7 a 10 dias úteis';
+    var st = String(status || 'INDISPONIVEL');
+    if (st === 'PRONTA_ENTREGA') return 'Pronta entrega · Postagem em até 24h úteis';
+    if (st === 'ENVIO_3_DIAS' || st === 'SOB_ENCOMENDA') return 'Produção rápida · Postagem em até 3 dias úteis';
+    if (st === 'PRE_COMPRA') return 'Sob encomenda · Postagem em 7 a 10 dias úteis';
+    if (st === 'CARREGANDO') return 'Consultando disponibilidade...';
+    return 'Indisponível no momento';
+  }
+
+  function getEffectiveItemStatus(item) {
+    if (!item) return 'INDISPONIVEL';
+    var st = String(item.status || 'INDISPONIVEL');
+    var qty = Number(item.qty) || 1;
+    if (st === 'PRONTA_ENTREGA' && typeof item.finished_qty === 'number' && qty > item.finished_qty) {
+      if (typeof item.blank_qty === 'number' && item.blank_qty > 0 && qty <= item.finished_qty + item.blank_qty) {
+        return 'ENVIO_3_DIAS';
+      }
+      return 'PRE_COMPRA';
+    }
+    return st;
+  }
+
+  function getItemCartLeadLabel(item) {
+    if (!item) return getItemPostageLabel('INDISPONIVEL');
+    var st = String(item.status || 'INDISPONIVEL');
+    var qty = Number(item.qty) || 1;
+    if (st === 'PRONTA_ENTREGA' && typeof item.finished_qty === 'number' && item.finished_qty > 0 && qty > item.finished_qty) {
+      var extraQty = qty - item.finished_qty;
+      var extraLead = (typeof item.blank_qty === 'number' && item.blank_qty > 0)
+        ? 'produção rápida (3 dias úteis)'
+        : 'sob encomenda (7 a 10 dias úteis)';
+      return item.finished_qty + ' un. pronta entrega (24h úteis) + ' + extraQty + ' un. ' + extraLead;
+    }
+    return getItemPostageLabel(getEffectiveItemStatus(item));
   }
 
   function getMaxProductionDays(items) {
     var list = Array.isArray(items) ? items : getCart();
-    var maxDays = 1;
+    var maxDays = 0;
     for (var i = 0; i < list.length; i++) {
-      var st = String(list[i].status || 'PRE_COMPRA');
+      var st = getEffectiveItemStatus(list[i]);
       if (st === 'PRE_COMPRA') return 10;
       if (st === 'ENVIO_3_DIAS' || st === 'SOB_ENCOMENDA') {
         if (maxDays < 3) maxDays = 3;
+      } else if (st === 'PRONTA_ENTREGA' && maxDays < 1) {
+        maxDays = 1;
       }
     }
     return maxDays;
@@ -444,6 +510,89 @@
     }
   }
 
+  /* ===== ENDERECO ESTRUTURADO & VALIDACAO ===== */
+  function formatAddress(cust) {
+    var c = cust || {};
+    var street = String(c.street || '').trim();
+    var number = String(c.number || '').trim();
+    var complement = String(c.complement || '').trim();
+    var neighborhood = String(c.neighborhood || '').trim();
+    var city = String(c.city || '').trim();
+    var uf = String(c.uf || '').trim().toUpperCase().slice(0, 2);
+    if (street) {
+      var line1 = street + (number ? ', ' + number : '') + (complement ? ' (' + complement + ')' : '');
+      var cityUf = city ? (uf ? city + '/' + uf : city) : '';
+      return [line1, neighborhood, cityUf].filter(Boolean).join(' - ');
+    }
+    return String(c.address || '').trim();
+  }
+
+  function validateAddressPayload(cust) {
+    var c = cust || {};
+    var street = String(c.street || '').trim();
+    var number = String(c.number || '').trim();
+    var complement = String(c.complement || '').trim();
+    var neighborhood = String(c.neighborhood || '').trim();
+    var city = String(c.city || '').trim();
+    var uf = String(c.uf || '').trim().toUpperCase().slice(0, 2);
+    var rawAddress = String(c.address || '').trim();
+    var hasStructured = Boolean(street || number || neighborhood || city || uf);
+
+    if (hasStructured) {
+      if (street.length < 2 || number.length < 1) {
+        return {
+          valid: false,
+          error: 'Informe a rua/logradouro e o número do endereço de entrega (use S/N se não houver número).',
+        };
+      }
+      if (neighborhood && neighborhood.length < 2) {
+        return { valid: false, error: 'Informe o bairro do endereço de entrega.' };
+      }
+      if (city && (city.length < 2 || (uf && uf.length !== 2))) {
+        return { valid: false, error: 'Informe cidade e UF válidos para o endereço de entrega.' };
+      }
+      var formatted = formatAddress({
+        street: street,
+        number: number,
+        complement: complement,
+        neighborhood: neighborhood,
+        city: city,
+        uf: uf,
+      });
+      return {
+        valid: true,
+        street: street,
+        number: number,
+        complement: complement,
+        neighborhood: neighborhood,
+        city: city,
+        uf: uf,
+        address: formatted,
+      };
+    }
+
+    if (
+      rawAddress.length < 5 ||
+      /,\s*N[º°]?\s*(?:-|$)/i.test(rawAddress) ||
+      !/\d|s\/n|\bsn\b/i.test(rawAddress)
+    ) {
+      return {
+        valid: false,
+        error: 'Informe a rua/logradouro e o número do endereço de entrega (use S/N se não houver número).',
+      };
+    }
+    return {
+      valid: true,
+      street: '',
+      number: '',
+      complement: '',
+      neighborhood: '',
+      city: '',
+      uf: '',
+      address: rawAddress,
+    };
+  }
+
   /* ===== CHECKOUT UNIFICADO INFINITEPAY ===== */
   async function submitOrder(opts) {
     var o = opts || {};
@@ -458,6 +607,10 @@
     var cleanCep = String(cust.cep || '').replace(/\D/g, '');
     if (cleanCep.length !== 8) {
       return { ok: false, error: 'Informe um CEP válido com 8 dígitos para calcular o frete.' };
+    }
+    var addrCheck = validateAddressPayload(cust);
+    if (!addrCheck.valid) {
+      return { ok: false, error: addrCheck.error };
     }
 
     var coupon = getCoupon();
@@ -474,7 +627,13 @@
             email: String(cust.email || '').trim(),
             phone: String(cust.phone || '').trim(),
             cep: cleanCep,
-            address: String(cust.address || '').trim(),
+            street: addrCheck.street,
+            number: addrCheck.number,
+            complement: addrCheck.complement,
+            neighborhood: addrCheck.neighborhood,
+            city: addrCheck.city,
+            uf: addrCheck.uf,
+            address: addrCheck.address,
           },
           items: items.map(function (c) {
             return {
@@ -504,6 +663,8 @@
       var orderSummary = {
         type: 'success',
         orderId: data.order_id,
+        status: data.status || 'aguardando_pagamento',
+        statusToken: data.status_token || '',
         total: Number(data.total || 0),
         paymentMethod: 'infinitepay',
         checkoutUrl: data.checkout_url || data.init_point || '',
@@ -524,11 +685,6 @@
         items: items.map(function (c) {
           return { item_id: c.sku, item_name: c.name, item_variant: c.fit + ' · ' + c.size, price: c.price, quantity: c.qty };
         }),
-      });
-      trackEvent('purchase', {
-        transaction_id: orderSummary.orderId,
-        value: orderSummary.total,
-        coupon: coupon ? coupon.code : undefined,
       });
       clearCart();
       return { ok: true, order: orderSummary, raw: data };
@@ -584,7 +740,9 @@
     applyCoupon: applyCoupon,
     initCouponFromUrl: initCouponFromUrl,
     getMaxProductionDays: getMaxProductionDays,
+    getEffectiveItemStatus: getEffectiveItemStatus,
     getItemPostageLabel: getItemPostageLabel,
+    getItemCartLeadLabel: getItemCartLeadLabel,
     getLeadTimeLines: getLeadTimeLines,
     getTotals: getTotals,
     getLeadTimeSummary: getLeadTimeSummary,
@@ -592,6 +750,7 @@
     SIZE_GUIDE_HOW_TO: SIZE_GUIDE_HOW_TO,
     renderSizeGuideHtml: renderSizeGuideHtml,
     quoteShipping: quoteShipping,
+    formatAddress: formatAddress,
     submitOrder: submitOrder,
     getLastOrder: getLastOrder,
   };

@@ -30,7 +30,7 @@
       ]
     },
     {
-      "source": "/(admin|parceiros|parceiros-obrigado|atacado-obrigado|materiais-parceiros|materiais|minha-conta|obrigado)",
+      "source": "/(admin|parceiros|parceiros-obrigado|atacado-obrigado|atacado-loja|materiais-parceiros|materiais|minha-conta|obrigado)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]

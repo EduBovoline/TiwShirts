@@ -5,30 +5,6 @@
   var Cart = global.TiwCart;
   if (!Cart) return;
 
-  var FINISHED_INVENTORY = {
-    justdoobit_casca_preto_m: 1,
-    justdoobit_pf_preto_g: 1,
-    justdoobit_pf_branco_g: 1,
-    'tricomas_pf_azul-marinho_m': 1,
-    tricomas_pf_preto_g: 1,
-    sugiro_pf_preto_gg: 1,
-    salvavidas_casca_preto_g: 1,
-    medicina_casca_offwhite_g: 1,
-    salvavidas_casca_offwhite_g: 1,
-    medicina_pf_branco_m: 1,
-    salvavidas_pf_preto_m: 1,
-  };
-
-  var BLANK_INVENTORY = {
-    'casca:offwhite:M': 1,
-    'casca:preto:GG': 1,
-    'espacoso:preto:G1': 1,
-    'espacoso:preto:G2': 2,
-    'espacoso:preto:G3': 1,
-    'espacoso:offwhite:G1': 1,
-    'espacoso:branco:G1': 2,
-  };
-
   var LINE_INFO = {
     pf: { name: 'Clássica 30.1', price: 'R$ 139' },
     casca: { name: 'OverHeavy 220g', price: 'R$ 179' },
@@ -40,10 +16,10 @@
       id: 'maconheiro',
       slug: 'maconheiro',
       name: 'Maconheiro',
-      tagRight: 'CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3',
+      tagRight: 'ESTAMPA AUTORAL · REAPROPRIAÇÃO NO PEITO',
       thumb: 'assets/maconheiro-1.jpeg',
-      desc: 'A palavra que usaram pra apontar o dedo agora vai estampada no peito. Sem pedir licença e sem baixar o tom. Tipografia frontal limpa na barra da peça, disponível nas três linhas oficiais: Clássica (Algodão 30.1), OverHeavy (Suedine 220g) e OverLight (Extra G do G1 ao G3).',
-      images: ['assets/maconheiro-1.jpeg', 'assets/maconheiro-2.jpeg', 'assets/maconheiro-8.jpeg', 'assets/maconheiro-9.jpeg', 'assets/pote-shoot-vert-1.webp'],
+      desc: 'A palavra que usaram pra apontar o dedo agora vai estampada no peito, sem pedir licença e sem baixar o tom. Tipografia frontal limpa aplicada na barra da peça pra sustentar o peso do nome no dia a dia.',
+      images: ['assets/maconheiro-1.jpeg', 'assets/maconheiro-2.jpeg', 'assets/maconheiro-8.jpeg', 'assets/maconheiro-9.jpeg'],
       variants: [
         { lineId: 'pf', colorId: 'preto', price: 'R$ 139', fit: 'Linha Clássica 30.1 Preta (P ao GG)' },
         { lineId: 'casca', colorId: 'preto', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Preta (P ao GG)' },
@@ -54,10 +30,10 @@
       id: 'legaliza',
       slug: 'legaliza-pra-pobre-tambem',
       name: 'Legaliza Pra Pobre Também',
-      tagRight: 'CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3',
+      tagRight: 'ESTAMPA AUTORAL · MANIFESTO SOCIAL',
       thumb: 'assets/legaliza-1.jpeg',
-      desc: 'Se a lei só funciona pra quem pode pagar receita cara e importação, o nome disso não é avanço. É privilégio. Tipografia de alto contraste sobre malha preta, disponível na Clássica 30.1, na OverHeavy Suedine 220g e na OverLight Extra G.',
-      images: ['assets/legaliza-1.jpeg', 'assets/legaliza-2.jpeg', 'assets/legaliza-7.jpeg', 'assets/legaliza-8.jpeg', 'assets/legaliza-9.jpeg', 'assets/legaliza-10.jpeg', 'assets/pote-shoot-vert-1.webp'],
+      desc: 'Se a lei só funciona pra quem pode pagar receita cara e importação, o nome disso não é avanço. É privilégio. Uma frase direta de enfrentamento político estampada com alto contraste no centro do peito.',
+      images: ['assets/legaliza-1.jpeg', 'assets/legaliza-2.jpeg', 'assets/legaliza-7.jpeg', 'assets/legaliza-8.jpeg', 'assets/legaliza-9.jpeg', 'assets/legaliza-10.jpeg'],
       variants: [
         { lineId: 'pf', colorId: 'preto', price: 'R$ 139', fit: 'Linha Clássica 30.1 Preta (P ao GG)' },
         { lineId: 'casca', colorId: 'preto', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Preta (P ao GG)' },
@@ -68,12 +44,12 @@
       id: 'justdoobit',
       slug: 'just-doob-it',
       name: 'Just Doob It',
-      tagRight: 'CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3',
+      tagRight: 'ESTAMPA AUTORAL · SÁTIRA DE RUA',
       thumb: 'assets/justdoobit-black-1.jpeg',
       thumb2: 'assets/justdoobit-white-1.jpeg',
       wide: true,
-      desc: 'Ícone da cultura de rua reinterpretado no traço autoral da TiwShirts. Sem discurso longo: quem conhece a referência entende no primeiro olhar. Disponível nas linhas Clássica 30.1, OverHeavy Suedine 220g e OverLight Extra G (G1 ao G3).',
-      images: ['assets/justdoobit-black-1.jpeg', 'assets/justdoobit-black-2.jpeg', 'assets/justdoobit-black-focus.jpeg', 'assets/justdoobit-black-8.jpeg', 'assets/justdoobit-black-9.jpeg', 'assets/justdoobit-white-1.jpeg', 'assets/justdoobit-white-2.jpeg', 'assets/justdoobit-white-7.jpeg', 'assets/justdoobit-white-8.jpeg', 'assets/pote-shoot-vert-1.webp'],
+      desc: 'Ícone da cultura de rua reinterpretado no traço autoral da TiwShirts. Sem discurso longo: quem conhece a referência do slogan e da fumaça pega a ironia no primeiro olhar.',
+      images: ['assets/justdoobit-black-1.jpeg', 'assets/justdoobit-black-2.jpeg', 'assets/justdoobit-black-focus.jpeg', 'assets/justdoobit-black-8.jpeg', 'assets/justdoobit-black-9.jpeg', 'assets/justdoobit-white-1.jpeg', 'assets/justdoobit-white-2.jpeg', 'assets/justdoobit-white-7.jpeg', 'assets/justdoobit-white-8.jpeg'],
       variants: [
         { lineId: 'pf', colorId: 'preto', price: 'R$ 139', fit: 'Linha Clássica 30.1 Preta (P ao GG)', imgFrom: 0 },
         { lineId: 'pf', colorId: 'branco', price: 'R$ 139', fit: 'Linha Clássica 30.1 Branca (P ao GG)', imgFrom: 5 },
@@ -88,10 +64,10 @@
       id: 'salvavidas',
       slug: 'maconha-salva-vidas',
       name: 'Maconha Salva Vidas',
-      tagRight: 'CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3',
+      tagRight: 'ESTAMPA AUTORAL · SAÚDE E REALIDADE',
       thumb: 'assets/maconhasalvavidas-1.jpeg',
-      desc: 'Fato clínico e realidade de milhares de famílias que não cabem mais debaixo do tapete. Arte central de alta definição com contraste verde-limão, disponível nas linhas Clássica 30.1, OverHeavy Suedine 220g e OverLight Extra G (G1 ao G3).',
-      images: ['assets/maconhasalvavidas-1.jpeg', 'assets/maconhasalvavidas-2.jpeg', 'assets/maconhasalvavidas-3.jpeg', 'assets/maconhasalvavidas-4.jpeg', 'assets/maconhasalvavidas-5.jpeg', 'assets/maconhasalvavidas-6.jpeg', 'assets/maconhasalvavidas-7.jpeg', 'assets/maconhasalvavidas-black-1.jpeg', 'assets/maconhasalvavidas-black-6.jpeg', 'assets/maconhasalvavidas-black-7.jpeg', 'assets/maconhasalvavidas-black-8.jpeg', 'assets/maconhasalvavidas-black-full.png', 'assets/pote-shoot-vert-1.webp'],
+      desc: 'Fato clínico e rotina real de milhares de famílias que não cabem mais debaixo do tapete. Arte central com contraste verde-limão pra defender em voz alta o acesso à saúde que o preconceito tenta esconder.',
+      images: ['assets/maconhasalvavidas-1.jpeg', 'assets/maconhasalvavidas-2.jpeg', 'assets/maconhasalvavidas-3.jpeg', 'assets/maconhasalvavidas-4.jpeg', 'assets/maconhasalvavidas-5.jpeg', 'assets/maconhasalvavidas-6.jpeg', 'assets/maconhasalvavidas-7.jpeg', 'assets/maconhasalvavidas-black-1.jpeg', 'assets/maconhasalvavidas-black-6.jpeg', 'assets/maconhasalvavidas-black-7.jpeg', 'assets/maconhasalvavidas-black-8.jpeg', 'assets/maconhasalvavidas-black-full.png'],
       variants: [
         { lineId: 'pf', colorId: 'preto', price: 'R$ 139', fit: 'Linha Clássica 30.1 Preta (P ao GG)', imgFrom: 7 },
         { lineId: 'pf', colorId: 'branco', price: 'R$ 139', fit: 'Linha Clássica 30.1 Branca (P ao GG)', imgFrom: 0 },
@@ -106,12 +82,12 @@
       id: 'tricomas',
       slug: 'eu-amo-tricomas',
       name: 'Eu Amo Tricomas',
-      tagRight: 'PURPLE HAZE · SOUR DIESEL · OG KUSH',
+      tagRight: 'ESTAMPA AUTORAL · BOTÂNICA NA LUPA',
       thumb: 'assets/tricomas-purple-1.jpeg',
       thumb2: 'assets/tricomas-sourdiesel-1.jpeg',
       wide: true,
-      desc: 'Onde mora a química real da planta: terpenos, canabinoides e resina vistos na lupa. Estudo botânico em três colorways exclusivas (Purple Haze no preto, Sour Diesel no azul-marinho e OG Kush no off-white), disponível nas linhas Clássica 30.1, OverHeavy 220g e OverLight Extra G.',
-      images: ['assets/tricomas-purple-1.jpeg', 'assets/tricomas-purple-2.jpeg', 'assets/tricomas-purple-5.jpeg', 'assets/tricomas-purple-6.jpeg', 'assets/tricomas-sourdiesel-1.jpeg', 'assets/tricomas-sourdiesel-2.jpeg', 'assets/tricomas-sourdiesel-5.jpeg', 'assets/tricomas-sourdiesel-6.jpeg', 'assets/tricomas-ogkush-1.jpeg', 'assets/tricomas-ogkush-2.jpeg', 'assets/tricomas-ogkush-5.jpeg', 'assets/tricomas-ogkush-6.jpeg', 'assets/pote-shoot-vert-1.webp'],
+      desc: 'Onde mora a química real da planta: terpenos, canabinoides e resina vistos na lupa. Uma celebração botânica em três paletas ligadas a genéticas clássicas (Purple Haze, Sour Diesel e OG Kush).',
+      images: ['assets/tricomas-purple-1.jpeg', 'assets/tricomas-purple-2.jpeg', 'assets/tricomas-purple-5.jpeg', 'assets/tricomas-purple-6.jpeg', 'assets/tricomas-sourdiesel-1.jpeg', 'assets/tricomas-sourdiesel-2.jpeg', 'assets/tricomas-sourdiesel-5.jpeg', 'assets/tricomas-sourdiesel-6.jpeg', 'assets/tricomas-ogkush-1.jpeg', 'assets/tricomas-ogkush-2.jpeg', 'assets/tricomas-ogkush-5.jpeg', 'assets/tricomas-ogkush-6.jpeg'],
       variants: [
         { lineId: 'pf', colorId: 'preto', price: 'R$ 139', fit: 'Linha Clássica 30.1 Purple Haze (Preta)', imgFrom: 0 },
         { lineId: 'pf', colorId: 'azul-marinho', price: 'R$ 139', fit: 'Linha Clássica 30.1 Sour Diesel (Azul Marinho)', imgFrom: 4 },
@@ -126,11 +102,11 @@
       id: 'sugiro',
       slug: 'sugiro-maconha',
       name: 'Sugiro Maconha (se informar sobre)',
-      tagRight: 'CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3',
+      tagRight: 'ESTAMPA AUTORAL · DUPLA LEITURA',
       thumb: 'assets/sugiromaconha-1.jpeg',
       thumb2: 'assets/sugiromaconha-2.jpeg',
-      desc: 'Menos pânico moral e mais leitura. O problema nunca foi a planta, sempre foi a falta de repertório de quem julga sem ler uma linha. Lettering rascunhado à mão sobre malha preta, disponível na Clássica 30.1, na OverHeavy Suedine 220g e na OverLight Extra G.',
-      images: ['assets/sugiromaconha-1.jpeg', 'assets/sugiromaconha-2.jpeg', 'assets/sugiromaconha-6.jpeg', 'assets/sugiromaconha-7.jpeg', 'assets/pote-shoot-vert-1.webp'],
+      desc: 'Menos pânico moral e mais leitura. A brincadeira tipográfica em dois tempos chama o olhar de longe e entrega o recado de perto pra quem ainda julga sem ter lido uma linha.',
+      images: ['assets/sugiromaconha-1.jpeg', 'assets/sugiromaconha-2.jpeg', 'assets/sugiromaconha-6.jpeg', 'assets/sugiromaconha-7.jpeg'],
       variants: [
         { lineId: 'pf', colorId: 'preto', price: 'R$ 139', fit: 'Linha Clássica 30.1 Preta (P ao GG)' },
         { lineId: 'casca', colorId: 'preto', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Preta (P ao GG)' },
@@ -141,11 +117,11 @@
       id: 'medicina',
       slug: 'medicina-ancestral',
       name: 'Medicina Ancestral',
-      tagRight: 'CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3',
+      tagRight: 'ESTAMPA AUTORAL · SABER TRADICIONAL',
       thumb: 'assets/medicinaancestral-1.jpeg',
       thumb2: 'assets/medicinaancestral-2.jpeg',
-      desc: 'Séculos de conhecimento botânico e uso tradicional não apagam por decreto. Arte autoral em preto e vermelho aplicada exclusivamente em malhas claras (Branca e Off-White), nas linhas Clássica 30.1, OverHeavy 220g e OverLight Extra G.',
-      images: ['assets/medicinaancestral-1.jpeg', 'assets/medicinaancestral-2.jpeg', 'assets/medicinaancestral-7.jpeg', 'assets/medicinaancestral-8.jpeg', 'assets/medicinaancestral-9.jpeg', 'assets/medicinaancestral-10.jpeg', 'assets/pote-shoot-vert-1.webp'],
+      desc: 'Séculos de conhecimento botânico e uso tradicional não apagam por decreto. Arte autoral em preto e vermelho que lembra de onde essa história vem antes da proibição moderna.',
+      images: ['assets/medicinaancestral-1.jpeg', 'assets/medicinaancestral-2.jpeg', 'assets/medicinaancestral-7.jpeg', 'assets/medicinaancestral-8.jpeg', 'assets/medicinaancestral-9.jpeg', 'assets/medicinaancestral-10.jpeg'],
       variants: [
         { lineId: 'pf', colorId: 'branco', price: 'R$ 139', fit: 'Linha Clássica 30.1 Branca (P ao GG)', imgFrom: 0 },
         { lineId: 'casca', colorId: 'offwhite', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Off-White (P ao GG)', imgFrom: 0 },
@@ -157,6 +133,7 @@
 
   var state = {
     catalogById: {},
+    catalogStatus: 'loading',
     modalOpen: false,
     activeLookId: 'maconheiro',
     activeImageIdx: 0,
@@ -263,30 +240,42 @@
   function getSizesForCombo(lookId, lineId, colorId) {
     var lId = lineId || 'pf';
     var cId = colorId || 'preto';
-    var bp = state.catalogById[lookId];
+    var bp = state.catalogStatus === 'ready' ? state.catalogById[lookId] : null;
     var bOpt = bp && Array.isArray(bp.options)
       ? bp.options.find(function (o) { return o.line_id === lId && o.color_id === cId; })
       : null;
     if (bOpt && Array.isArray(bOpt.sizes) && bOpt.sizes.length) {
       return bOpt.sizes.map(function (s) {
+        var st = String(s.status || 'INDISPONIVEL');
+        var available = typeof s.available === 'boolean'
+          ? s.available
+          : (st === 'PRONTA_ENTREGA' || st === 'ENVIO_3_DIAS' || st === 'PRE_COMPRA' || st === 'SOB_ENCOMENDA');
         return {
           sku: s.sku,
           size: s.size,
-          status: s.status,
-          label: '● ' + Cart.getItemPostageLabel(s.status),
-          lead: s.lead,
+          status: st,
+          available: available,
+          finished_qty: typeof s.finished_qty === 'number' ? s.finished_qty : null,
+          blank_qty: typeof s.blank_qty === 'number' ? s.blank_qty : 0,
+          made_to_order_enabled: typeof s.made_to_order_enabled === 'boolean' ? s.made_to_order_enabled : undefined,
+          label: '● ' + Cart.getItemPostageLabel(st),
+          lead: available ? (s.lead || null) : null,
         };
       });
     }
 
     var sizeList = lId === 'espacoso' ? ['G1', 'G2', 'G3'] : ['P', 'M', 'G', 'GG'];
+    var fallbackStatus = state.catalogStatus === 'loading' ? 'CARREGANDO' : 'INDISPONIVEL';
     return sizeList.map(function (sz) {
       var sku = lookId + '_' + lId + '_' + cId + '_' + sz.toLowerCase();
-      var fq = FINISHED_INVENTORY[sku] || 0;
-      var bq = BLANK_INVENTORY[lId + ':' + cId + ':' + sz] || 0;
-      var st = fq > 0 ? 'PRONTA_ENTREGA' : (bq > 0 ? 'ENVIO_3_DIAS' : 'PRE_COMPRA');
-      var lead = fq > 0 ? '24h' : (bq > 0 ? '3 dias úteis' : '7 a 10 dias úteis');
-      return { sku: sku, size: sz, status: st, label: '● ' + Cart.getItemPostageLabel(st), lead: lead };
+      return {
+        sku: sku,
+        size: sz,
+        status: fallbackStatus,
+        available: false,
+        label: '● ' + Cart.getItemPostageLabel(fallbackStatus),
+        lead: null,
+      };
     });
   }
 
@@ -302,7 +291,9 @@
     var i1 = sizes.findIndex(function (s) { return s.status === 'PRONTA_ENTREGA'; });
     if (i1 >= 0) return i1;
     var i2 = sizes.findIndex(function (s) { return s.status === 'ENVIO_3_DIAS'; });
-    return i2 >= 0 ? i2 : 0;
+    if (i2 >= 0) return i2;
+    var i3 = sizes.findIndex(function (s) { return Boolean(s.available); });
+    return i3 >= 0 ? i3 : 0;
   }
 
   /* ===== MODAL PRODUTO ===== */
@@ -507,19 +498,38 @@
     var selectedSize = sizes[state.selectedSizeIdx] || sizes[0];
 
     el('pm-sizes').innerHTML = sizes.map(function (s, si) {
-      var cls = 'pm-size-btn' + (s.status === 'PRONTA_ENTREGA' ? ' imm' : '') + (si === state.selectedSizeIdx ? ' active' : '');
+      var isImm = s.status === 'PRONTA_ENTREGA';
+      var isUnavail = state.catalogStatus !== 'loading' && !s.available;
+      var cls = 'pm-size-btn' + (isImm ? ' imm' : '') + (isUnavail ? ' unavail' : '') + (si === state.selectedSizeIdx ? ' active' : '');
       return '<button type="button" class="' + cls + '" data-pm-size="' + si + '" data-pm-size-name="' + esc(s.size) + '">' + esc(s.size) + '</button>';
     }).join('');
 
     if (selectedSize) {
-      var stCls = selectedSize.status === 'PRONTA_ENTREGA' ? 'imm' : (selectedSize.status === 'ENVIO_3_DIAS' || selectedSize.status === 'SOB_ENCOMENDA' ? 'd3' : 'pre');
       var postageLabel = Cart.getItemPostageLabel(selectedSize.status);
-      el('pm-status-badge').className = 'pm-status-badge ' + stCls;
-      el('pm-status-badge').textContent = selectedSize.status === 'PRONTA_ENTREGA'
-        ? ('● ' + postageLabel + ' · Pronta-entrega')
-        : ('● ' + postageLabel);
-      el('pm-add-btn').textContent = 'COMPRAR AGORA · ' + postageLabel.toUpperCase() + ' →';
-      if (bagBtn) bagBtn.textContent = '+ ADICIONAR AO CARRINHO';
+      if (!selectedSize.available) {
+        el('pm-status-badge').className = 'pm-status-badge ' + (selectedSize.status === 'CARREGANDO' ? 'pre' : 'unavail');
+        el('pm-status-badge').textContent = '● ' + postageLabel;
+        if (addBtn) {
+          addBtn.disabled = true;
+          addBtn.textContent = selectedSize.status === 'CARREGANDO' ? 'CONSULTANDO ESTOQUE...' : 'INDISPONÍVEL NO MOMENTO';
+        }
+        if (bagBtn) {
+          bagBtn.disabled = true;
+          bagBtn.textContent = '+ ADICIONAR AO CARRINHO';
+        }
+      } else {
+        var stCls = selectedSize.status === 'PRONTA_ENTREGA' ? 'imm' : (selectedSize.status === 'ENVIO_3_DIAS' || selectedSize.status === 'SOB_ENCOMENDA' ? 'd3' : 'pre');
+        el('pm-status-badge').className = 'pm-status-badge ' + stCls;
+        el('pm-status-badge').textContent = '● ' + postageLabel;
+        if (addBtn) {
+          addBtn.disabled = false;
+          addBtn.textContent = 'COMPRAR AGORA · ' + postageLabel.toUpperCase() + ' →';
+        }
+        if (bagBtn) {
+          bagBtn.disabled = false;
+          bagBtn.textContent = '+ ADICIONAR AO CARRINHO';
+        }
+      }
     }
 
     renderSizeGuideInModal();
@@ -592,14 +602,30 @@
     state.shippingDestination = res.destination;
 
     if (res.destination && res.destination.city) {
-      var addrEl = el('cart-address');
-      if (addrEl && !addrEl.value.trim()) {
-        addrEl.value = [
-          res.destination.street ? res.destination.street + ', Nº ' : '',
-          res.destination.neighborhood || '',
-          res.destination.city + '/' + (res.destination.uf || ''),
-        ].filter(Boolean).join(' - ');
-      }
+      var fillAddrField = function (id, val) {
+        var field = el(id);
+        if (!field) return;
+        var clean = String(val || '').trim();
+        var wasAutofilled = field.getAttribute('data-autofilled') === '1';
+        if (!field.value.trim() || wasAutofilled) {
+          field.value = clean;
+          if (clean) {
+            field.setAttribute('data-autofilled', '1');
+          } else {
+            field.setAttribute('data-autofilled', '0');
+          }
+        }
+        if (!field._tiwManualTrack) {
+          field._tiwManualTrack = true;
+          field.addEventListener('input', function () {
+            field.setAttribute('data-autofilled', '0');
+          });
+        }
+      };
+      fillAddrField('cart-street', res.destination.street || '');
+      fillAddrField('cart-neighborhood', res.destination.neighborhood || '');
+      fillAddrField('cart-city', res.destination.city || '');
+      fillAddrField('cart-uf', (res.destination.uf || '').toUpperCase());
     }
 
     renderShippingSection('pm');
@@ -616,7 +642,7 @@
     var coupon = Cart.getCoupon();
     var pill = el('float-coupon-pill');
     if (pill) {
-      if (coupon && coupon.code) {
+      if (coupon && coupon.code && Number(coupon.discount_pct || 0) > 0) {
         pill.textContent = '✓ ' + coupon.code + ' · ' + coupon.discount_pct + '% OFF';
         pill.classList.add('visible');
       } else {
@@ -700,7 +726,9 @@
     formView.style.display = 'block';
 
     el('cart-items-list').innerHTML = cart.map(function (c, i) {
-      var stLabel = Cart.getItemPostageLabel(c.status);
+      var stLabel = typeof Cart.getItemCartLeadLabel === 'function'
+        ? Cart.getItemCartLeadLabel(c)
+        : Cart.getItemPostageLabel(c.status);
       return '<div class="cart-item-card">' +
         '<div style="flex:1;">' +
           '<div style="font-family:var(--display);font-size:14px;">' + esc(c.name) + '</div>' +
@@ -719,7 +747,7 @@
 
     var coupon = Cart.getCoupon();
     var cpWrap = el('cart-coupon-area');
-    if (coupon && coupon.code) {
+    if (coupon && coupon.code && Number(coupon.discount_pct || 0) > 0) {
       cpWrap.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.35);padding:8px 12px;border-radius:4px;">' +
           '<div>' +
@@ -927,7 +955,12 @@
       }
       var sizes = getSizesForCombo(active.id, variant.lineId, variant.colorId);
       var size = sizes[state.selectedSizeIdx] || sizes[0];
-      if (!size) return false;
+      if (!size || !size.available) {
+        showHomeToast(size && size.status === 'CARREGANDO'
+          ? 'Aguarde a verificação do estoque.'
+          : 'Este tamanho está indisponível no momento.');
+        return false;
+      }
       var price = parseFloat(String(variant.price || '0').replace(/[^0-9,]/g, '').replace(',', '.')) || 139;
       var sku = size.sku || (active.id + '_' + (variant.lineId || 'pf') + '_' + (variant.colorId || 'preto') + '_' + size.size.toLowerCase());
       Cart.addItem({
@@ -940,6 +973,9 @@
         qty: 1,
         status: size.status,
         lead: size.lead,
+        finished_qty: size.finished_qty,
+        blank_qty: size.blank_qty,
+        made_to_order_enabled: size.made_to_order_enabled,
       });
       if (typeof Cart.trackEvent === 'function') {
         Cart.trackEvent('add_to_cart', {
@@ -1049,7 +1085,18 @@
       if (state.isSubmittingCheckout) return;
 
       var cep = el('cart-cep').value.trim();
+      var street = el('cart-street').value.trim();
+      var number = el('cart-number').value.trim();
+      var complement = el('cart-complement').value.trim();
+      var neighborhood = el('cart-neighborhood').value.trim();
+      var city = el('cart-city').value.trim();
+      var uf = el('cart-uf').value.trim().toUpperCase().slice(0, 2);
       var lgpdAccepted = Boolean(el('cart-lgpd').checked);
+      if (street.length < 2 || number.length < 1 || neighborhood.length < 2 || city.length < 2 || uf.length !== 2) {
+        state.checkoutError = 'Preencha o endereço completo de entrega: rua/logradouro, número (use S/N se não houver), bairro, cidade e UF.';
+        renderCartDrawer();
+        return;
+      }
       if (!lgpdAccepted) {
         state.checkoutError = 'Confirme o aceite da Política de Privacidade (LGPD) e Trocas (CDC) para finalizar o pedido.';
         renderCartDrawer();
@@ -1074,7 +1121,12 @@
             email: el('cart-email').value,
             phone: el('cart-phone').value,
             cep: cep,
-            address: el('cart-address').value,
+            street: street,
+            number: number,
+            complement: complement,
+            neighborhood: neighborhood,
+            city: city,
+            uf: uf,
           },
           shipping: shipOpt,
           lgpdAccepted: true,
@@ -1202,14 +1254,14 @@
       var paidOrder = params.get('pedido') || params.get('order_nsu');
       var statusParam = params.get('status');
       if (paidOrder && (statusParam === 'pago' || params.get('receipt_url') || params.get('transaction_nsu'))) {
-        global.location.replace('/obrigado?pedido=' + encodeURIComponent(paidOrder) + '&status=pago');
+        global.location.replace('/obrigado?pedido=' + encodeURIComponent(paidOrder));
         return;
       }
     } catch (e) {}
 
     Cart.initCouponFromUrl().then(function (res) {
       syncFloatingIndicators();
-      if (hasUrlCoupon && res && res.ok && res.coupon) {
+      if (hasUrlCoupon && res && res.ok && res.coupon && Number(res.coupon.discount_pct || 0) > 0) {
         var t = el('home-toast');
         if (t) {
           t.textContent = '✓ Cupom ' + res.coupon.code + ' aplicado (-' + res.coupon.discount_pct + '% nas peças)!';
@@ -1222,14 +1274,23 @@
 
     try {
       var resp = await fetch('/api/catalog');
-      var data = await resp.json();
-      if (data && data.success && Array.isArray(data.products)) {
+      var data = await resp.json().catch(function () { return null; });
+      if (resp.ok && data && data.success && data.inventory_verified === true && Array.isArray(data.products)) {
         var map = {};
         data.products.forEach(function (p) { map[p.id] = p; });
         state.catalogById = map;
-        if (state.modalOpen) renderProductModal();
+        state.catalogStatus = 'ready';
+        if (state.modalOpen && !state.userInteracted) {
+          openLook(state.activeLookId);
+          return;
+        }
+      } else {
+        state.catalogStatus = 'error';
       }
-    } catch (e) {}
+    } catch (e) {
+      state.catalogStatus = 'error';
+    }
+    if (state.modalOpen) renderProductModal();
   }
 
   init();

@@ -78,7 +78,7 @@
     <section class="p-gallery" aria-label="Galeria da peça">
       <div class="p-stage">
         <img id="p-main-img" src="/assets/justdoobit-black-1.jpeg" alt="Camiseta Just Doob It TiwShirts — malha premium em pote hermético" fetchpriority="high" width="900" height="1000" />
-        <div class="p-counter" id="p-img-counter">1 / 10</div>
+        <div class="p-counter" id="p-img-counter">1 / 9</div>
         <button type="button" class="p-arrow prev" onclick="tiwGalleryStep(-1)" aria-label="Foto anterior">‹</button>
         <button type="button" class="p-arrow next" onclick="tiwGalleryStep(1)" aria-label="Próxima foto">›</button>
       </div>
@@ -118,18 +118,14 @@
     <button type="button" class="p-thumb " onclick="tiwGallerySelect(8)" aria-label="Ver foto 9 da Camiseta Just Doob It">
       <img src="/assets/justdoobit-white-8.jpeg" alt="Camiseta Just Doob It TiwShirts — foto 9" loading="lazy" decoding="async" width="72" height="72" />
     </button>
-  
-    <button type="button" class="p-thumb " onclick="tiwGallerySelect(9)" aria-label="Ver foto 10 da Camiseta Just Doob It">
-      <img src="/assets/pote-shoot-vert-1.webp" alt="Camiseta Just Doob It TiwShirts — foto 10" loading="lazy" decoding="async" width="72" height="72" />
-    </button>
   </div>
     </section>
 
     <!-- INFORMAÇÕES & COMPRA -->
     <aside class="p-panel">
-      <div class="p-tag">CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3</div>
+      <div class="p-tag">ESTAMPA AUTORAL · SÁTIRA DE RUA</div>
       <h1 class="p-title">Camiseta Just Doob It</h1>
-      <p class="p-desc">Ícone da cultura de rua reinterpretado no traço autoral da TiwShirts. Sem discurso longo: quem conhece a referência entende no primeiro olhar. Disponível nas linhas Clássica 30.1, OverHeavy Suedine 220g e OverLight Extra G (G1 ao G3).</p>
+      <p class="p-desc">Ícone da cultura de rua reinterpretado no traço autoral da TiwShirts. Sem discurso longo: quem conhece a referência do slogan e da fumaça pega a ironia no primeiro olhar.</p>
 
       <div class="p-price-row">
         <div id="p-price-display"><span class="price-now">R$ 139</span></div>
@@ -160,6 +156,14 @@
         <button type="button" class="btn-outline-add" onclick="tiwAddToCart()">+ SACOLA</button>
       </div>
 
+      <div class="p-jar-card">
+        <img src="/assets/pote-shoot-vert-1.webp" alt="Pote hermético reutilizável da TiwShirts" loading="lazy" decoding="async" width="52" height="64" />
+        <div>
+          <div class="p-jar-title">Embalagem inclusa: pote hermético reutilizável</div>
+          <div class="p-jar-note">Todas as variantes saem vedadas neste pote com rótulo autoral. A foto mostra a embalagem, não uma cor ou variação da camiseta.</div>
+        </div>
+      </div>
+
       <!-- SIMULADOR DE FRETE MELHOR ENVIO -->
       <div class="ship-box">
         <div class="sel-label"><span>Simular Frete &amp; Prazo (Melhor Envio)</span><span>Origem Sorocaba/SP</span></div>
@@ -178,7 +182,7 @@
 
   <!-- ESPECIFICAÇÕES & MODELAGENS (CONTEÚDO ESTÁTICO SEO) -->
   <section class="p-section">
-    <h2>Comparativo de Caimento e 3 Linhas Oficiais</h2>
+    <h2>Comparativo de Caimento, Medidas e Acabamento</h2>
     <div class="specs-grid">
       <div class="spec-card">
         <h3>Clássica 30.1 · R$ 139 — reta e leve</h3>
@@ -303,7 +307,18 @@
             <input id="ck-email" type="email" required placeholder="E-mail p/ rastreio *" />
             <input id="ck-phone" type="tel" required placeholder="WhatsApp c/ DDD *" />
           </div>
-          <input id="ck-address" type="text" required placeholder="Rua, número, complemento, bairro, cidade/UF *" />
+          <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;">
+            <input id="ck-street" type="text" required autocomplete="address-line1" placeholder="Rua / Avenida / Estrada *" />
+            <input id="ck-number" type="text" required placeholder="Nº (ou S/N) *" />
+          </div>
+          <div class="ck-grid-2">
+            <input id="ck-complement" type="text" autocomplete="address-line2" placeholder="Complemento (apto, casa...)" />
+            <input id="ck-neighborhood" type="text" required placeholder="Bairro *" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 74px;gap:8px;">
+            <input id="ck-city" type="text" required autocomplete="address-level2" placeholder="Cidade *" />
+            <input id="ck-uf" type="text" required maxlength="2" autocomplete="address-level1" placeholder="UF *" style="text-transform:uppercase;" />
+          </div>
 
           <div class="ip-badge">⚡ Pix Taxa Zero ou Cartão até 12x · Checkout Seguro InfinitePay</div>
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#A1A1AA;line-height:1.45;margin:4px 0;cursor:pointer;">
@@ -322,8 +337,8 @@
 
   <div id="p-toast" class="p-toast"></div>
 
-  <script>window.TIW_PRODUCT = {"id":"justdoobit","slug":"just-doob-it","name":"Just Doob It","tagRight":"CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3","seoKeywords":"camiseta just doob it, camiseta streetwear autoral, suedine oversized 220g, plus size g1 g2 g3","thumb":"assets/justdoobit-black-1.jpeg","desc":"Ícone da cultura de rua reinterpretado no traço autoral da TiwShirts. Sem discurso longo: quem conhece a referência entende no primeiro olhar. Disponível nas linhas Clássica 30.1, OverHeavy Suedine 220g e OverLight Extra G (G1 ao G3).","images":["assets/justdoobit-black-1.jpeg","assets/justdoobit-black-2.jpeg","assets/justdoobit-black-focus.jpeg","assets/justdoobit-black-8.jpeg","assets/justdoobit-black-9.jpeg","assets/justdoobit-white-1.jpeg","assets/justdoobit-white-2.jpeg","assets/justdoobit-white-7.jpeg","assets/justdoobit-white-8.jpeg","assets/pote-shoot-vert-1.webp"],"variants":[{"lineId":"pf","colorId":"preto","price":139,"fit":"Linha Clássica 30.1 Preta (P ao GG)","imgFrom":0},{"lineId":"pf","colorId":"branco","price":139,"fit":"Linha Clássica 30.1 Branca (P ao GG)","imgFrom":5},{"lineId":"casca","colorId":"preto","price":179,"fit":"Linha OverHeavy Suedine 220g Preta (P ao GG)","imgFrom":0},{"lineId":"casca","colorId":"offwhite","price":179,"fit":"Linha OverHeavy Suedine 220g Off-White (P ao GG)","imgFrom":5},{"lineId":"espacoso","colorId":"preto","price":179,"fit":"Linha OverLight Extra G Preta (G1 ao G3)","imgFrom":0},{"lineId":"espacoso","colorId":"branco","price":179,"fit":"Linha OverLight Extra G Branca (G1 ao G3)","imgFrom":5},{"lineId":"espacoso","colorId":"offwhite","price":179,"fit":"Linha OverLight Extra G Off-White (G1 ao G3)","imgFrom":5}]};</script>
-  <script src="/assets/tiw-cart.js?v=20261130b" defer></script>
-  <script src="/assets/product-page.js?v=20261130b" defer></script>
+  <script>window.TIW_PRODUCT = {"id":"justdoobit","slug":"just-doob-it","name":"Just Doob It","tagRight":"ESTAMPA AUTORAL · SÁTIRA DE RUA","seoKeywords":"camiseta just doob it, camiseta streetwear autoral, suedine oversized 220g, plus size g1 g2 g3","thumb":"assets/justdoobit-black-1.jpeg","desc":"Ícone da cultura de rua reinterpretado no traço autoral da TiwShirts. Sem discurso longo: quem conhece a referência do slogan e da fumaça pega a ironia no primeiro olhar.","images":["assets/justdoobit-black-1.jpeg","assets/justdoobit-black-2.jpeg","assets/justdoobit-black-focus.jpeg","assets/justdoobit-black-8.jpeg","assets/justdoobit-black-9.jpeg","assets/justdoobit-white-1.jpeg","assets/justdoobit-white-2.jpeg","assets/justdoobit-white-7.jpeg","assets/justdoobit-white-8.jpeg"],"variants":[{"lineId":"pf","colorId":"preto","price":139,"fit":"Linha Clássica 30.1 Preta (P ao GG)","imgFrom":0},{"lineId":"pf","colorId":"branco","price":139,"fit":"Linha Clássica 30.1 Branca (P ao GG)","imgFrom":5},{"lineId":"casca","colorId":"preto","price":179,"fit":"Linha OverHeavy Suedine 220g Preta (P ao GG)","imgFrom":0},{"lineId":"casca","colorId":"offwhite","price":179,"fit":"Linha OverHeavy Suedine 220g Off-White (P ao GG)","imgFrom":5},{"lineId":"espacoso","colorId":"preto","price":179,"fit":"Linha OverLight Extra G Preta (G1 ao G3)","imgFrom":0},{"lineId":"espacoso","colorId":"branco","price":179,"fit":"Linha OverLight Extra G Branca (G1 ao G3)","imgFrom":5},{"lineId":"espacoso","colorId":"offwhite","price":179,"fit":"Linha OverLight Extra G Off-White (G1 ao G3)","imgFrom":5}]};</script>
+  <script src="/assets/tiw-cart.js?v=20261206a" defer></script>
+  <script src="/assets/product-page.js?v=20261206a" defer></script>
 </body>
 </html>

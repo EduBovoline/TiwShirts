@@ -78,7 +78,7 @@
     <section class="p-gallery" aria-label="Galeria da peça">
       <div class="p-stage">
         <img id="p-main-img" src="/assets/maconhasalvavidas-1.jpeg" alt="Camiseta Maconha Salva Vidas TiwShirts — malha premium em pote hermético" fetchpriority="high" width="900" height="1000" />
-        <div class="p-counter" id="p-img-counter">1 / 13</div>
+        <div class="p-counter" id="p-img-counter">1 / 12</div>
         <button type="button" class="p-arrow prev" onclick="tiwGalleryStep(-1)" aria-label="Foto anterior">‹</button>
         <button type="button" class="p-arrow next" onclick="tiwGalleryStep(1)" aria-label="Próxima foto">›</button>
       </div>
@@ -130,18 +130,14 @@
     <button type="button" class="p-thumb " onclick="tiwGallerySelect(11)" aria-label="Ver foto 12 da Camiseta Maconha Salva Vidas">
       <img src="/assets/maconhasalvavidas-black-full.png" alt="Camiseta Maconha Salva Vidas TiwShirts — foto 12" loading="lazy" decoding="async" width="72" height="72" />
     </button>
-  
-    <button type="button" class="p-thumb " onclick="tiwGallerySelect(12)" aria-label="Ver foto 13 da Camiseta Maconha Salva Vidas">
-      <img src="/assets/pote-shoot-vert-1.webp" alt="Camiseta Maconha Salva Vidas TiwShirts — foto 13" loading="lazy" decoding="async" width="72" height="72" />
-    </button>
   </div>
     </section>
 
     <!-- INFORMAÇÕES & COMPRA -->
     <aside class="p-panel">
-      <div class="p-tag">CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3</div>
+      <div class="p-tag">ESTAMPA AUTORAL · SAÚDE E REALIDADE</div>
       <h1 class="p-title">Camiseta Maconha Salva Vidas</h1>
-      <p class="p-desc">Fato clínico e realidade de milhares de famílias que não cabem mais debaixo do tapete. Arte central de alta definição com contraste verde-limão, disponível nas linhas Clássica 30.1, OverHeavy Suedine 220g e OverLight Extra G (G1 ao G3).</p>
+      <p class="p-desc">Fato clínico e rotina real de milhares de famílias que não cabem mais debaixo do tapete. Arte central com contraste verde-limão pra defender em voz alta o acesso à saúde que o preconceito tenta esconder.</p>
 
       <div class="p-price-row">
         <div id="p-price-display"><span class="price-now">R$ 139</span></div>
@@ -172,6 +168,14 @@
         <button type="button" class="btn-outline-add" onclick="tiwAddToCart()">+ SACOLA</button>
       </div>
 
+      <div class="p-jar-card">
+        <img src="/assets/pote-shoot-vert-1.webp" alt="Pote hermético reutilizável da TiwShirts" loading="lazy" decoding="async" width="52" height="64" />
+        <div>
+          <div class="p-jar-title">Embalagem inclusa: pote hermético reutilizável</div>
+          <div class="p-jar-note">Todas as variantes saem vedadas neste pote com rótulo autoral. A foto mostra a embalagem, não uma cor ou variação da camiseta.</div>
+        </div>
+      </div>
+
       <!-- SIMULADOR DE FRETE MELHOR ENVIO -->
       <div class="ship-box">
         <div class="sel-label"><span>Simular Frete &amp; Prazo (Melhor Envio)</span><span>Origem Sorocaba/SP</span></div>
@@ -190,7 +194,7 @@
 
   <!-- ESPECIFICAÇÕES & MODELAGENS (CONTEÚDO ESTÁTICO SEO) -->
   <section class="p-section">
-    <h2>Comparativo de Caimento e 3 Linhas Oficiais</h2>
+    <h2>Comparativo de Caimento, Medidas e Acabamento</h2>
     <div class="specs-grid">
       <div class="spec-card">
         <h3>Clássica 30.1 · R$ 139 — reta e leve</h3>
@@ -315,7 +319,18 @@
             <input id="ck-email" type="email" required placeholder="E-mail p/ rastreio *" />
             <input id="ck-phone" type="tel" required placeholder="WhatsApp c/ DDD *" />
           </div>
-          <input id="ck-address" type="text" required placeholder="Rua, número, complemento, bairro, cidade/UF *" />
+          <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;">
+            <input id="ck-street" type="text" required autocomplete="address-line1" placeholder="Rua / Avenida / Estrada *" />
+            <input id="ck-number" type="text" required placeholder="Nº (ou S/N) *" />
+          </div>
+          <div class="ck-grid-2">
+            <input id="ck-complement" type="text" autocomplete="address-line2" placeholder="Complemento (apto, casa...)" />
+            <input id="ck-neighborhood" type="text" required placeholder="Bairro *" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 74px;gap:8px;">
+            <input id="ck-city" type="text" required autocomplete="address-level2" placeholder="Cidade *" />
+            <input id="ck-uf" type="text" required maxlength="2" autocomplete="address-level1" placeholder="UF *" style="text-transform:uppercase;" />
+          </div>
 
           <div class="ip-badge">⚡ Pix Taxa Zero ou Cartão até 12x · Checkout Seguro InfinitePay</div>
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#A1A1AA;line-height:1.45;margin:4px 0;cursor:pointer;">
@@ -334,8 +349,8 @@
 
   <div id="p-toast" class="p-toast"></div>
 
-  <script>window.TIW_PRODUCT = {"id":"salvavidas","slug":"maconha-salva-vidas","name":"Maconha Salva Vidas","tagRight":"CLÁSSICA 30.1 · OVERHEAVY 220G · OVERLIGHT G1-G3","seoKeywords":"camiseta maconha salva vidas, camiseta cannabis medicinal, streetwear brasil, suedine 220g","thumb":"assets/maconhasalvavidas-1.jpeg","desc":"Fato clínico e realidade de milhares de famílias que não cabem mais debaixo do tapete. Arte central de alta definição com contraste verde-limão, disponível nas linhas Clássica 30.1, OverHeavy Suedine 220g e OverLight Extra G (G1 ao G3).","images":["assets/maconhasalvavidas-1.jpeg","assets/maconhasalvavidas-2.jpeg","assets/maconhasalvavidas-3.jpeg","assets/maconhasalvavidas-4.jpeg","assets/maconhasalvavidas-5.jpeg","assets/maconhasalvavidas-6.jpeg","assets/maconhasalvavidas-7.jpeg","assets/maconhasalvavidas-black-1.jpeg","assets/maconhasalvavidas-black-6.jpeg","assets/maconhasalvavidas-black-7.jpeg","assets/maconhasalvavidas-black-8.jpeg","assets/maconhasalvavidas-black-full.png","assets/pote-shoot-vert-1.webp"],"variants":[{"lineId":"pf","colorId":"preto","price":139,"fit":"Linha Clássica 30.1 Preta (P ao GG)","imgFrom":7},{"lineId":"pf","colorId":"branco","price":139,"fit":"Linha Clássica 30.1 Branca (P ao GG)","imgFrom":0},{"lineId":"casca","colorId":"preto","price":179,"fit":"Linha OverHeavy Suedine 220g Preta (P ao GG)","imgFrom":7},{"lineId":"casca","colorId":"offwhite","price":179,"fit":"Linha OverHeavy Suedine 220g Off-White (P ao GG)","imgFrom":0},{"lineId":"espacoso","colorId":"preto","price":179,"fit":"Linha OverLight Extra G Preta (G1 ao G3)","imgFrom":7},{"lineId":"espacoso","colorId":"branco","price":179,"fit":"Linha OverLight Extra G Branca (G1 ao G3)","imgFrom":0},{"lineId":"espacoso","colorId":"offwhite","price":179,"fit":"Linha OverLight Extra G Off-White (G1 ao G3)","imgFrom":0}]};</script>
-  <script src="/assets/tiw-cart.js?v=20261130b" defer></script>
-  <script src="/assets/product-page.js?v=20261130b" defer></script>
+  <script>window.TIW_PRODUCT = {"id":"salvavidas","slug":"maconha-salva-vidas","name":"Maconha Salva Vidas","tagRight":"ESTAMPA AUTORAL · SAÚDE E REALIDADE","seoKeywords":"camiseta maconha salva vidas, camiseta cannabis medicinal, streetwear brasil, suedine 220g","thumb":"assets/maconhasalvavidas-1.jpeg","desc":"Fato clínico e rotina real de milhares de famílias que não cabem mais debaixo do tapete. Arte central com contraste verde-limão pra defender em voz alta o acesso à saúde que o preconceito tenta esconder.","images":["assets/maconhasalvavidas-1.jpeg","assets/maconhasalvavidas-2.jpeg","assets/maconhasalvavidas-3.jpeg","assets/maconhasalvavidas-4.jpeg","assets/maconhasalvavidas-5.jpeg","assets/maconhasalvavidas-6.jpeg","assets/maconhasalvavidas-7.jpeg","assets/maconhasalvavidas-black-1.jpeg","assets/maconhasalvavidas-black-6.jpeg","assets/maconhasalvavidas-black-7.jpeg","assets/maconhasalvavidas-black-8.jpeg","assets/maconhasalvavidas-black-full.png"],"variants":[{"lineId":"pf","colorId":"preto","price":139,"fit":"Linha Clássica 30.1 Preta (P ao GG)","imgFrom":7},{"lineId":"pf","colorId":"branco","price":139,"fit":"Linha Clássica 30.1 Branca (P ao GG)","imgFrom":0},{"lineId":"casca","colorId":"preto","price":179,"fit":"Linha OverHeavy Suedine 220g Preta (P ao GG)","imgFrom":7},{"lineId":"casca","colorId":"offwhite","price":179,"fit":"Linha OverHeavy Suedine 220g Off-White (P ao GG)","imgFrom":0},{"lineId":"espacoso","colorId":"preto","price":179,"fit":"Linha OverLight Extra G Preta (G1 ao G3)","imgFrom":7},{"lineId":"espacoso","colorId":"branco","price":179,"fit":"Linha OverLight Extra G Branca (G1 ao G3)","imgFrom":0},{"lineId":"espacoso","colorId":"offwhite","price":179,"fit":"Linha OverLight Extra G Off-White (G1 ao G3)","imgFrom":0}]};</script>
+  <script src="/assets/tiw-cart.js?v=20261206a" defer></script>
+  <script src="/assets/product-page.js?v=20261206a" defer></script>
 </body>
 </html>

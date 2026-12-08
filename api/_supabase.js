@@ -106,15 +106,23 @@ function adminHeaders(req, extra = {}) {
   };
 }
 
+function getServiceKey() {
+  const raw = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  return raw.replace(/^['"]|['"]$/g, '').trim();
+}
+
 function serviceOrAnonHeaders(extra = {}) {
-  const svc = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const svc = getServiceKey();
   if (svc) {
-    return {
+    const headers = {
       apikey: svc,
-      Authorization: `Bearer ${svc}`,
       'Content-Type': 'application/json',
       ...extra,
     };
+    if (!svc.startsWith('sb_secret_') && !svc.startsWith('sb_publishable_')) {
+      headers.Authorization = `Bearer ${svc}`;
+    }
+    return headers;
   }
   return anonHeaders(extra);
 }
@@ -270,6 +278,7 @@ module.exports = {
   setCors,
   anonHeaders,
   adminHeaders,
+  getServiceKey,
   serviceOrAnonHeaders,
   getBearerToken,
   getStaffContext,

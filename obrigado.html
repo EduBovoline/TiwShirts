@@ -67,6 +67,19 @@
       text-transform: uppercase; letter-spacing: 0.08em;
       background: rgba(74,222,128,0.14); border: 1px solid rgba(74,222,128,0.35); color: var(--green);
     }
+    .badge.warn {
+      background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.38); color: #fbbf24;
+    }
+    .badge.danger {
+      background: rgba(248,113,113,0.14); border-color: rgba(248,113,113,0.38); color: #fca5a5;
+    }
+    .order-breakdown {
+      margin-top: 12px; padding: 12px 16px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.78rem; color: var(--dim);
+      display: none; flex-direction: column; gap: 5px;
+    }
+    .order-breakdown-row { display: flex; justify-content: space-between; gap: 12px; }
     h1 { font-size: clamp(1.65rem, 3.5vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 14px; line-height: 1.15; }
     .lead { color: var(--dim); margin-top: 10px; font-size: 0.96rem; }
 
@@ -133,10 +146,10 @@
 
   <main class="wrap">
     <section class="card">
-      <div class="badge" id="status-badge">✓ Pedido Registrado</div>
-      <h1 id="thank-title">Obrigado por fortalecer a TiwShirts!</h1>
+      <div class="badge warn" id="status-badge">● Verificando pagamento...</div>
+      <h1 id="thank-title">Acompanhamento do seu pedido</h1>
       <p class="lead" id="thank-sub">
-        Recebemos seu pedido e já estamos cuidando de cada detalhe. Todas as peças saem de Sorocaba/SP vedadas no nosso Pote Hermético Oficial.
+        Estamos consultando a confirmação oficial do pagamento junto ao gateway. Todas as peças saem de Sorocaba/SP vedadas no Pote Hermético Oficial.
       </p>
 
       <div class="order-meta">
@@ -146,9 +159,11 @@
         </div>
         <div style="text-align:right;">
           <div style="font-family:var(--mono);font-size:0.68rem;color:var(--muted);text-transform:uppercase;">Resumo</div>
-          <div class="order-total" id="ord-total">Acompanhamento ativo</div>
+          <div class="order-total" id="ord-total">Aguardando confirmação</div>
         </div>
       </div>
+
+      <div class="order-breakdown" id="ord-breakdown"></div>
 
       <div class="timeline" aria-label="Etapas do pedido">
         <div class="tl-step done" id="st-1">
@@ -196,8 +211,8 @@
   <script>
     (function () {
       const qp = new URLSearchParams(window.location.search);
-      const paramOrder = (qp.get('pedido') || qp.get('order_id') || '').trim().toUpperCase();
-      const paramStatus = (qp.get('status') || '').trim().toLowerCase();
+      const paramOrder = (qp.get('pedido') || qp.get('order_id') || qp.get('order_nsu') || '').trim().toUpperCase();
+      const paramToken = (qp.get('st') || qp.get('token') || '').trim();
 
       let saved = null;
       try {
@@ -205,7 +220,17 @@
       } catch {}
 
       const orderId = paramOrder || (saved && saved.orderId) || '';
-      const isPaid = paramStatus === 'pago' || paramStatus === 'approved' || paramStatus === 'paid';
+      const statusToken = paramToken || (saved && saved.orderId === orderId && saved.statusToken) || '';
+      const badgeEl = document.getElementById('status-badge');
+      const titleEl = document.getElementById('thank-title');
+      const subEl = document.getElementById('thank-sub');
+      const totEl = document.getElementById('ord-total');
+      const breakdownEl = document.getElementById('ord-breakdown');
+      const st2El = document.getElementById('st-2');
+
+      function fmtBRL(n) {
+        return 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
+      }
 
       if (orderId) {
         document.getElementById('ord-id').textContent = orderId;
@@ -216,24 +241,110 @@
       }
 
       if (saved && saved.orderId === orderId && saved.total != null) {
-        document.getElementById('ord-total').textContent = 'R$ ' + Number(saved.total).toFixed(2).replace('.', ',');
+        totEl.textContent = fmtBRL(saved.total);
       }
 
-      if (isPaid) {
-        document.getElementById('status-badge').textContent = '✓ Pagamento Confirmado';
-        document.getElementById('thank-title').textContent = 'Pagamento confirmado! Obrigado pela compra.';
-        document.getElementById('thank-sub').textContent =
-          'Recebemos a confirmação do seu pagamento e seu pedido já entrou na fila de separação no Pote Hermético Oficial. Enviaremos o código de rastreio por e-mail e WhatsApp assim que for despachado.';
-        document.getElementById('st-2').classList.add('done');
+      function renderBreakdown(p) {
+        if (!breakdownEl || !p) return;
+        const rows = [
+          '<div class="order-breakdown-row"><span>Subtotal das peças</span><strong>' + fmtBRL(p.subtotal) + '</strong></div>',
+        ];
+        if (Number(p.discount || 0) > 0) {
+          rows.push('<div class="order-breakdown-row" style="color:#4ade80;"><span>Desconto' + (p.coupon ? ' (' + String(p.coupon) + ')' : '') + '</span><strong>− ' + fmtBRL(p.discount) + '</strong></div>');
+        }
+        rows.push('<div class="order-breakdown-row"><span>Frete</span><strong>' + fmtBRL(p.shipping) + '</strong></div>');
+        rows.push('<div class="order-breakdown-row" style="color:#F4F4F5;border-top:1px solid rgba(255,255,255,0.08);padding-top:4px;margin-top:2px;"><span>Total</span><strong>' + fmtBRL(p.value) + '</strong></div>');
+        breakdownEl.innerHTML = rows.join('');
+        breakdownEl.style.display = 'flex';
+      }
 
-        if (typeof gtag === 'function') {
-          gtag('event', 'purchase_thank_you', {
-            transaction_id: orderId || undefined,
-            value: saved && saved.total ? Number(saved.total) : undefined,
-            currency: 'BRL',
-          });
+      function applyState(stateName, purchaseData) {
+        if (purchaseData && purchaseData.value != null) {
+          totEl.textContent = fmtBRL(purchaseData.value);
+          renderBreakdown(purchaseData);
+        }
+
+        if (stateName === 'approved') {
+          badgeEl.className = 'badge';
+          badgeEl.textContent = '✓ Pagamento Confirmado';
+          titleEl.textContent = 'Pagamento confirmado! Obrigado pela compra.';
+          subEl.textContent =
+            'Recebemos a confirmação do gateway InfinitePay e seu pedido já entrou na fila de separação no Pote Hermético Oficial. Enviaremos o código de rastreio assim que for postado.';
+          if (st2El) st2El.classList.add('done');
+
+          const dedupeKey = 'tiw_purchase_fired_' + orderId;
+          let alreadyFired = false;
+          try {
+            alreadyFired = Boolean(localStorage.getItem(dedupeKey));
+          } catch {}
+
+          if (!alreadyFired && orderId && purchaseData) {
+            try {
+              localStorage.setItem(dedupeKey, new Date().toISOString());
+            } catch {}
+            const gaPayload = {
+              transaction_id: String(purchaseData.transaction_id || orderId),
+              currency: String(purchaseData.currency || 'BRL'),
+              value: Number(purchaseData.value || 0),
+              discount: Number(purchaseData.discount || 0),
+              shipping: Number(purchaseData.shipping || 0),
+              items: Array.isArray(purchaseData.items) ? purchaseData.items : [],
+            };
+            if (purchaseData.coupon) gaPayload.coupon = String(purchaseData.coupon);
+            if (typeof gtag === 'function') {
+              gtag('event', 'purchase', gaPayload);
+            }
+            if (typeof clarity === 'function') {
+              clarity('event', 'purchase_confirmed');
+            }
+          }
+          return;
+        }
+
+        if (stateName === 'refused') {
+          badgeEl.className = 'badge danger';
+          badgeEl.textContent = '✕ Pagamento Não Aprovado';
+          titleEl.textContent = 'Pagamento recusado ou cancelado.';
+          subEl.textContent =
+            'Este pedido não teve aprovação no gateway de pagamento. Nenhuma cobrança foi confirmada. Você pode voltar à loja para tentar novamente ou chamar no WhatsApp se precisar de ajuda.';
+          if (st2El) st2El.classList.remove('done');
+          return;
+        }
+
+        badgeEl.className = 'badge warn';
+        badgeEl.textContent = '● Aguardando Confirmação do Pagamento';
+        titleEl.textContent = 'Pedido registrado · Aguardando pagamento';
+        subEl.textContent =
+          'Seu pedido foi registrado no sistema, mas ainda não recebemos a confirmação de pagamento pela InfinitePay. Assim que o Pix ou cartão for aprovado, esta página e seu rastreio atualizam automaticamente.';
+        if (st2El) st2El.classList.remove('done');
+      }
+
+      async function verifyOrderStatus() {
+        if (!orderId || !statusToken) {
+          applyState('pending', null);
+          return;
+        }
+        try {
+          const url = '/api/orders?public_status=1&order_id=' + encodeURIComponent(orderId) + '&st=' + encodeURIComponent(statusToken);
+          const resp = await fetch(url);
+          const data = await resp.json().catch(function () { return null; });
+          if (!resp.ok || !data || !data.success) {
+            applyState('pending', null);
+            return;
+          }
+          if (data.approved === true) {
+            applyState('approved', data.purchase || null);
+          } else if (data.status === 'cancelado') {
+            applyState('refused', data.purchase || null);
+          } else {
+            applyState('pending', data.purchase || null);
+          }
+        } catch (e) {
+          applyState('pending', null);
         }
       }
+
+      verifyOrderStatus();
     })();
   </script>
 </body>

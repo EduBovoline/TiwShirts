@@ -498,7 +498,7 @@ src="https://www.facebook.com/tr?id=2509347146216109&ev=PageView&noscript=1"
               <img src="/assets/detalhe-etiqueta.jpeg" loading="lazy" decoding="async" alt="Etiqueta interna">
             </div>
             <div class="showcase-copy">
-              Costura reforçada de ombro a ombro, gola pesada indeformável e serigrafia de alta definição nas três linhas. Margem de tolerância na costura: até 2 cm.
+              Costura reforçada de ombro a ombro, gola pesada indeformável e estampa de alta definição com acabamento durável nas três linhas. Margem de tolerância na costura: até 2 cm.
             </div>
           </div>
         </div>
@@ -633,6 +633,14 @@ src="https://www.facebook.com/tr?id=2509347146216109&ev=PageView&noscript=1"
             <button type="button" id="pm-bag-btn" class="pm-bag-btn">+ ADICIONAR AO CARRINHO</button>
           </div>
 
+          <div class="pm-jar-card">
+            <img src="/assets/pote-shoot-vert-1.webp" alt="Pote hermético reutilizável da TiwShirts" loading="lazy" decoding="async" width="48" height="60" />
+            <div>
+              <div class="pm-jar-title">Embalagem inclusa · Pote hermético reutilizável</div>
+              <div class="pm-jar-note">Toda camiseta sai vedada neste pote com rótulo autoral. A foto mostra a embalagem, não uma variação de cor.</div>
+            </div>
+          </div>
+
           <div class="pm-ship-box">
             <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:#C5A880;letter-spacing:0.08em;margin-bottom:6px;">
               <span>SIMULAR FRETE &amp; PRAZO</span>
@@ -703,7 +711,18 @@ src="https://www.facebook.com/tr?id=2509347146216109&ev=PageView&noscript=1"
             <input id="cart-email" class="tiw-input" type="email" required aria-label="E-mail para acompanhamento" placeholder="E-mail para rastreio *">
             <input id="cart-phone" class="tiw-input" type="tel" required aria-label="WhatsApp para avisos" placeholder="WhatsApp c/ DDD *">
           </div>
-          <input id="cart-address" class="tiw-input" type="text" required aria-label="Endereço de entrega" placeholder="Rua, número, complemento, bairro, cidade/UF *">
+          <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;">
+            <input id="cart-street" class="tiw-input" type="text" required autocomplete="address-line1" aria-label="Rua ou logradouro" placeholder="Rua / Avenida / Estrada *">
+            <input id="cart-number" class="tiw-input" type="text" required aria-label="Número" placeholder="Nº (ou S/N) *">
+          </div>
+          <div class="ck-grid-2">
+            <input id="cart-complement" class="tiw-input" type="text" autocomplete="address-line2" aria-label="Complemento (opcional)" placeholder="Complemento (apto, casa...)">
+            <input id="cart-neighborhood" class="tiw-input" type="text" required aria-label="Bairro" placeholder="Bairro *">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 74px;gap:8px;">
+            <input id="cart-city" class="tiw-input" type="text" required autocomplete="address-level2" aria-label="Cidade" placeholder="Cidade *">
+            <input id="cart-uf" class="tiw-input" type="text" required maxlength="2" autocomplete="address-level1" aria-label="UF" placeholder="UF *" style="text-transform:uppercase;">
+          </div>
 
           <div style="font-family:var(--mono);font-size:10.5px;color:#C5A880;letter-spacing:0.06em;margin-top:4px;">2. PAGAMENTO SEGURO UNIFICADO</div>
           <div class="ip-banner">
@@ -776,7 +795,7 @@ src="https://www.facebook.com/tr?id=2509347146216109&ev=PageView&noscript=1"
 
   <div id="home-toast" class="home-toast" role="status" aria-live="polite"></div>
 
-  <script src="/assets/tiw-cart.js?v=20261130b" defer></script>
-  <script src="/assets/home.js?v=20261130b" defer></script>
+  <script src="/assets/tiw-cart.js?v=20261206a" defer></script>
+  <script src="/assets/home.js?v=20261206a" defer></script>
 </body>
 </html>

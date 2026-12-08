@@ -244,13 +244,23 @@ module.exports = async (req, res) => {
         const updates = Array.isArray(body.updates) ? body.updates : [body];
         const rows = updates
           .filter((u) => u && u.key)
-          .map((u) => ({
-            key: String(u.key).trim(),
-            kind: u.kind === 'blank' || String(u.key).startsWith('blank:') ? 'blank' : 'finished',
-            qty: Math.max(0, Math.floor(Number(u.qty || 0))),
-            updated_by: staff.email,
-            updated_at: new Date().toISOString(),
-          }));
+          .map((u) => {
+            const rawKey = String(u.key).trim();
+            const rawKind = String(u.kind || '').trim().toLowerCase();
+            const kind =
+              rawKind === 'blank' || rawKey.startsWith('blank:')
+                ? 'blank'
+                : rawKind === 'made_to_order' || rawKey.startsWith('mto:')
+                  ? 'made_to_order'
+                  : 'finished';
+            return {
+              key: rawKey,
+              kind,
+              qty: Math.max(0, Math.floor(Number(u.qty || 0))),
+              updated_by: staff.email,
+              updated_at: new Date().toISOString(),
+            };
+          });
 
         if (!rows.length) {
           return res.status(400).json({ success: false, error: 'Nenhuma chave de estoque informada.' });

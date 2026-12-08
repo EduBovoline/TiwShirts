@@ -28,100 +28,242 @@ const PRODUCTS = [
 ];
 
 const CATALOG = [
-  { product: 'maconheiro', combos: [{ line: 'pf', color: 'preto' }, { line: 'casca', color: 'preto' }, { line: 'espacoso', color: 'preto' }] },
-  { product: 'legaliza',   combos: [{ line: 'pf', color: 'preto' }, { line: 'casca', color: 'preto' }, { line: 'espacoso', color: 'preto' }] },
+  {
+    product: 'maconheiro',
+    combos: [
+      { line: 'pf', color: 'preto', made_to_order: true },
+      { line: 'casca', color: 'preto', made_to_order: true },
+      { line: 'espacoso', color: 'preto', made_to_order: true },
+    ],
+  },
+  {
+    product: 'legaliza',
+    combos: [
+      { line: 'pf', color: 'preto', made_to_order: true },
+      { line: 'casca', color: 'preto', made_to_order: true },
+      { line: 'espacoso', color: 'preto', made_to_order: true },
+    ],
+  },
   {
     product: 'justdoobit',
     combos: [
-      { line: 'pf', color: 'preto' }, { line: 'pf', color: 'branco' },
-      { line: 'casca', color: 'preto' }, { line: 'casca', color: 'offwhite' },
-      { line: 'espacoso', color: 'preto' }, { line: 'espacoso', color: 'branco' }, { line: 'espacoso', color: 'offwhite' },
+      { line: 'pf', color: 'preto', made_to_order: true },
+      { line: 'pf', color: 'branco', made_to_order: true },
+      { line: 'casca', color: 'preto', made_to_order: true },
+      { line: 'casca', color: 'offwhite', made_to_order: true },
+      { line: 'espacoso', color: 'preto', made_to_order: true },
+      { line: 'espacoso', color: 'branco', made_to_order: true },
+      { line: 'espacoso', color: 'offwhite', made_to_order: true },
     ],
   },
   {
     product: 'salvavidas',
     combos: [
-      { line: 'pf', color: 'preto' }, { line: 'pf', color: 'branco' },
-      { line: 'casca', color: 'preto' }, { line: 'casca', color: 'offwhite' },
-      { line: 'espacoso', color: 'preto' }, { line: 'espacoso', color: 'branco' }, { line: 'espacoso', color: 'offwhite' },
+      { line: 'pf', color: 'preto', made_to_order: true },
+      { line: 'pf', color: 'branco', made_to_order: true },
+      { line: 'casca', color: 'preto', made_to_order: true },
+      { line: 'casca', color: 'offwhite', made_to_order: true },
+      { line: 'espacoso', color: 'preto', made_to_order: true },
+      { line: 'espacoso', color: 'branco', made_to_order: true },
+      { line: 'espacoso', color: 'offwhite', made_to_order: true },
     ],
   },
   {
     product: 'tricomas',
     combos: [
-      { line: 'pf', color: 'preto', label: 'Purple Haze' },
-      { line: 'pf', color: 'azul-marinho', label: 'Sour Diesel' },
-      { line: 'pf', color: 'offwhite', label: 'OG Kush' },
-      { line: 'casca', color: 'preto', label: 'Purple Haze' },
-      { line: 'casca', color: 'offwhite', label: 'OG Kush' },
-      { line: 'espacoso', color: 'preto', label: 'Purple Haze' },
-      { line: 'espacoso', color: 'offwhite', label: 'OG Kush' },
+      { line: 'pf', color: 'preto', label: 'Purple Haze', made_to_order: true },
+      { line: 'pf', color: 'azul-marinho', label: 'Sour Diesel', made_to_order: true },
+      { line: 'pf', color: 'offwhite', label: 'OG Kush', made_to_order: true },
+      { line: 'casca', color: 'preto', label: 'Purple Haze', made_to_order: true },
+      { line: 'casca', color: 'offwhite', label: 'OG Kush', made_to_order: true },
+      { line: 'espacoso', color: 'preto', label: 'Purple Haze', made_to_order: true },
+      { line: 'espacoso', color: 'offwhite', label: 'OG Kush', made_to_order: true },
     ],
   },
-  { product: 'sugiro',   combos: [{ line: 'pf', color: 'preto' }, { line: 'casca', color: 'preto' }, { line: 'espacoso', color: 'preto' }] },
-  { product: 'medicina', combos: [{ line: 'pf', color: 'branco' }, { line: 'casca', color: 'offwhite' }, { line: 'espacoso', color: 'branco' }, { line: 'espacoso', color: 'offwhite' }] },
+  {
+    product: 'sugiro',
+    combos: [
+      { line: 'pf', color: 'preto', made_to_order: true },
+      { line: 'casca', color: 'preto', made_to_order: true },
+      { line: 'espacoso', color: 'preto', made_to_order: true },
+    ],
+  },
+  {
+    product: 'medicina',
+    combos: [
+      { line: 'pf', color: 'branco', made_to_order: true },
+      { line: 'casca', color: 'offwhite', made_to_order: true },
+      { line: 'espacoso', color: 'branco', made_to_order: true },
+      { line: 'espacoso', color: 'offwhite', made_to_order: true },
+    ],
+  },
 ];
 
-const DEFAULT_FINISHED_INVENTORY = {
-  'justdoobit_casca_preto_m':    1,
-  'justdoobit_pf_preto_g':       1,
-  'justdoobit_pf_branco_g':      1,
-  'tricomas_pf_azul-marinho_m':  1,
-  'tricomas_pf_preto_g':         1,
-  'sugiro_pf_preto_gg':          1,
-  'salvavidas_casca_preto_g':    1,
-  'medicina_casca_offwhite_g':   1,
-  'salvavidas_casca_offwhite_g': 1,
-  'medicina_pf_branco_m':        1,
-  'salvavidas_pf_preto_m':       1,
-};
+function findCatalogCombo(productId, lineId, colorId) {
+  const entry = CATALOG.find((item) => item.product === productId);
+  if (!entry) return null;
+  return entry.combos.find((c) => c.line === lineId && c.color === colorId) || null;
+}
 
-const DEFAULT_BLANK_INVENTORY = {
-  'casca:offwhite:M':  1,
-  'casca:preto:GG':    1,
-  'espacoso:preto:G1': 1,
-  'espacoso:preto:G2': 2,
-  'espacoso:preto:G3': 1,
-  'espacoso:offwhite:G1': 1,
-  'espacoso:branco:G1':   2,
-};
+function isValidCatalogSize(lineId, sizeUpper) {
+  const line = LINES.find((l) => l.id === lineId);
+  return Boolean(line && line.sizes.includes(sizeUpper));
+}
 
-module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(204).end();
+function normalizeKeyPart(val) {
+  return String(val || '').trim();
+}
 
-  const finishedMap = { ...DEFAULT_FINISHED_INVENTORY };
-  const blankMap = { ...DEFAULT_BLANK_INVENTORY };
+async function loadInventoryState(opts) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const fetcher = typeof options.fetcher === 'function' ? options.fetcher : sbFetch;
+  const headers = options.headers || anonHeaders();
+  const finishedMap = {};
+  const blankMap = {};
+  const mtoMap = {};
 
   try {
-    const invRes = await sbFetch('/rest/v1/tiw_inventory?select=key,kind,qty', { headers: anonHeaders() });
-    if (invRes.ok && Array.isArray(invRes.data)) {
-      for (const row of invRes.data) {
-        if (row.kind === 'blank' || String(row.key).startsWith('blank:')) {
-          const cleanKey = String(row.key).replace(/^blank:/, '');
-          blankMap[cleanKey] = Number(row.qty || 0);
-        } else {
-          finishedMap[row.key] = Number(row.qty || 0);
-        }
+    const invRes = await fetcher('/rest/v1/tiw_inventory?select=key,kind,qty', { headers });
+    if (!invRes || !invRes.ok || !Array.isArray(invRes.data)) {
+      return {
+        verified: false,
+        error: 'Não foi possível consultar o estoque registrado agora.',
+        finishedMap,
+        blankMap,
+        mtoMap,
+      };
+    }
+
+    for (const row of invRes.data) {
+      if (!row || !row.key) continue;
+      const rawKey = normalizeKeyPart(row.key);
+      const kind = String(row.kind || '').trim().toLowerCase();
+      const qty = Math.max(0, Math.floor(Number(row.qty || 0)));
+
+      if (kind === 'blank' || rawKey.startsWith('blank:')) {
+        blankMap[rawKey.replace(/^blank:/, '')] = qty;
+      } else if (kind === 'made_to_order' || rawKey.startsWith('mto:')) {
+        mtoMap[rawKey.replace(/^mto:/, '')] = qty;
+      } else {
+        finishedMap[rawKey] = qty;
       }
     }
-  } catch {}
 
-  function resolveAvailability(sku, lineId, colorId, size) {
-    const finishedQty = Number(finishedMap[sku] || 0);
-    const blankQty = Number(blankMap[`${lineId}:${colorId}:${size}`] || 0);
+    return {
+      verified: true,
+      error: null,
+      finishedMap,
+      blankMap,
+      mtoMap,
+    };
+  } catch (e) {
+    return {
+      verified: false,
+      error: 'Falha ao consultar o estoque registrado.',
+      finishedMap,
+      blankMap,
+      mtoMap,
+    };
+  }
+}
 
-    if (finishedQty > 0) {
-      return { finished_qty: finishedQty, blank_qty: blankQty, status: 'PRONTA_ENTREGA', label: '● Envio imediato (24h)', lead: '24h' };
-    }
-    if (blankQty > 0) {
-      return { finished_qty: 0, blank_qty: blankQty, status: 'ENVIO_3_DIAS', label: '● Envio em 3 dias úteis', lead: '3 dias úteis' };
-    }
-    return { finished_qty: 0, blank_qty: 0, status: 'PRE_COMPRA', label: '● Envio em 7 a 10 dias úteis', lead: '7 a 10 dias úteis' };
+function resolveSkuAvailability(sku, lineId, colorId, size, invState) {
+  if (!invState || invState.verified !== true) {
+    return {
+      finished_qty: 0,
+      blank_qty: 0,
+      made_to_order: false,
+      made_to_order_enabled: false,
+      available: false,
+      status: 'INDISPONIVEL',
+      label: '● Indisponível no momento',
+      lead: null,
+    };
   }
 
+  const finishedMap = invState.finishedMap || {};
+  const blankMap = invState.blankMap || {};
+  const mtoMap = invState.mtoMap || {};
+  const productId = String(sku || '').split('_')[0];
+  const sizeUpper = String(size || '').toUpperCase();
+  const combo = findCatalogCombo(productId, lineId, colorId);
+
+  if (!combo || !isValidCatalogSize(lineId, sizeUpper)) {
+    return {
+      finished_qty: 0,
+      blank_qty: 0,
+      made_to_order: false,
+      made_to_order_enabled: false,
+      available: false,
+      status: 'INDISPONIVEL',
+      label: '● Indisponível no momento',
+      lead: null,
+    };
+  }
+
+  let mtoEnabled = Boolean(combo.made_to_order === true);
+  if (Object.prototype.hasOwnProperty.call(mtoMap, sku)) {
+    mtoEnabled = Number(mtoMap[sku]) > 0;
+  } else if (Object.prototype.hasOwnProperty.call(mtoMap, `${lineId}:${colorId}:${sizeUpper}`)) {
+    mtoEnabled = Number(mtoMap[`${lineId}:${colorId}:${sizeUpper}`]) > 0;
+  } else if (Object.prototype.hasOwnProperty.call(mtoMap, `${productId}:${lineId}:${colorId}`)) {
+    mtoEnabled = Number(mtoMap[`${productId}:${lineId}:${colorId}`]) > 0;
+  }
+
+  const finishedQty = Math.max(0, Number(finishedMap[sku] || 0));
+  const blankQty = Math.max(0, Number(blankMap[`${lineId}:${colorId}:${sizeUpper}`] || 0));
+
+  if (finishedQty > 0) {
+    return {
+      finished_qty: finishedQty,
+      blank_qty: blankQty,
+      made_to_order: false,
+      made_to_order_enabled: mtoEnabled,
+      available: true,
+      status: 'PRONTA_ENTREGA',
+      label: '● Pronta entrega · Postagem em até 24h úteis',
+      lead: '24h',
+    };
+  }
+  if (blankQty > 0) {
+    return {
+      finished_qty: 0,
+      blank_qty: blankQty,
+      made_to_order: true,
+      made_to_order_enabled: mtoEnabled,
+      available: true,
+      status: 'ENVIO_3_DIAS',
+      label: '● Produção rápida · Postagem em até 3 dias úteis',
+      lead: '3 dias úteis',
+    };
+  }
+  if (mtoEnabled) {
+    return {
+      finished_qty: 0,
+      blank_qty: 0,
+      made_to_order: true,
+      made_to_order_enabled: true,
+      available: true,
+      status: 'PRE_COMPRA',
+      label: '● Sob encomenda · Postagem em 7 a 10 dias úteis',
+      lead: '7 a 10 dias úteis',
+    };
+  }
+
+  return {
+    finished_qty: 0,
+    blank_qty: 0,
+    made_to_order: false,
+    made_to_order_enabled: false,
+    available: false,
+    status: 'INDISPONIVEL',
+    label: '● Indisponível no momento',
+    lead: null,
+  };
+}
+
+function buildCatalogPayload(invState) {
+  const verified = Boolean(invState && invState.verified === true);
   const combosById = {};
   for (const entry of CATALOG) combosById[entry.product] = entry.combos;
 
@@ -132,7 +274,7 @@ module.exports = async (req, res) => {
       const color = COLORS.find((c) => c.id === combo.color);
       const sizes = (line ? line.sizes : []).map((size) => {
         const sku = `${prod.id}_${combo.line}_${combo.color}_${size.toLowerCase()}`;
-        return { size, sku, ...resolveAvailability(sku, combo.line, combo.color, size) };
+        return { size, sku, ...resolveSkuAvailability(sku, combo.line, combo.color, size, invState) };
       });
       return {
         key: `${combo.line}:${combo.color}`,
@@ -149,15 +291,39 @@ module.exports = async (req, res) => {
     return { id: prod.id, name: prod.name, options };
   });
 
-  res.status(200).json({
-    success: true,
+  return {
+    success: verified,
+    inventory_verified: verified,
+    ...(verified ? {} : { error: (invState && invState.error) || 'Não foi possível verificar o estoque agora.' }),
     lead_immediate: '24h',
     lead_blank: '3 dias úteis',
     lead_reprint: '7 a 10 dias úteis',
     checkout_provider: 'infinitepay',
     infinitepay_handle: (process.env.INFINITEPAY_HANDLE || 'edu_bovoline').replace(/^\$/, ''),
-    blank_inventory: blankMap,
+    blank_inventory: verified && invState.blankMap ? invState.blankMap : {},
+    made_to_order_inventory: verified && invState.mtoMap ? invState.mtoMap : {},
     count: products.length,
     products,
-  });
-};
+  };
+}
+
+async function catalogHandler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
+  const invState = await loadInventoryState();
+  const payload = buildCatalogPayload(invState);
+  return res.status(invState.verified ? 200 : 503).json(payload);
+}
+
+catalogHandler.loadInventoryState = loadInventoryState;
+catalogHandler.resolveSkuAvailability = resolveSkuAvailability;
+catalogHandler.buildCatalogPayload = buildCatalogPayload;
+catalogHandler.CATALOG = CATALOG;
+catalogHandler.LINES = LINES;
+catalogHandler.COLORS = COLORS;
+catalogHandler.PRODUCTS = PRODUCTS;
+
+module.exports = catalogHandler;

@@ -9,7 +9,7 @@
       "title": "Pote Hermético Editorial 01",
       "format": "Stories / Vertical (4:5 e 9:16)",
       "file": "/assets/pote-shoot-vert-1.webp",
-      "caption": "Todas as peças saem lacradas no Pote Hermético Oficial."
+      "caption": "Embalagem colecionável com rótulo autoral da TiwShirts."
     },
     {
       "id": "story-pote-2",
@@ -21,13 +21,49 @@
       "caption": "Embalagem colecionável com rótulo autoral TiwShirts."
     },
     {
+      "id": "story-pote-preta",
+      "category": "stories",
+      "type": "image",
+      "title": "Pote Hermético — Camiseta Preta (Estúdio)",
+      "format": "Stories / Vertical (9:16)",
+      "file": "/assets/parceiros-kit/pote-apresentacao-preta.jpg",
+      "caption": "Apresentação oficial da peça escura dobrada dentro do pote hermético."
+    },
+    {
+      "id": "story-pote-branca",
+      "category": "stories",
+      "type": "image",
+      "title": "Pote Hermético — Camiseta Branca (Estúdio)",
+      "format": "Stories / Vertical (9:16)",
+      "file": "/assets/parceiros-kit/pote-apresentacao-branca.jpg",
+      "caption": "Apresentação da peça clara no pote hermético oficial com rótulo Medicina Ancestral."
+    },
+    {
+      "id": "story-potes-prateleira",
+      "category": "stories",
+      "type": "image",
+      "title": "Potes Herméticos — Linha Completa na Prateleira",
+      "format": "Stories / Vertical (9:16)",
+      "file": "/assets/parceiros-kit/potes-prateleira-linha.jpg",
+      "caption": "Seis cores e estampas embaladas nos potes herméticos da marca."
+    },
+    {
+      "id": "story-potes-vitrine",
+      "category": "stories",
+      "type": "image",
+      "title": "Potes Herméticos — Vitrine de Loja / Headshop",
+      "format": "Stories / Vertical (9:16)",
+      "file": "/assets/parceiros-kit/potes-vitrine-loja.jpg",
+      "caption": "Exposição dos potes TiwShirts no ponto de venda parceiro."
+    },
+    {
       "id": "story-vento",
       "category": "stories",
       "type": "image",
       "title": "Editorial Rua & Manifesto",
       "format": "Stories / Fundo de Texto",
       "file": "/assets/full-vento.jpeg",
-      "caption": "Ideal para colocar caixinha de cupom e link em cima."
+      "caption": "Foto editorial de rua para fundo de Story ou Reels."
     },
     {
       "id": "feed-maconheiro",
@@ -63,7 +99,7 @@
       "title": "Maconha Salva Vidas",
       "format": "Feed / Carrossel",
       "file": "/assets/maconhasalvavidas-1.jpeg",
-      "caption": "Estampa central verde-limão de alta definição."
+      "caption": "Estampa central verde-limão sobre a cannabis como cuidado e saúde."
     },
     {
       "id": "feed-tricomas",

@@ -18,6 +18,7 @@ const {
   SUPABASE_KEY,
   setCors,
   anonHeaders,
+  getServiceKey,
   serviceOrAnonHeaders,
   getStaffContext,
   randomCode,
@@ -79,7 +80,93 @@ async function isCodeTaken(code) {
   return { inCoupons, inPending, taken: inCoupons || inPending };
 }
 
-module.exports = async (req, res) => {
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const AFFILIATE_PAID_STATUSES = ['pago', 'producao', 'enviado', 'entregue'];
+
+function resolveDeliveredAtMs(order) {
+  const o = order && typeof order === 'object' ? order : {};
+  const raw = o.delivered_at || (o.customer && o.customer.delivered_at) || null;
+  if (!raw) return null;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function isOrderCommissionReleased(order, nowMs = Date.now()) {
+  const o = order && typeof order === 'object' ? order : {};
+  if (o.status !== 'entregue' || o.commission_status !== 'pendente') {
+    return { released: false, deliveredAt: null, releaseAt: null };
+  }
+  const delMs = resolveDeliveredAtMs(o);
+  if (!delMs) {
+    return { released: false, deliveredAt: null, releaseAt: null };
+  }
+  const releaseAtMs = delMs + SEVEN_DAYS_MS;
+  return {
+    released: nowMs >= releaseAtMs,
+    deliveredAt: new Date(delMs).toISOString(),
+    releaseAt: new Date(releaseAtMs).toISOString(),
+  };
+}
+
+function computeAffiliateBalances(orders, opts = {}) {
+  const nowMs = Number.isFinite(Number(opts.now)) ? Number(opts.now) : Date.now();
+  const targetCode = opts.couponCode ? normalizeCouponCode(opts.couponCode) : '';
+  const list = Array.isArray(orders) ? orders : [];
+
+  let ordersTotal = 0;
+  let ordersPaid = 0;
+  let salesPaidCents = 0;
+  let releasedCents = 0;
+  let pendingReleaseCents = 0;
+  let paidCents = 0;
+  let awaitingPaymentCents = 0;
+  let canceledCents = 0;
+  const releasedOrderIds = [];
+
+  for (const o of list) {
+    if (targetCode && normalizeCouponCode(o.coupon_code) !== targetCode) continue;
+    ordersTotal += 1;
+    const st = o.status || 'aguardando_pagamento';
+    const cmSt = o.commission_status || '';
+    const totalCents = Math.round(Number(o.total || 0) * 100);
+    const commCents = Math.round(Number(o.commission_amount || 0) * 100);
+
+    if (cmSt === 'cancelado' || st === 'cancelado') {
+      canceledCents += commCents;
+    } else if (AFFILIATE_PAID_STATUSES.includes(st)) {
+      ordersPaid += 1;
+      salesPaidCents += totalCents;
+      if (cmSt === 'pago') {
+        paidCents += commCents;
+      } else if (cmSt === 'pendente') {
+        const rel = isOrderCommissionReleased(o, nowMs);
+        if (rel.released) {
+          releasedCents += commCents;
+          if (o.order_id) releasedOrderIds.push(o.order_id);
+        } else {
+          pendingReleaseCents += commCents;
+        }
+      }
+    } else if (st === 'aguardando_pagamento' && cmSt === 'pendente') {
+      awaitingPaymentCents += commCents;
+    }
+  }
+
+  return {
+    orders_total: ordersTotal,
+    orders_paid: ordersPaid,
+    sales_paid: Number((salesPaidCents / 100).toFixed(2)),
+    commission_released: Number((releasedCents / 100).toFixed(2)),
+    commission_pending_release: Number((pendingReleaseCents / 100).toFixed(2)),
+    commission_pending: Number(((releasedCents + pendingReleaseCents) / 100).toFixed(2)),
+    commission_paid: Number((paidCents / 100).toFixed(2)),
+    commission_awaiting_payment: Number((awaitingPaymentCents / 100).toFixed(2)),
+    commission_canceled: Number((canceledCents / 100).toFixed(2)),
+    released_order_ids: releasedOrderIds,
+  };
+}
+
+async function partnerRequestsHandler(req, res) {
   setCors(res, 'GET, POST, PATCH, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();
 
@@ -178,10 +265,11 @@ module.exports = async (req, res) => {
 
       const authUser = await getAuthenticatedUser(req);
       let createdUserId = null;
+      let serviceKeyRejected = false;
       const rawPassword = String(body.password || '');
 
       // Cria o usuário já confirmado via Auth Admin API (zero bloqueio por limite de e-mail do Supabase!)
-      if (!authUser && process.env.SUPABASE_SERVICE_ROLE_KEY && rawPassword) {
+      if (!authUser && Boolean(getServiceKey()) && rawPassword) {
         if (rawPassword.length < 6) {
           return res.status(400).json({ success: false, error: 'A senha precisa ter no mínimo 6 caracteres.' });
         }
@@ -206,19 +294,25 @@ module.exports = async (req, res) => {
         if (!adminCreateRes.ok) {
           const d = adminCreateRes.data || {};
           const msg = String(d.msg || d.message || d.error_description || d.error || '');
-          if (adminCreateRes.status === 422 || /already|exists|registered/i.test(msg) || d.error_code === 'email_exists') {
+          if (adminCreateRes.status === 401 || /invalid api key|invalid jwt|unauthorized/i.test(msg)) {
+            console.error('[partner-requests] Auth Admin rejeitou a chave de serviço; seguindo com fallback anon:', adminCreateRes.status, msg);
+            serviceKeyRejected = true;
+            createdUserId = null;
+          } else if (adminCreateRes.status === 422 || /already|exists|registered/i.test(msg) || d.error_code === 'email_exists') {
             return res.status(409).json({
               success: false,
               code: 'EMAIL_EXISTS',
               error: 'Este e-mail já tem cadastro na TiwShirts. Entre pela aba "Já sou Parceiro" (ou use o Link Mágico por e-mail).',
             });
+          } else {
+            return res.status(400).json({
+              success: false,
+              error: msg || 'Não foi possível criar seu acesso agora. Tente novamente.',
+            });
           }
-          return res.status(400).json({
-            success: false,
-            error: msg || 'Não foi possível criar seu acesso agora. Tente novamente.',
-          });
+        } else {
+          createdUserId = (adminCreateRes.data && adminCreateRes.data.id) || null;
         }
-        createdUserId = (adminCreateRes.data && adminCreateRes.data.id) || null;
       }
 
       const effectiveUserId = authUser ? authUser.user.id : createdUserId;
@@ -243,32 +337,49 @@ module.exports = async (req, res) => {
         audience_channel: audienceChannel,
       };
 
-      const writeHeaders = serviceOrAnonHeaders({ Prefer: 'return=representation' });
-      let insRes = await sbFetch('/rest/v1/tiw_partner_requests', {
-        method: 'POST',
-        headers: writeHeaders,
-        body: extendedPayload,
-      });
+      let insRes = null;
+      let savedRow = null;
 
-      if (!insRes.ok && (insRes.status === 400 || isMissingTableError(insRes))) {
+      if (!serviceKeyRejected) {
+        const writeHeaders = serviceOrAnonHeaders({ Prefer: 'return=representation' });
         insRes = await sbFetch('/rest/v1/tiw_partner_requests', {
           method: 'POST',
           headers: writeHeaders,
-          body: basePayload,
+          body: extendedPayload,
         });
+
+        if (!insRes.ok && (insRes.status === 400 || isMissingTableError(insRes))) {
+          insRes = await sbFetch('/rest/v1/tiw_partner_requests', {
+            method: 'POST',
+            headers: writeHeaders,
+            body: basePayload,
+          });
+        }
+        savedRow = insRes.ok && Array.isArray(insRes.data) ? insRes.data[0] : null;
       }
 
-      const savedRow = insRes.ok && Array.isArray(insRes.data) ? insRes.data[0] : null;
-      if (!insRes.ok || !savedRow) {
+      if (serviceKeyRejected || (!insRes || (!insRes.ok && insRes.status === 401))) {
+        const anonPayload = { ...basePayload, user_id: null };
+        insRes = await sbFetch('/rest/v1/tiw_partner_requests', {
+          method: 'POST',
+          headers: anonHeaders({ Prefer: 'return=minimal' }),
+          body: anonPayload,
+        });
+        if (insRes.ok) {
+          savedRow = anonPayload;
+        }
+      }
+
+      if (!insRes || !insRes.ok || !savedRow) {
         return res.status(503).json({
           success: false,
           error: 'Não foi possível gravar sua solicitação de parceiro agora. Tente novamente em instantes.',
         });
       }
 
-      // Se houver SERVICE_ROLE_KEY e Convite VIP com auto_approve, consome convite atomicamente antes de ativar
+      // Se houver SERVICE_ROLE_KEY válida e Convite VIP com auto_approve, consome convite atomicamente antes de ativar
       let autoActivatedCoupon = null;
-      if (inviteRow && inviteRow.auto_approve && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      if (!serviceKeyRejected && inviteRow && inviteRow.auto_approve && Boolean(getServiceKey())) {
         const svcHeaders = serviceOrAnonHeaders({ Prefer: 'return=representation' });
         const claimInv = await sbFetch(
           `/rest/v1/tiw_partner_invites?id=eq.${encodeURIComponent(inviteRow.id)}&used_at=is.null`,
@@ -386,11 +497,17 @@ module.exports = async (req, res) => {
         if (!isPartnerManager) {
           return res.status(403).json({ success: false, error: 'Acesso restrito ao Gestor de Parceiros ou Admin.' });
         }
-        const [reqsRes, invsRes, payRes] = await Promise.all([
+        let [reqsRes, invsRes, payRes] = await Promise.all([
           sbFetch('/rest/v1/tiw_partner_requests?select=*&order=created_at.desc', { headers: userHeaders }),
           sbFetch('/rest/v1/tiw_partner_invites?select=*&order=created_at.desc&limit=50', { headers: userHeaders }),
           sbFetch('/rest/v1/tiw_payout_requests?select=*&order=created_at.desc&limit=50', { headers: userHeaders }),
         ]);
+
+        if (!invsRes.ok && invsRes.status === 403 && getServiceKey()) {
+          invsRes = await sbFetch('/rest/v1/tiw_partner_invites?select=*&order=created_at.desc&limit=50', {
+            headers: serviceOrAnonHeaders(),
+          });
+        }
 
         return res.status(200).json({
           success: true,
@@ -399,6 +516,119 @@ module.exports = async (req, res) => {
           invites: invsRes.ok && Array.isArray(invsRes.data) ? invsRes.data : [],
           payouts: payRes.ok && Array.isArray(payRes.data) ? payRes.data : [],
         });
+      }
+
+      // Se for Gestor de Parceiros / Admin, disponibiliza lista de cupons e permite visualizar como qualquer afiliado
+      let availableCoupons = [];
+      let rawCoupons = [];
+      let rawPartners = [];
+      if (isPartnerManager) {
+        const [cpAllRes, ptAllRes] = await Promise.all([
+          sbFetch('/rest/v1/tiw_coupons?select=id,code,partner_name,discount_pct,commission_pct,active,max_uses,uses_count,expires_at,created_at&order=created_at.desc', { headers: staff.headers }),
+          sbFetch('/rest/v1/tiw_coupon_partners?select=coupon_id,user_id,partner_email,partner_phone,partner_pix,notes', { headers: staff.headers }),
+        ]);
+        rawCoupons = cpAllRes.ok && Array.isArray(cpAllRes.data) ? cpAllRes.data : [];
+        rawPartners = ptAllRes.ok && Array.isArray(ptAllRes.data) ? ptAllRes.data : [];
+        const ptMap = new Map(rawPartners.map((p) => [p.coupon_id, p]));
+        availableCoupons = rawCoupons.map((c) => {
+          const p = ptMap.get(c.id) || {};
+          return {
+            id: c.id,
+            code: c.code,
+            partner_name: c.partner_name,
+            active: Boolean(c.active),
+            partner_email: p.partner_email || '',
+            has_portal_access: Boolean(p.user_id || p.partner_email),
+          };
+        });
+
+        const asCoupon = normalizeCouponCode(req.query && req.query.as_coupon);
+        if (asCoupon) {
+          const targetCoupon = rawCoupons.find((c) => normalizeCouponCode(c.code) === asCoupon);
+          if (!targetCoupon) {
+            return res.status(404).json({ success: false, error: 'Cupom não encontrado para visualização.' });
+          }
+          const targetPartner = rawPartners.find((p) => p.coupon_id === targetCoupon.id) || {};
+          let ordPrevRes = await sbFetch(
+            `/rest/v1/tiw_orders?coupon_code=ilike.${encodeURIComponent(asCoupon)}&select=order_id,coupon_code,status,subtotal,total,commission_pct,commission_amount,commission_status,delivered_at,customer,created_at&order=created_at.desc&limit=100`,
+            { headers: staff.headers }
+          );
+          if (!ordPrevRes.ok && isMissingTableError(ordPrevRes)) {
+            ordPrevRes = await sbFetch(
+              `/rest/v1/tiw_orders?coupon_code=ilike.${encodeURIComponent(asCoupon)}&select=order_id,coupon_code,status,subtotal,total,commission_pct,commission_amount,commission_status,customer,created_at&order=created_at.desc&limit=100`,
+              { headers: staff.headers }
+            );
+          }
+          const [payPrevRes, reqPrevRes] = await Promise.all([
+            sbFetch(`/rest/v1/tiw_payout_requests?coupon_code=eq.${encodeURIComponent(asCoupon)}&select=*&order=created_at.desc&limit=50`, { headers: staff.headers }),
+            sbFetch(`/rest/v1/tiw_partner_requests?requested_code=eq.${encodeURIComponent(asCoupon)}&select=*&order=created_at.desc&limit=20`, { headers: staff.headers }),
+          ]);
+
+          const previewOrdersRaw = ordPrevRes.ok && Array.isArray(ordPrevRes.data) ? ordPrevRes.data : [];
+          const nowMs = Date.now();
+          const previewOrders = previewOrdersRaw.map((o) => {
+            const rel = isOrderCommissionReleased(o, nowMs);
+            return {
+              order_id: o.order_id,
+              coupon_code: o.coupon_code,
+              status: o.status,
+              subtotal: o.subtotal,
+              total: o.total,
+              commission_pct: o.commission_pct,
+              commission_amount: o.commission_amount,
+              commission_status: o.commission_status,
+              delivered_at: rel.deliveredAt || o.delivered_at || null,
+              release_at: rel.releaseAt,
+              commission_released: rel.released,
+              created_at: o.created_at,
+            };
+          });
+          const previewPayouts = payPrevRes.ok && Array.isArray(payPrevRes.data) ? payPrevRes.data : [];
+          const previewRequests = reqPrevRes.ok && Array.isArray(reqPrevRes.data) ? reqPrevRes.data : [];
+          const previewBal = computeAffiliateBalances(previewOrdersRaw, { couponCode: asCoupon, now: nowMs });
+
+          const previewCouponMetrics = {
+            coupon_id: targetCoupon.id,
+            code: targetCoupon.code,
+            partner_name: targetCoupon.partner_name,
+            discount_pct: Number(targetCoupon.discount_pct || 0),
+            commission_pct: Number(targetCoupon.commission_pct || 0),
+            active: Boolean(targetCoupon.active),
+            max_uses: targetCoupon.max_uses,
+            uses_count: Number(targetCoupon.uses_count || 0),
+            expires_at: targetCoupon.expires_at,
+            created_at: targetCoupon.created_at,
+            orders_total: previewBal.orders_total,
+            orders_paid: previewBal.orders_paid,
+            sales_paid: previewBal.sales_paid,
+            commission_released: previewBal.commission_released,
+            commission_pending_release: previewBal.commission_pending_release,
+            commission_pending: previewBal.commission_pending,
+            commission_paid: previewBal.commission_paid,
+            commission_awaiting_payment: previewBal.commission_awaiting_payment,
+            share_url: buildShareUrl(targetCoupon.code),
+          };
+
+          return res.status(200).json({
+            success: true,
+            is_staff: true,
+            admin_preview: {
+              active: true,
+              code: targetCoupon.code,
+              partner_name: targetCoupon.partner_name,
+              partner_email: targetPartner.partner_email || '',
+              partner_phone: targetPartner.partner_phone || '',
+              partner_pix: targetPartner.partner_pix || '',
+              has_portal_access: Boolean(targetPartner.user_id || targetPartner.partner_email),
+            },
+            available_coupons: availableCoupons,
+            user: { id: staff.user.id, email: staff.email },
+            requests: previewRequests,
+            coupons: [previewCouponMetrics],
+            orders: previewOrders,
+            payouts: previewPayouts,
+          });
+        }
       }
 
       // Partner View: busca solicitações (por user_id ou email), dashboard de cupons, extrato de pedidos e saques Pix!
@@ -432,27 +662,50 @@ module.exports = async (req, res) => {
         if (autoIns.ok && Array.isArray(autoIns.data)) requests = autoIns.data;
       }
 
+      const rawPartnerOrders = ordRes.ok && Array.isArray(ordRes.data) ? ordRes.data : [];
+      const partnerNowMs = Date.now();
+      const enrichedPartnerOrders = rawPartnerOrders.map((o) => {
+        const rel = isOrderCommissionReleased(o, partnerNowMs);
+        return {
+          ...o,
+          delivered_at: rel.deliveredAt || o.delivered_at || null,
+          release_at: rel.releaseAt,
+          commission_released: rel.released,
+        };
+      });
+
       const coupons = Array.isArray(dashRes.data)
-        ? dashRes.data.map((c) => ({
-            ...c,
-            discount_pct: Number(c.discount_pct || 0),
-            commission_pct: Number(c.commission_pct || 0),
-            orders_total: Number(c.orders_total || 0),
-            orders_paid: Number(c.orders_paid || 0),
-            sales_paid: Number(c.sales_paid || 0),
-            commission_pending: Number(c.commission_pending || 0),
-            commission_paid: Number(c.commission_paid || 0),
-            commission_awaiting_payment: Number(c.commission_awaiting_payment || 0),
-            share_url: buildShareUrl(c.code),
-          }))
+        ? dashRes.data.map((c) => {
+            const bal = rawPartnerOrders.length
+              ? computeAffiliateBalances(rawPartnerOrders, { couponCode: c.code, now: partnerNowMs })
+              : null;
+            return {
+              ...c,
+              discount_pct: Number(c.discount_pct || 0),
+              commission_pct: Number(c.commission_pct || 0),
+              orders_total: bal ? bal.orders_total : Number(c.orders_total || 0),
+              orders_paid: bal ? bal.orders_paid : Number(c.orders_paid || 0),
+              sales_paid: bal ? bal.sales_paid : Number(c.sales_paid || 0),
+              commission_released: bal ? bal.commission_released : Number(c.commission_released || 0),
+              commission_pending_release: bal
+                ? bal.commission_pending_release
+                : Number(c.commission_pending_release !== undefined ? c.commission_pending_release : c.commission_pending || 0),
+              commission_pending: bal ? bal.commission_pending : Number(c.commission_pending || 0),
+              commission_paid: bal ? bal.commission_paid : Number(c.commission_paid || 0),
+              commission_awaiting_payment: bal ? bal.commission_awaiting_payment : Number(c.commission_awaiting_payment || 0),
+              share_url: buildShareUrl(c.code),
+            };
+          })
         : [];
 
       return res.status(200).json({
         success: true,
-        user: { id: auth.user.id, email: auth.email },
+        is_staff: isPartnerManager,
+        available_coupons: isPartnerManager ? availableCoupons : [],
+        user: { id: (auth && auth.user && auth.user.id) || (staff && staff.user && staff.user.id), email: (auth && auth.email) || (staff && staff.email) },
         requests,
         coupons,
-        orders: ordRes.ok && Array.isArray(ordRes.data) ? ordRes.data : [],
+        orders: enrichedPartnerOrders,
         payouts: payRes.ok && Array.isArray(payRes.data) ? payRes.data : [],
       });
     }
@@ -468,22 +721,31 @@ module.exports = async (req, res) => {
         const preset = TIER_PRESETS[tierKey];
         const token = 'VIP-' + randomCode(6);
         const suggestedCode = body.suggested_code ? normalizeCouponCode(body.suggested_code) : null;
+        const invitePayload = {
+          token,
+          suggested_code: suggestedCode,
+          partner_name: String(body.partner_name || '').trim(),
+          partner_email: String(body.partner_email || '').toLowerCase().trim(),
+          partner_whatsapp: String(body.partner_whatsapp || '').trim(),
+          discount_pct: Number(body.discount_pct ?? preset.discount_pct),
+          commission_pct: Number(body.commission_pct ?? preset.commission_pct),
+          tier: tierKey,
+          auto_approve: body.auto_approve !== false,
+        };
 
-        const invRes = await sbFetch('/rest/v1/tiw_partner_invites', {
+        let invRes = await sbFetch('/rest/v1/tiw_partner_invites', {
           method: 'POST',
           headers: { ...userHeaders, Prefer: 'return=representation' },
-          body: {
-            token,
-            suggested_code: suggestedCode,
-            partner_name: String(body.partner_name || '').trim(),
-            partner_email: String(body.partner_email || '').toLowerCase().trim(),
-            partner_whatsapp: String(body.partner_whatsapp || '').trim(),
-            discount_pct: Number(body.discount_pct ?? preset.discount_pct),
-            commission_pct: Number(body.commission_pct ?? preset.commission_pct),
-            tier: tierKey,
-            auto_approve: body.auto_approve !== false,
-          },
+          body: invitePayload,
         });
+
+        if (!invRes.ok && invRes.status === 403 && getServiceKey()) {
+          invRes = await sbFetch('/rest/v1/tiw_partner_invites', {
+            method: 'POST',
+            headers: serviceOrAnonHeaders({ Prefer: 'return=representation' }),
+            body: invitePayload,
+          });
+        }
 
         if (!invRes.ok) {
           if (isMissingTableError(invRes)) {
@@ -531,28 +793,24 @@ module.exports = async (req, res) => {
           return res.status(409).json({ success: false, error: 'Já existe uma solicitação de saque em andamento para este cupom.' });
         }
 
-        let serverAmount = Number(ownedCoupon.commission_pending || 0);
-        if (ordRes.ok && Array.isArray(ordRes.data)) {
-          serverAmount = Number(
-            ordRes.data
-              .filter(
-                (o) =>
-                  normalizeCouponCode(o.coupon_code) === code &&
-                  ['pago', 'producao', 'enviado', 'entregue'].includes(o.status) &&
-                  o.commission_status === 'pendente'
-              )
-              .reduce((acc, o) => acc + Number(o.commission_amount || 0), 0)
-              .toFixed(2)
-          );
-        }
+        const partnerOrdersList = ordRes.ok && Array.isArray(ordRes.data) ? ordRes.data : [];
+        const bal = computeAffiliateBalances(partnerOrdersList, { couponCode: code });
+        let serverAmount = bal.commission_released;
+        const partnerDoc = String(body.partner_doc || '').trim().slice(0, 40);
 
         if (serverAmount <= 0) {
-          return res.status(400).json({ success: false, error: 'Sem saldo pendente disponível para saque neste cupom.' });
+          const hasAwaitingWindow = bal.commission_pending_release > 0 || Number(ownedCoupon.commission_pending || 0) > 0;
+          return res.status(400).json({
+            success: false,
+            error: hasAwaitingWindow
+              ? 'Suas comissões pagas ainda estão no prazo de garantia (entrega + 7 dias do CDC). Assim que liberar R$ 50,00 ou mais, o saque Pix é destravado.'
+              : 'Sem saldo liberado disponível para saque neste cupom.',
+          });
         }
         if (serverAmount < 50) {
           return res.status(400).json({
             success: false,
-            error: `O valor mínimo para saque Pix é R$ 50,00. Saldo disponível neste cupom: R$ ${serverAmount.toFixed(2).replace('.', ',')}.`,
+            error: `O valor mínimo para saque Pix é R$ 50,00 em comissões liberadas (após entrega + 7 dias). Saldo liberado neste cupom: R$ ${serverAmount.toFixed(2).replace('.', ',')}.`,
           });
         }
 
@@ -566,6 +824,7 @@ module.exports = async (req, res) => {
             amount: serverAmount,
             pix_key: pixKey,
             status: 'solicitado',
+            ...(partnerDoc ? { receipt_note: 'Doc fiscal: ' + partnerDoc } : {}),
           },
         });
         if (!payIns.ok) {
@@ -655,14 +914,38 @@ module.exports = async (req, res) => {
           return res.status(409).json({ success: false, error: 'Solicitação de saque não encontrada ou já liquidada.' });
         }
 
-        await sbFetch(
-          `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(pr.coupon_code)}&status=in.(pago,producao,enviado,entregue)&commission_status=eq.pendente`,
-          {
-            method: 'PATCH',
-            headers: { ...headers, Prefer: 'return=minimal' },
-            body: { commission_status: 'pago', commission_paid_at: new Date().toISOString() },
-          }
+        let relOrdRes = await sbFetch(
+          `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(pr.coupon_code)}&status=eq.entregue&commission_status=eq.pendente&select=order_id,coupon_code,status,commission_status,commission_amount,delivered_at,customer`,
+          { headers }
         );
+        if (!relOrdRes.ok && isMissingTableError(relOrdRes)) {
+          relOrdRes = await sbFetch(
+            `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(pr.coupon_code)}&status=eq.entregue&commission_status=eq.pendente&select=order_id,coupon_code,status,commission_status,commission_amount,customer`,
+            { headers }
+          );
+        }
+        const candidateOrders = relOrdRes.ok && Array.isArray(relOrdRes.data) ? relOrdRes.data : [];
+        const releasedIds = computeAffiliateBalances(candidateOrders, { couponCode: pr.coupon_code }).released_order_ids;
+        if (releasedIds.length > 0) {
+          const inList = releasedIds.map((id) => `"${String(id).replace(/"/g, '')}"`).join(',');
+          await sbFetch(
+            `/rest/v1/tiw_orders?order_id=in.(${encodeURIComponent(inList)})&commission_status=eq.pendente`,
+            {
+              method: 'PATCH',
+              headers: { ...headers, Prefer: 'return=minimal' },
+              body: { commission_status: 'pago', commission_paid_at: new Date().toISOString() },
+            }
+          );
+        } else {
+          await sbFetch(
+            `/rest/v1/tiw_orders?coupon_code=eq.${encodeURIComponent(pr.coupon_code)}&status=eq.entregue&commission_status=eq.pendente`,
+            {
+              method: 'PATCH',
+              headers: { ...headers, Prefer: 'return=minimal' },
+              body: { commission_status: 'pago', commission_paid_at: new Date().toISOString() },
+            }
+          );
+        }
 
         const comm = await dispatchCommEvent(
           'affiliate.payout_paid',
@@ -808,4 +1091,11 @@ module.exports = async (req, res) => {
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message || 'Erro interno no módulo de afiliados.' });
   }
-};
+}
+
+partnerRequestsHandler.computeAffiliateBalances = computeAffiliateBalances;
+partnerRequestsHandler.isOrderCommissionReleased = isOrderCommissionReleased;
+partnerRequestsHandler.resolveDeliveredAtMs = resolveDeliveredAtMs;
+partnerRequestsHandler.AFFILIATE_PAID_STATUSES = AFFILIATE_PAID_STATUSES;
+
+module.exports = partnerRequestsHandler;

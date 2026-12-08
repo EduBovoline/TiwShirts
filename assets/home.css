@@ -749,10 +749,11 @@ a, button, summary { touch-action: manipulation; }
   background: #101010;
   border: 1px solid rgba(255, 255, 255, 0.1);
   width: min(1240px, 94vw);
+  max-width: 100%;
   height: min(88vh, 800px);
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.72fr 1fr;
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
 }
 .tiw-modal-gallery {
   position: relative;
@@ -761,6 +762,8 @@ a, button, summary { touch-action: manipulation; }
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 .tiw-modal-stage {
@@ -813,6 +816,7 @@ a, button, summary { touch-action: manipulation; }
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   overflow-x: auto;
   flex-shrink: 0;
+  max-width: 100%;
 }
 .pm-thumb-btn {
   padding: 0;
@@ -835,6 +839,8 @@ a, button, summary { touch-action: manipulation; }
   gap: 14px;
   overflow-y: auto;
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 .pm-top-actions {
   display: flex;
@@ -889,6 +895,8 @@ a, button, summary { touch-action: manipulation; }
   display: flex;
   flex-direction: column;
   gap: 11px;
+  min-width: 0;
+  max-width: 100%;
 }
 .pm-buy-head {
   display: flex;
@@ -949,6 +957,10 @@ a, button, summary { touch-action: manipulation; }
   color: #B4B4BC;
   cursor: pointer;
   border-radius: 4px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
 }
 .pm-line-btn.active {
   border-color: var(--text);
@@ -1102,6 +1114,7 @@ a, button, summary { touch-action: manipulation; }
 }
 .pm-size-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .pm-size-btn.imm { border-color: rgba(74, 222, 128, 0.45); color: var(--green-aa); }
+.pm-size-btn.unavail { opacity: 0.48; border-style: dashed; color: #71717A; }
 .pm-size-btn.active {
   border-color: var(--text);
   background: var(--text);
@@ -1134,6 +1147,48 @@ a, button, summary { touch-action: manipulation; }
   color: var(--sand);
   border: 1px solid rgba(197, 168, 128, 0.35);
 }
+.pm-status-badge.unavail {
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+.pm-jar-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(197, 168, 128, 0.28);
+  min-width: 0;
+  max-width: 100%;
+}
+.pm-jar-card > div {
+  min-width: 0;
+  flex: 1;
+}
+.pm-jar-card img {
+  width: 48px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pm-jar-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sand);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pm-jar-note {
+  font-size: 11.5px;
+  color: #B4B4BC;
+  line-height: 1.4;
+  margin-top: 2px;
+}
 .pm-btn-row {
   display: flex;
   flex-direction: column;
@@ -1141,6 +1196,7 @@ a, button, summary { touch-action: manipulation; }
 }
 .pm-add-btn {
   width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1151,7 +1207,10 @@ a, button, summary { touch-action: manipulation; }
   border: none;
   font-family: var(--mono);
   font-size: 11.5px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: center;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1161,6 +1220,7 @@ a, button, summary { touch-action: manipulation; }
 }
 .pm-bag-btn {
   width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1171,7 +1231,10 @@ a, button, summary { touch-action: manipulation; }
   border: 1px solid rgba(197, 168, 128, 0.5);
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: center;
   font-weight: 700;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
@@ -1363,10 +1426,11 @@ a, button, summary { touch-action: manipulation; }
   .site-nav { padding: 14px 4vw; }
   .nav-links { gap: 14px; font-size: 10.5px; }
   .tiw-modal-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
     max-height: 92vh;
     overflow-y: auto;
+    overflow-x: hidden;
   }
   .tiw-modal-gallery {
     height: auto;

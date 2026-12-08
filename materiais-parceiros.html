@@ -4,30 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Central de Cards &amp; Material Publicitário · Parceiros TiwShirts</title>
-  <meta name="description" content="Baixe cards prontos, gere artes PNG personalizadas com o seu cupom e copie textos oficiais da TiwShirts." />
+  <meta name="description" content="Monte seu link rastreado, gere cards PNG para Story ou Feed com o seu cupom e copie legendas prontas da TiwShirts." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070708;
       --surface: #121215;
       --surface-2: #18181c;
-      --border: rgba(255,255,255,0.09);
-      --border-strong: rgba(255,255,255,0.17);
+      --border: rgba(255,255,255,0.11);
+      --border-strong: rgba(255,255,255,0.2);
       --accent: #2D5A27;
       --green: #4ade80;
       --sand: #C5A880;
+      --warn: #fbbf24;
+      --danger: #f87171;
       --text: #F4F4F5;
-      --dim: #A1A1AA;
+      --dim: #C4C4CC;
       --muted: #9A9AA3;
       --mono: 'JetBrains Mono', monospace;
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; min-height: 100vh; font-size: 14px; }
     a { color: inherit; text-decoration: none; }
     button, input, select { font-family: inherit; }
     a, button { touch-action: manipulation; }
@@ -35,77 +37,136 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(7,7,8,0.92); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); padding: 14px 24px;
+      background: rgba(7,7,8,0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 14px 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-weight: 800; font-size: 0.88rem; letter-spacing: 0.08em; }
     .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--green); box-shadow: 0 0 12px rgba(74,222,128,0.5); }
     .nav { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
-    .hero-head { margin-bottom: 24px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 64px; }
+    @media (max-width: 560px) { .wrap { padding: 18px 14px 56px; } }
+    .hero-head { margin-bottom: 18px; }
     .eyebrow { font-family: var(--mono); font-size: 11px; color: var(--green); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
-    h1 { font-size: clamp(1.65rem, 3.2vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-    .lead { color: var(--dim); margin-top: 8px; font-size: 14.5px; max-width: 720px; }
+    h1 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .lead { color: var(--dim); margin-top: 8px; font-size: 14.5px; max-width: 740px; }
 
-    .coupon-bar {
-      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;
-      padding: 18px; margin-bottom: 26px; display: grid; grid-template-columns: 1.3fr auto auto; gap: 12px; align-items: center;
+    /* Stepper mobile + desktop */
+    .stepper {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;
+      position: sticky; top: 58px; z-index: 20; background: rgba(7,7,8,0.94); padding: 8px 0; backdrop-filter: blur(10px);
     }
-    @media (max-width: 820px) { .coupon-bar { grid-template-columns: 1fr; } }
-    .coupon-bar input, .coupon-bar select {
-      width: 100%; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text);
-      padding: 10px 12px; border-radius: 8px; font-family: var(--mono); font-weight: 700; font-size: 13px;
+    .step-pill {
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--dim);
     }
-    .coupon-bar input { font-size: 14px; text-transform: uppercase; }
-    .coupon-dest-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    @media (max-width: 560px) { .coupon-dest-row { grid-template-columns: 1fr; } }
+    .step-pill:hover { border-color: var(--sand); color: var(--text); }
+    .step-badge {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      background: rgba(74,222,128,0.14); color: var(--green); border: 1px solid rgba(74,222,128,0.38);
+    }
+    @media (max-width: 560px) {
+      .stepper { gap: 6px; top: 56px; }
+      .step-pill { padding: 7px 8px; font-size: 11px; gap: 6px; }
+    }
+
+    .card-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 22px; scroll-margin-top: 120px;
+    }
+    @media (max-width: 560px) { .card-panel { padding: 16px; } }
+    .section-title { font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sand); margin-bottom: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .field label { font-family: var(--mono); font-size: 11px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .field select, .field input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 11px 12px; border-radius: 8px; font-size: 14px; min-height: 44px;
+    }
+    .field-inline { display: flex; gap: 8px; align-items: stretch; }
+    .field-inline input { flex: 1; text-transform: uppercase; font-family: var(--mono); font-weight: 700; }
+
+    .status-banner {
+      padding: 10px 12px; border-radius: 8px; font-size: 12.5px; line-height: 1.45; margin-bottom: 12px;
+      border: 1px solid var(--border-strong); background: var(--bg); color: var(--dim);
+    }
+    .status-banner.ok { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.4); color: #dcfce7; }
+    .status-banner.warn { background: rgba(251,191,36,0.11); border-color: rgba(251,191,36,0.4); color: #fef3c7; }
+    .status-banner.err { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.45); color: #fecaca; }
+
     .share-pill {
-      padding: 9px 12px; background: var(--bg); border: 1px dashed rgba(197,168,128,0.45);
-      border-radius: 8px; font-family: var(--mono); font-size: 12px; color: var(--green); word-break: break-all;
+      padding: 10px 12px; background: var(--bg); border: 1px dashed rgba(197,168,128,0.48);
+      border-radius: 8px; font-family: var(--mono); font-size: 12px; color: var(--green); word-break: break-all; margin-bottom: 10px;
     }
+
+    .live-stock-pill {
+      padding: 9px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; color: var(--dim); margin-bottom: 12px; display: none;
+    }
+
+    .check-row {
+      display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 14px; font-size: 12.5px; color: var(--dim); cursor: pointer;
+    }
+    .check-row input { width: 16px; height: 16px; margin-top: 2px; accent-color: #4ade80; flex-shrink: 0; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border-strong);
-      background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; min-height: 40px;
     }
     .btn:hover { border-color: var(--sand); }
-    .btn-green { background: var(--green); border-color: var(--green); color: #05150a; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #041208; font-weight: 800; }
+    .btn-green:hover { background: #6ee79c; }
     .btn-sand { background: rgba(197,168,128,0.14); border-color: rgba(197,168,128,0.45); color: var(--sand); }
-    .btn-sm { padding: 7px 11px; font-size: 11.5px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; min-height: 34px; }
+    .link-inline { background: none; border: none; color: var(--sand); text-decoration: underline; font-size: 12px; cursor: pointer; padding: 0; }
 
-    .card-panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 22px; margin-bottom: 28px;
-    }
-    .section-title { font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sand); margin-bottom: 14px; }
-
-    /* Gerador Canvas */
-    .gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
-    @media (max-width: 820px) { .gen-grid { grid-template-columns: 1fr; } }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .field label { font-family: var(--mono); font-size: 11px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.06em; }
-    .field select, .field input {
-      width: 100%; background: var(--bg); border: 1px solid var(--border-strong);
-      color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 13px;
-    }
     .canvas-stage {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background: var(--bg); border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
-    .canvas-stage canvas { max-width: 100%; max-height: 460px; width: auto; height: auto; border-radius: 8px; border: 1px solid var(--border); }
+    .canvas-stage canvas { max-width: 100%; max-height: 500px; width: auto; height: auto; border-radius: 8px; border: 1px solid var(--border); background: #080808; }
+    .dim-badge { font-family: var(--mono); font-size: 11px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.05em; }
 
-    /* Filtros & Biblioteca de Mídia */
+    .qr-preview-box {
+      margin-top: 12px; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .qr-preview-box canvas { width: 88px; height: 88px; border-radius: 6px; background: #fff; padding: 4px; flex-shrink: 0; }
+
+    /* Copias prontas */
+    .copy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .copy-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 15px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .copy-text {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 11px; font-size: 12.5px; color: var(--dim); white-space: pre-line; flex: 1;
+    }
+    .copy-short {
+      background: rgba(197,168,128,0.06); border: 1px dashed rgba(197,168,128,0.32); border-radius: 8px;
+      padding: 10px; font-size: 12px; color: var(--text); white-space: pre-line;
+    }
+
+    /* Biblioteca de Mídia */
     .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .filter-tab {
-      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--dim); font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .filter-tab.active { background: rgba(74,222,128,0.16); border-color: rgba(74,222,128,0.45); color: var(--green); }
 
-    .assets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .assets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; }
     .asset-card {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
       overflow: hidden; display: flex; flex-direction: column;
@@ -117,17 +178,6 @@
     .asset-name { font-size: 13.5px; font-weight: 700; }
     .asset-cap { font-size: 12px; color: var(--dim); flex: 1; }
     .asset-actions { display: flex; gap: 6px; margin-top: 6px; }
-
-    /* Textos prontos */
-    .copy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .copy-box {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 15px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .copy-text {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 11px; font-size: 12.5px; color: var(--dim); white-space: pre-line; flex: 1;
-    }
 
     .toast {
       position: fixed; bottom: 20px; right: 20px; z-index: 120;
@@ -153,8 +203,8 @@
 </head>
 <body>
   <header class="topbar">
-    <a href="/parceiros" class="brand"><span class="dot"></span> TIWSHIRTS · CENTRAL DE MATERIAIS</a>
-    <nav class="nav">
+    <a href="/parceiros" class="brand"><span class="dot" aria-hidden="true"></span> TIWSHIRTS · CENTRAL DE CARDS</a>
+    <nav class="nav" aria-label="Navegação da central">
       <a href="/parceiros" class="btn btn-sm">Painel do Parceiro</a>
       <a href="/" class="btn btn-sm">Loja TiwShirts ↗</a>
     </nav>
@@ -162,128 +212,534 @@
 
   <main class="wrap">
     <div class="hero-head">
-      <div class="eyebrow">Kit Oficial de Divulgação</div>
-      <h1>Cards, Vídeos e Gerador de Arte com o Seu Cupom</h1>
-      <p class="lead">Digite o código do seu cupom abaixo para personalizar automaticamente seu link rastreado, os textos prontos e gerar cards em PNG para Stories ou Feed na hora.</p>
+      <div class="eyebrow">Central de Divulgação</div>
+      <h1>Link, Card PNG e Legendas com o Seu Cupom</h1>
+      <p class="lead">Siga os 3 passos para validar seu código na loja, escolher a estampa e baixar o card PNG pronto nas dimensões certas para Instagram.</p>
     </div>
 
-    <!-- BARRA DE CUPOM -->
-    <section class="coupon-bar" aria-label="Personalizar cupom">
-      <div>
-        <label for="kit-code" style="display:block;font-family:var(--mono);font-size:10.5px;color:var(--sand);text-transform:uppercase;margin-bottom:5px;">Seu Código de Cupom (10% OFF + 10% Comissão)</label>
-        <input id="kit-code" type="text" maxlength="24" placeholder="EX: SEUNOME" />
-        <div class="coupon-dest-row">
-          <div>
-            <label for="kit-dest-product" style="display:block;font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:4px;">Destino do Link</label>
-            <select id="kit-dest-product" aria-label="Destino do link rastreado">
-              <option value="">Loja completa (Home)</option>
-              <option value="eu-amo-tricomas">Eu Amo Tricomas</option>
-              <option value="maconheiro">Maconheiro</option>
-              <option value="legaliza-pra-pobre-tambem">Legaliza Pra Pobre Também</option>
-              <option value="just-doob-it">Just Doob It</option>
-              <option value="maconha-salva-vidas">Maconha Salva Vidas</option>
-              <option value="sugiro-maconha">Sugiro Maconha</option>
-              <option value="medicina-ancestral">Medicina Ancestral</option>
-            </select>
-          </div>
-          <div id="kit-color-wrap" style="display:none;">
-            <label for="kit-dest-color" style="display:block;font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:4px;">Cor da Peça</label>
-            <select id="kit-dest-color" aria-label="Cor da peça para o link"></select>
-          </div>
-        </div>
-        <div class="share-pill" id="kit-url" style="margin-top:10px;">https://tiwshirts.space/?cupom=SEUCUPOM</div>
-      </div>
-      <button type="button" class="btn btn-green" id="copy-url-btn">Copiar Link Rastreado</button>
-      <a id="qr-open-btn" href="https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data=https%3A%2F%2Ftiwshirts.space%2F" target="_blank" rel="noopener" class="btn btn-sand">Abrir QR Code ↗</a>
-    </section>
+    <nav class="stepper" aria-label="Etapas do gerador">
+      <a href="#passo-1" class="step-pill"><span class="step-badge">1</span> Cupom e destino</a>
+      <a href="#passo-2" class="step-pill"><span class="step-badge">2</span> Modelo e foto</a>
+      <a href="#passo-3" class="step-pill"><span class="step-badge">3</span> Prévia e download</a>
+    </nav>
 
-    <!-- GERADOR DE CARD PNG COM CUPOM -->
-    <section class="card-panel">
-      <div class="section-title">1. Gerador Rápido de Card PNG (Stories &amp; Feed)</div>
-      <div class="gen-grid">
+    <!-- PASSO 1: CUPOM E DESTINO -->
+    <section id="passo-1" class="card-panel" aria-labelledby="t-passo-1">
+      <h2 class="section-title" id="t-passo-1">Passo 1 · Cupom e destino do link</h2>
+      <div class="grid-2">
         <div>
           <div class="field">
-            <label for="gen-photo">Escolha a Foto / Estampa</label>
-            <select id="gen-photo">
-              <option value="/assets/pote-shoot-vert-1.webp">Pote Hermético Oficial (Editorial 01)</option>
-              <option value="/assets/pote-shoot-vert-2.webp">Pote Hermético Oficial (Editorial 02)</option>
-              <option value="/assets/maconheiro-1.jpeg">Camiseta Maconheiro</option>
-              <option value="/assets/legaliza-1.jpeg">Camiseta Legaliza Pra Pobre Também</option>
-              <option value="/assets/justdoobit-black-1.jpeg">Camiseta Just Doob It (Preta)</option>
-              <option value="/assets/maconhasalvavidas-1.jpeg">Camiseta Maconha Salva Vidas</option>
-              <option value="/assets/tricomas-purple-1.jpeg">Camiseta Eu Amo Tricomas</option>
-              <option value="/assets/sugiromaconha-1.jpeg">Camiseta Sugiro Maconha</option>
-              <option value="/assets/medicinaancestral-1.jpeg">Camiseta Medicina Ancestral</option>
-            </select>
+            <label for="kit-code">Seu código de cupom (10% OFF p/ cliente · 10% comissão)</label>
+            <div class="field-inline">
+              <input id="kit-code" type="text" maxlength="24" placeholder="Digite seu cupom (ex: TIW10)" autocomplete="off" aria-describedby="coupon-verify-status" />
+              <button type="button" class="btn btn-sand" id="verify-coupon-btn">Confirmar na loja</button>
+            </div>
           </div>
-          <div class="field">
-            <label for="gen-format">Formato da Arte</label>
-            <select id="gen-format">
-              <option value="story">Stories / Reels Cover (1080 × 1920)</option>
-              <option value="feed">Feed / Carrossel (1080 × 1350)</option>
-            </select>
+
+          <div id="coupon-verify-status" class="status-banner warn" role="status" aria-live="polite">
+            Modo amostra: digite seu código aprovado acima. Montar um link ou card aqui não comprova que o desconto está ativo na loja.
           </div>
-          <div class="field">
-            <label for="gen-headline">Chamada do Card (curta)</label>
-            <input id="gen-headline" type="text" maxlength="44" value="Não precisa falar. Vista." />
+
+          <div class="grid-2" style="gap:10px;grid-template-columns:1fr 1fr;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="kit-dest-product">Destino do link</label>
+              <select id="kit-dest-product" aria-label="Destino do link rastreado">
+                <option value="">Loja completa (todas as estampas)</option>
+                <option value="eu-amo-tricomas">Eu Amo Tricomas</option>
+                <option value="maconheiro">Maconheiro</option>
+                <option value="legaliza-pra-pobre-tambem">Legaliza Pra Pobre Também</option>
+                <option value="just-doob-it">Just Doob It</option>
+                <option value="maconha-salva-vidas">Maconha Salva Vidas</option>
+                <option value="sugiro-maconha">Sugiro Maconha</option>
+                <option value="medicina-ancestral">Medicina Ancestral</option>
+              </select>
+            </div>
+            <div class="field" id="kit-color-wrap" style="display:none;margin-bottom:0;">
+              <label for="kit-dest-color">Cor da peça</label>
+              <select id="kit-dest-color" aria-label="Cor da peça para o link"></select>
+            </div>
           </div>
-          <button type="button" class="btn btn-green" style="width:100%;" id="download-card-btn">Baixar Card PNG Pronto →</button>
-          <p style="font-size:12px;color:var(--muted);margin-top:8px;">Dica: nos Stories do Instagram, depois de subir o card PNG, coloque a figurinha de Link apontando para o seu link rastreado acima.</p>
+
+          <div id="live-stock-pill" class="live-stock-pill" style="margin-top:12px;"></div>
         </div>
 
-        <div class="canvas-stage">
-          <canvas id="card-canvas" width="540" height="960"></canvas>
+        <div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--sand);text-transform:uppercase;margin-bottom:6px;">Link rastreado</div>
+          <div class="share-pill" id="kit-url">https://tiwshirts.space/</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-green" id="copy-url-btn" style="flex:1;">Copiar Link</button>
+            <button type="button" class="btn btn-sand" id="download-qr-btn">Baixar QR Code PNG</button>
+          </div>
+
+          <div class="qr-preview-box">
+            <canvas id="qr-only-canvas" width="160" height="160" aria-label="QR Code offline do link atual"></canvas>
+            <div style="flex:1;min-width:170px;">
+              <strong style="font-size:12.5px;color:var(--text);">QR Code para Feed, WhatsApp ou balcão</strong>
+              <p style="font-size:12px;color:var(--dim);margin-top:3px;">Gerado localmente em alta nitidez para quem lê na tela do PC, WhatsApp ou balcão. No Story do celular, o card vai limpo sem QR.</p>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
+
+    <!-- PASSO 2 & PASSO 3: MODELO, FOTO, PRÉVIA E DOWNLOAD -->
+    <div class="grid-2" style="align-items:start;">
+      <section id="passo-2" class="card-panel" aria-labelledby="t-passo-2">
+        <h2 class="section-title" id="t-passo-2">Passo 2 · Modelo, foto e texto da arte</h2>
+
+        <div class="field">
+          <label for="gen-format">Modelo da arte</label>
+          <select id="gen-format">
+            <option value="story">Stories / Reels (1080 × 1920 px · cupom em destaque, sem QR)</option>
+            <option value="feed">Feed / WhatsApp / Impresso (1080 × 1350 px · cupom + QR do link)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="gen-style">Estilo da arte (identidade TiwShirts)</label>
+          <select id="gen-style">
+            <option value="street">Editorial Estampa (foto cheia + tag da peça + faixa 10% OFF)</option>
+            <option value="desconto">Card Desconto Rua (TEM DESCONTO · logo TIW · 10% OFF)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="gen-photo">
+            <span>Foto do card</span>
+            <button type="button" id="reset-photo-sync-btn" class="link-inline" style="display:none;">Voltar à foto da estampa</button>
+          </label>
+          <select id="gen-photo">
+            <option value="/assets/pote-shoot-vert-1.webp">Pote Hermético Oficial (Editorial 01)</option>
+            <option value="/assets/pote-shoot-vert-2.webp">Pote Hermético Oficial (Editorial 02)</option>
+            <option value="/assets/parceiros-kit/pote-apresentacao-preta.jpg">Pote Hermético — Camiseta Preta (Estúdio)</option>
+            <option value="/assets/parceiros-kit/pote-apresentacao-branca.jpg">Pote Hermético — Camiseta Branca (Estúdio)</option>
+            <option value="/assets/parceiros-kit/potes-prateleira-linha.jpg">Potes Herméticos — Linha Completa na Prateleira</option>
+            <option value="/assets/parceiros-kit/potes-vitrine-loja.jpg">Potes Herméticos — Vitrine de Loja / Headshop</option>
+            <option value="/assets/tricomas-purple-1.jpeg">Eu Amo Tricomas — Purple Haze (Preta)</option>
+            <option value="/assets/tricomas-sourdiesel-1.jpeg">Eu Amo Tricomas — Sour Diesel (Azul Marinho)</option>
+            <option value="/assets/tricomas-ogkush-1.jpeg">Eu Amo Tricomas — OG Kush (Off-White)</option>
+            <option value="/assets/maconheiro-1.jpeg">Camiseta Maconheiro (Preta)</option>
+            <option value="/assets/legaliza-1.jpeg">Legaliza Pra Pobre Também (Preta)</option>
+            <option value="/assets/justdoobit-black-1.jpeg">Just Doob It (Preta)</option>
+            <option value="/assets/justdoobit-white-1.jpeg">Just Doob It (Branca)</option>
+            <option value="/assets/maconhasalvavidas-1.jpeg">Maconha Salva Vidas (Branca)</option>
+            <option value="/assets/maconhasalvavidas-black-1.jpeg">Maconha Salva Vidas (Preta)</option>
+            <option value="/assets/sugiromaconha-1.jpeg">Sugiro Maconha (Preta)</option>
+            <option value="/assets/medicinaancestral-1.jpeg">Medicina Ancestral (Branca)</option>
+          </select>
+          <div id="photo-sync-hint" style="font-size:12px;color:var(--muted);margin-top:3px;">Sincroniza com a estampa escolhida, ou você pode escolher outra foto livremente.</div>
+        </div>
+
+        <div class="field">
+          <label for="gen-headline">
+            <span>Ideia principal na arte (curta)</span>
+            <button type="button" id="reset-headline-btn" class="link-inline" style="display:none;">Usar texto da estampa</button>
+          </label>
+          <input id="gen-headline" type="text" maxlength="44" value="Não precisa falar. Vista." />
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="gen-include-qr" />
+          <span><strong>Incluir QR Code personalizado do link no card PNG</strong> (ativo por padrão em Feed / WhatsApp / Impresso; desligado no Story, onde ninguém aponta a câmera para a própria tela).</span>
+        </label>
+      </section>
+
+      <section id="passo-3" class="card-panel" aria-labelledby="t-passo-3">
+        <h2 class="section-title" id="t-passo-3">Passo 3 · Prévia antes de baixar</h2>
+        <div class="canvas-stage">
+          <div class="dim-badge" id="canvas-dim-label">Prévia ao vivo · Saída: 1080 × 1920 px (Stories)</div>
+          <canvas id="card-canvas" width="540" height="960" aria-label="Prévia visual do card PNG"></canvas>
+        </div>
+
+        <div id="gen-error" class="status-banner err" role="alert" aria-live="assertive" style="display:none;margin-top:12px;"></div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-green" style="flex:1;min-height:46px;" id="download-card-btn">Baixar Card PNG (1080 × 1920) →</button>
+          <button type="button" class="btn btn-sand" id="retry-render-btn" style="display:none;">Tentar novamente</button>
+        </div>
+        <p id="download-note" style="font-size:12px;color:var(--muted);margin-top:8px;">
+          O card nunca exibe "pronta entrega" fixo na imagem para não desatualizar; se quiser falar de envio, consulte a disponibilidade atual da peça no Passo 1.
+        </p>
+      </section>
+    </div>
+
+    <!-- COPIES & ROTEIROS PRONTOS -->
+    <section class="card-panel" aria-labelledby="t-copies">
+      <h2 class="section-title" id="t-copies">Legendas &amp; textos prontos (sincronizados com estampa e cupom)</h2>
+      <p style="font-size:13px;color:var(--dim);margin-bottom:14px;">Cada modelo traz a versão completa (abrindo pela ideia da camiseta) e uma versão curta onde você deixa explícito que ganha comissão.</p>
+      <div class="copy-grid" id="copy-grid"></div>
     </section>
 
     <!-- BIBLIOTECA OFICIAL DE CARDS & MATERIAIS -->
-    <section class="card-panel">
-      <div class="section-title">2. Biblioteca de Cards, Fotos, Vídeos &amp; Logos</div>
-      <div class="filter-row" id="filter-row">
-        <button type="button" class="filter-tab active" data-cat="all">Todos</button>
-        <button type="button" class="filter-tab" data-cat="stories">Stories</button>
-        <button type="button" class="filter-tab" data-cat="feed">Feed &amp; Fotos</button>
-        <button type="button" class="filter-tab" data-cat="reels">Vídeos / Reels</button>
-        <button type="button" class="filter-tab" data-cat="identidade">Logos &amp; PDF</button>
+    <section class="card-panel" aria-labelledby="t-biblio">
+      <h2 class="section-title" id="t-biblio">Biblioteca de fotos, vídeos e marca</h2>
+      <div class="filter-row" id="filter-row" role="group" aria-label="Filtrar materiais por categoria">
+        <button type="button" class="filter-tab active" aria-pressed="true" data-cat="all">Todos</button>
+        <button type="button" class="filter-tab" aria-pressed="false" data-cat="stories">Stories</button>
+        <button type="button" class="filter-tab" aria-pressed="false" data-cat="feed">Feed &amp; Fotos</button>
+        <button type="button" class="filter-tab" aria-pressed="false" data-cat="reels">Vídeos / Reels</button>
+        <button type="button" class="filter-tab" aria-pressed="false" data-cat="identidade">Logos &amp; PDF</button>
       </div>
       <div class="assets-grid" id="assets-grid"></div>
     </section>
-
-    <!-- COPIES & ROTEIROS PRONTOS -->
-    <section class="card-panel">
-      <div class="section-title">3. Textos &amp; Roteiros Prontos (com seu cupom)</div>
-      <div class="copy-grid" id="copy-grid"></div>
-    </section>
   </main>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <footer>
     <div>49.040.721 EDUARDO JOSE BOVOLINE · CNPJ 49.040.721/0001-14 · Sorocaba/SP</div>
     <div style="margin-top:8px;">
       <a href="/parceiros">Portal de Parceiros</a>·
-      <a href="/politicas">Políticas &amp; LGPD</a>·
+      <a href="/politicas#afiliados">Termos de Afiliados &amp; LGPD</a>·
       <a href="/">Loja TiwShirts</a>
     </div>
   </footer>
 
   <script>
+    /* =========================================================================
+       QR CODE GENERATOR PURO EM JS (ISO/IEC 18004 Byte Mode V1-V6 Level L)
+       Gera matriz QR real offline em canvas sem depender de CDN externo.
+       ========================================================================= */
+    var TiwQR = (function () {
+      var EC_LEVEL_L_SPEC = {
+        1: { total: 26, data: 19, ec: 7, blocks: 1, align: [] },
+        2: { total: 44, data: 34, ec: 10, blocks: 1, align: [6, 18] },
+        3: { total: 70, data: 55, ec: 15, blocks: 1, align: [6, 22] },
+        4: { total: 100, data: 80, ec: 20, blocks: 1, align: [6, 26] },
+        5: { total: 134, data: 108, ec: 26, blocks: 1, align: [6, 30] },
+        6: { total: 172, data: 136, ec: 18, blocks: 2, align: [6, 34] }, // 2 blocks x (68 data + 18 ec)
+      };
+
+      var GF_EXP = new Array(512);
+      var GF_LOG = new Array(256);
+      (function initGF() {
+        var x = 1;
+        for (var i = 0; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+      })();
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+      }
+
+      function polyMul(p, q) {
+        var r = new Array(p.length + q.length - 1).fill(0);
+        for (var i = 0; i < p.length; i++) {
+          for (var j = 0; j < q.length; j++) r[i + j] ^= gfMul(p[i], q[j]);
+        }
+        return r;
+      }
+
+      function rsGenPoly(deg) {
+        var g = [1];
+        for (var i = 0; i < deg; i++) g = polyMul(g, [1, GF_EXP[i]]);
+        return g;
+      }
+
+      function rsEncode(data, ecCount) {
+        var gen = rsGenPoly(ecCount);
+        var buf = data.slice().concat(new Array(ecCount).fill(0));
+        for (var i = 0; i < data.length; i++) {
+          var coef = buf[i];
+          if (coef !== 0) {
+            for (var j = 0; j < gen.length; j++) buf[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+        return buf.slice(data.length);
+      }
+
+      function utf8Bytes(str) {
+        if (typeof TextEncoder !== 'undefined') return Array.from(new TextEncoder().encode(str));
+        var out = [];
+        for (var i = 0; i < str.length; i++) out.push(str.charCodeAt(i) & 0xff);
+        return out;
+      }
+
+      function chooseVersion(byteLen) {
+        for (var v = 1; v <= 6; v++) {
+          if (byteLen + 2 <= EC_LEVEL_L_SPEC[v].data) return v;
+        }
+        return 6;
+      }
+
+      function encodeBytes(text) {
+        var bytes = utf8Bytes(String(text || 'https://tiwshirts.space/'));
+        var ver = chooseVersion(bytes.length);
+        var spec = EC_LEVEL_L_SPEC[ver];
+        var maxBytes = spec.data - 2;
+        if (bytes.length > maxBytes) bytes = bytes.slice(0, maxBytes);
+
+        var bits = [];
+        function pushBits(val, len) {
+          for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        }
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, 8);
+        for (var b = 0; b < bytes.length; b++) pushBits(bytes[b], 8);
+        for (var t = 0; t < 4 && bits.length < spec.data * 8; t++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        var codewords = [];
+        for (var i = 0; i < bits.length; i += 8) {
+          var cw = 0;
+          for (var k = 0; k < 8; k++) cw = (cw << 1) | bits[i + k];
+          codewords.push(cw);
+        }
+        var pad = [0xec, 0x11];
+        var pi = 0;
+        while (codewords.length < spec.data) {
+          codewords.push(pad[pi % 2]);
+          pi++;
+        }
+
+        // Split & interleave blocks if blocks > 1
+        var dataPerBlock = Math.floor(spec.data / spec.blocks);
+        var dataBlocks = [];
+        var ecBlocks = [];
+        for (var bl = 0; bl < spec.blocks; bl++) {
+          var slice = codewords.slice(bl * dataPerBlock, (bl + 1) * dataPerBlock);
+          dataBlocks.push(slice);
+          ecBlocks.push(rsEncode(slice, spec.ec));
+        }
+        var finalBytes = [];
+        for (var dIdx = 0; dIdx < dataPerBlock; dIdx++) {
+          for (var bIdx = 0; bIdx < spec.blocks; bIdx++) finalBytes.push(dataBlocks[bIdx][dIdx]);
+        }
+        for (var eIdx = 0; eIdx < spec.ec; eIdx++) {
+          for (var bIdx2 = 0; bIdx2 < spec.blocks; bIdx2++) finalBytes.push(ecBlocks[bIdx2][eIdx]);
+        }
+        return { ver: ver, finalBytes: finalBytes, spec: spec };
+      }
+
+      function buildMatrix(text) {
+        var enc = encodeBytes(text);
+        var ver = enc.ver;
+        var size = 17 + 4 * ver;
+        var modules = Array.from({ length: size }, function () { return new Array(size).fill(null); });
+        var reserved = Array.from({ length: size }, function () { return new Array(size).fill(false); });
+
+        function setMod(r, c, val, isRes) {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          modules[r][c] = Boolean(val);
+          if (isRes) reserved[r][c] = true;
+        }
+
+        function drawFinder(r0, c0) {
+          for (var dr = -1; dr <= 7; dr++) {
+            for (var dc = -1; dc <= 7; dc++) {
+              var r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              var inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6);
+              var inInner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setMod(r, c, inOuter || inInner, true);
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Alignment pattern (V2-V6 have 1 at [N-7, N-7])
+        if (enc.spec.align.length >= 2) {
+          var ac = enc.spec.align[1];
+          for (var dr = -2; dr <= 2; dr++) {
+            for (var dc = -2; dc <= 2; dc++) {
+              var isEdge = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+              setMod(ac + dr, ac + dc, isEdge, true);
+            }
+          }
+        }
+
+        // Timing patterns
+        for (var i = 8; i < size - 8; i++) {
+          var v = i % 2 === 0;
+          if (!reserved[6][i]) setMod(6, i, v, true);
+          if (!reserved[i][6]) setMod(i, 6, v, true);
+        }
+        // Dark module
+        setMod(4 * ver + 9, 8, true, true);
+
+        // Reserve format info cells
+        for (var fi = 0; fi < 9; fi++) {
+          if (!reserved[8][fi]) reserved[8][fi] = true;
+          if (!reserved[fi][8]) reserved[fi][8] = true;
+        }
+        for (var fi2 = 0; fi2 < 8; fi2++) {
+          if (!reserved[8][size - 1 - fi2]) reserved[8][size - 1 - fi2] = true;
+          if (!reserved[size - 1 - fi2][8]) reserved[size - 1 - fi2][8] = true;
+        }
+
+        // Place data bits (Mask 0: (r + c) % 2 === 0)
+        var allBits = [];
+        for (var bi = 0; bi < enc.finalBytes.length; bi++) {
+          for (var bit = 7; bit >= 0; bit--) allBits.push((enc.finalBytes[bi] >>> bit) & 1);
+        }
+        var bPtr = 0;
+        var up = true;
+        for (var col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (var step = 0; step < size; step++) {
+            var row = up ? (size - 1 - step) : step;
+            for (var dc = 0; dc < 2; dc++) {
+              var c = col - dc;
+              if (!reserved[row][c]) {
+                var dataBit = bPtr < allBits.length ? allBits[bPtr++] : 0;
+                var masked = dataBit ^ (((row + c) % 2 === 0) ? 1 : 0);
+                modules[row][c] = Boolean(masked);
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Format info for EC Level L (01) + Mask 0 (000) -> 0x77c4 (15 bits LSB->MSB nas coordenadas ISO 18004)
+        var fmtBits = 0x77c4;
+        for (var k = 0; k < 15; k++) {
+          var bitVal = Boolean((fmtBits >>> k) & 1);
+          if (k < 6) modules[k][8] = bitVal;
+          else if (k < 8) modules[k + 1][8] = bitVal;
+          else modules[size - 15 + k][8] = bitVal;
+
+          if (k < 8) modules[8][size - 1 - k] = bitVal;
+          else if (k === 8) modules[8][7] = bitVal;
+          else modules[8][14 - k] = bitVal;
+        }
+        return modules;
+      }
+
+      function drawToCanvas(text, ctx, x, y, boxSize, quietModules) {
+        var mat = buildMatrix(text);
+        var q = quietModules == null ? 2 : quietModules;
+        var count = mat.length + q * 2;
+        var cell = boxSize / count;
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x, y, boxSize, boxSize);
+        ctx.fillStyle = '#070708';
+        for (var r = 0; r < mat.length; r++) {
+          for (var c = 0; c < mat.length; c++) {
+            if (mat[r][c]) {
+              ctx.fillRect(
+                Math.floor(x + (c + q) * cell),
+                Math.floor(y + (r + q) * cell),
+                Math.ceil(cell),
+                Math.ceil(cell)
+              );
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      return { buildMatrix: buildMatrix, drawToCanvas: drawToCanvas };
+    })();
+
     (function () {
       var allItems = [];
       var activeCat = 'all';
-      var currentCode = 'SEUCUPOM';
+      var enteredCode = '';
+      var verifyState = { status: 'sample', code: '', discountPct: 0 };
+      var manualPhotoOverride = false;
+      var manualHeadlineOverride = false;
+      var verifyTimer = null;
+      var catalogProducts = null;
+      var catalogVerified = false;
 
-      function esc(s) {
-        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      }
-      function toast(msg) {
-        var el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(el._t);
-        el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
-      }
+      var PRODUCT_META = {
+        '': {
+          name: 'Coleção completa TiwShirts',
+          eyebrow: 'LOJINHA DO TIW',
+          tag: 'TIWSHIRTS',
+          subline: 'NÃO PRECISA FALAR. VISTA.',
+          headline: 'Não precisa falar. Vista.',
+          idea: 'Streetwear autoral sem clichê e entrega no pote hermético oficial.',
+          defaultPhoto: '/assets/pote-shoot-vert-1.webp',
+        },
+        'eu-amo-tricomas': {
+          name: 'Eu Amo Tricomas',
+          eyebrow: 'EU AMO',
+          tag: 'TRICOMAS',
+          subline: 'IDEIAS NÃO SÃO CRIME.',
+          headline: 'Eu Amo Tricomas',
+          idea: 'Estampa feita para quem respeita a flor inteira e sabe o valor de cada tricoma.',
+          defaultPhoto: '/assets/tricomas-purple-1.jpeg',
+          colorPhotos: {
+            preto: '/assets/tricomas-purple-1.jpeg',
+            'azul-marinho': '/assets/tricomas-sourdiesel-1.jpeg',
+            offwhite: '/assets/tricomas-ogkush-1.jpeg',
+          },
+        },
+        'maconheiro': {
+          name: 'Maconheiro',
+          eyebrow: 'TIWSHIRTS',
+          tag: 'MACONHEIRO',
+          subline: 'SEM MEIA PALAVRA.',
+          headline: 'Sem meia palavra: Maconheiro.',
+          idea: 'Tipografia seca e direta pra tirar o peso do rótulo e ocupar a rua sem pedir licença.',
+          defaultPhoto: '/assets/maconheiro-1.jpeg',
+        },
+        'legaliza-pra-pobre-tambem': {
+          name: 'Legaliza Pra Pobre Também',
+          eyebrow: 'TIWSHIRTS',
+          tag: 'LEGALIZA',
+          subline: 'PRA POBRE TAMBÉM.',
+          headline: 'Legaliza pra pobre também.',
+          idea: 'Recorte social direto na frente da peça: o acesso não pode ficar preso só pra quem tem dinheiro.',
+          defaultPhoto: '/assets/legaliza-1.jpeg',
+        },
+        'just-doob-it': {
+          name: 'Just Doob It',
+          eyebrow: 'TIWSHIRTS',
+          tag: 'JUST DOOB IT',
+          subline: 'RUA SEM PEDIR LICENÇA.',
+          headline: 'Just Doob It.',
+          idea: 'Releitura gráfica de rua que subverte um clássico do esporte com humor ácido.',
+          defaultPhoto: '/assets/justdoobit-black-1.jpeg',
+          colorPhotos: {
+            preto: '/assets/justdoobit-black-1.jpeg',
+            branco: '/assets/justdoobit-white-1.jpeg',
+            offwhite: '/assets/justdoobit-white-1.jpeg',
+          },
+        },
+        'maconha-salva-vidas': {
+          name: 'Maconha Salva Vidas',
+          eyebrow: 'MACONHA',
+          tag: 'SALVA VIDAS',
+          subline: 'SAÚDE E CUIDADO SEM TABU.',
+          headline: 'Maconha Salva Vidas.',
+          idea: 'Mensagem de frente sobre redução de danos, cuidado real e saúde sem tabu.',
+          defaultPhoto: '/assets/maconhasalvavidas-1.jpeg',
+          colorPhotos: {
+            preto: '/assets/maconhasalvavidas-black-1.jpeg',
+            branco: '/assets/maconhasalvavidas-1.jpeg',
+            offwhite: '/assets/maconhasalvavidas-1.jpeg',
+          },
+        },
+        'sugiro-maconha': {
+          name: 'Sugiro Maconha',
+          eyebrow: 'SE INFORMAR SOBRE',
+          tag: 'SUGIRO',
+          subline: 'ANTES DE OPINAR, ESTUDE.',
+          headline: 'Sugiro Se Informar Sobre Maconha.',
+          idea: 'Lettering manual que vira o debate com ironia: antes de opinar, estude.',
+          defaultPhoto: '/assets/sugiromaconha-1.jpeg',
+        },
+        'medicina-ancestral': {
+          name: 'Medicina Ancestral',
+          eyebrow: 'MEDICINA',
+          tag: 'ANCESTRAL',
+          subline: 'CUIDADO MUITO ANTES DA PROIBIÇÃO.',
+          headline: 'Medicina Ancestral.',
+          idea: 'Arte inspirada no uso histórico da planta como cuidado muito antes da proibição.',
+          defaultPhoto: '/assets/medicinaancestral-1.jpeg',
+        },
+      };
 
       var PRODUCT_COLORS = {
         'eu-amo-tricomas': [
@@ -295,21 +751,79 @@
         'just-doob-it': [
           { id: '', label: 'Todas as cores' },
           { id: 'preto', label: 'Preta' },
-          { id: 'branco', label: 'Branca (Clássica / OverLight)' },
-          { id: 'offwhite', label: 'Off-White (OverHeavy / OverLight)' },
+          { id: 'branco', label: 'Branca' },
+          { id: 'offwhite', label: 'Off-White' },
         ],
         'maconha-salva-vidas': [
           { id: '', label: 'Todas as cores' },
           { id: 'preto', label: 'Preta' },
-          { id: 'branco', label: 'Branca (Clássica / OverLight)' },
-          { id: 'offwhite', label: 'Off-White (OverHeavy / OverLight)' },
+          { id: 'branco', label: 'Branca' },
+          { id: 'offwhite', label: 'Off-White' },
         ],
         'medicina-ancestral': [
           { id: '', label: 'Todas as cores' },
-          { id: 'branco', label: 'Branca (Clássica / OverLight)' },
-          { id: 'offwhite', label: 'Off-White (OverHeavy / OverLight)' },
+          { id: 'branco', label: 'Branca' },
+          { id: 'offwhite', label: 'Off-White' },
         ],
       };
+
+      var SLUG_TO_ID = {
+        'eu-amo-tricomas': 'tricomas',
+        'maconheiro': 'maconheiro',
+        'legaliza-pra-pobre-tambem': 'legaliza',
+        'just-doob-it': 'justdoobit',
+        'maconha-salva-vidas': 'salvavidas',
+        'sugiro-maconha': 'sugiro',
+        'medicina-ancestral': 'medicina',
+      };
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 2500);
+      }
+      function showGenError(msg, focusEl) {
+        var box = document.getElementById('gen-error');
+        var retryBtn = document.getElementById('retry-render-btn');
+        if (!msg) {
+          box.style.display = 'none';
+          box.textContent = '';
+          retryBtn.style.display = 'none';
+          return;
+        }
+        box.textContent = msg;
+        box.style.display = 'block';
+        retryBtn.style.display = 'inline-flex';
+        if (focusEl && typeof focusEl.focus === 'function') focusEl.focus();
+      }
+
+      function sanitizeCode(raw) {
+        return String(raw || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      }
+      function getDisplayCode() {
+        return enteredCode.length >= 3 && enteredCode !== 'SEUCUPOM' ? enteredCode : 'AMOSTRA10';
+      }
+      function getShareUrl() {
+        var prodEl = document.getElementById('kit-dest-product');
+        var colorEl = document.getElementById('kit-dest-color');
+        var slug = prodEl ? prodEl.value : '';
+        var cor = (slug && colorEl && colorEl.value) ? colorEl.value : '';
+        var code = enteredCode.length >= 3 ? enteredCode : '';
+        if (!slug) {
+          return code
+            ? ('https://tiwshirts.space/?cupom=' + encodeURIComponent(code))
+            : 'https://tiwshirts.space/';
+        }
+        var qs = [];
+        if (cor) qs.push('cor=' + encodeURIComponent(cor));
+        if (code) qs.push('cupom=' + encodeURIComponent(code));
+        return 'https://tiwshirts.space/camiseta/' + encodeURIComponent(slug) + (qs.length ? ('?' + qs.join('&')) : '');
+      }
 
       function syncColorSelect() {
         var prodSel = document.getElementById('kit-dest-product');
@@ -331,55 +845,155 @@
         if (opts.some(function (o) { return o.id === prev; })) colorSel.value = prev;
       }
 
-      function getShareUrl() {
-        var prodEl = document.getElementById('kit-dest-product');
-        var colorEl = document.getElementById('kit-dest-color');
-        var slug = prodEl ? prodEl.value : '';
-        var cor = (slug && colorEl && colorEl.value) ? colorEl.value : '';
-        if (!slug) {
-          return 'https://tiwshirts.space/?cupom=' + encodeURIComponent(currentCode);
+      function syncPrintAssetsFromDestination() {
+        var slug = document.getElementById('kit-dest-product').value || '';
+        var cor = (document.getElementById('kit-dest-color') && document.getElementById('kit-dest-color').value) || '';
+        var meta = PRODUCT_META[slug] || PRODUCT_META[''];
+        var expectedPhoto = (meta.colorPhotos && cor && meta.colorPhotos[cor]) || meta.defaultPhoto;
+
+        var photoSel = document.getElementById('gen-photo');
+        var resetPhotoBtn = document.getElementById('reset-photo-sync-btn');
+        if (!manualPhotoOverride && expectedPhoto) {
+          if (Array.from(photoSel.options).some(function (o) { return o.value === expectedPhoto; })) {
+            photoSel.value = expectedPhoto;
+          }
+          resetPhotoBtn.style.display = 'none';
+        } else if (photoSel.value !== expectedPhoto) {
+          resetPhotoBtn.style.display = 'inline';
+        } else {
+          resetPhotoBtn.style.display = 'none';
         }
-        return 'https://tiwshirts.space/camiseta/' + encodeURIComponent(slug) + '?' +
-          (cor ? ('cor=' + encodeURIComponent(cor) + '&') : '') +
-          'cupom=' + encodeURIComponent(currentCode);
+
+        var headInp = document.getElementById('gen-headline');
+        var resetHeadBtn = document.getElementById('reset-headline-btn');
+        if (!manualHeadlineOverride && meta.headline) {
+          headInp.value = meta.headline;
+          resetHeadBtn.style.display = 'none';
+        } else {
+          resetHeadBtn.style.display = headInp.value.trim() !== meta.headline ? 'inline' : 'none';
+        }
+        updateLiveStockBanner();
       }
 
-      function syncCodeOutputs() {
-        var inp = document.getElementById('kit-code');
-        var clean = String(inp.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-        currentCode = clean.length >= 2 ? clean : 'SEUCUPOM';
-        var url = getShareUrl();
-        document.getElementById('kit-url').textContent = url;
-        document.getElementById('qr-open-btn').href = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data=' + encodeURIComponent(url);
-        renderCopies();
-        drawCardPreview(540, document.getElementById('gen-format').value === 'feed' ? 675 : 960, document.getElementById('card-canvas'));
+      function updateLiveStockBanner() {
+        var box = document.getElementById('live-stock-pill');
+        var slug = document.getElementById('kit-dest-product').value || '';
+        var cor = (document.getElementById('kit-dest-color') && document.getElementById('kit-dest-color').value) || '';
+        if (!box) return;
+        if (!catalogVerified || !Array.isArray(catalogProducts)) {
+          box.style.display = 'none';
+          return;
+        }
+        if (!slug) {
+          var readyCount = 0;
+          catalogProducts.forEach(function (p) {
+            (p.options || []).forEach(function (o) {
+              (o.sizes || []).forEach(function (s) {
+                if (s.status === 'PRONTA_ENTREGA') readyCount += 1;
+              });
+            });
+          });
+          box.style.display = 'block';
+          box.innerHTML = '<strong>Estoque ao vivo da loja:</strong> ' +
+            (readyCount > 0
+              ? (readyCount + ' variação(ões) em pronta entrega (24h úteis) e demais opções elegíveis sob encomenda (7 a 10 dias úteis).')
+              : 'produção sob encomenda (7 a 10 dias úteis) nas variantes ativas.');
+          return;
+        }
+        var pid = SLUG_TO_ID[slug];
+        var prod = catalogProducts.find(function (p) { return p.id === pid; });
+        if (!prod) {
+          box.style.display = 'none';
+          return;
+        }
+        var opts = (prod.options || []).filter(function (o) { return !cor || o.color_id === cor; });
+        var hasReady = opts.some(function (o) { return (o.sizes || []).some(function (s) { return s.status === 'PRONTA_ENTREGA'; }); });
+        var hasMto = opts.some(function (o) { return (o.sizes || []).some(function (s) { return s.status === 'PRE_COMPRA'; }); });
+        var msg = hasReady
+          ? 'há tamanho(s) em pronta entrega (postagem até 24h úteis)' + (hasMto ? ' e outros sob encomenda (7 a 10 dias úteis).' : '.')
+          : hasMto
+            ? 'postagem em 7 a 10 dias úteis (produção sob encomenda).'
+            : 'sem estoque disponível no momento para esta seleção.';
+        box.style.display = 'block';
+        box.innerHTML = '<strong>Disponibilidade ao vivo de ' + esc(prod.name) + ':</strong> ' + esc(msg);
+      }
+
+      async function verifyCouponOnStore(codeToCheck) {
+        var banner = document.getElementById('coupon-verify-status');
+        if (!codeToCheck || codeToCheck.length < 3 || codeToCheck === 'SEUCUPOM') {
+          verifyState = { status: 'sample', code: codeToCheck, discountPct: 0 };
+          banner.className = 'status-banner warn';
+          banner.innerHTML = '<strong>Modo amostra:</strong> digite seu código aprovado acima. Montar um link ou card aqui não comprova que o desconto está ativo na loja.';
+          return;
+        }
+        banner.className = 'status-banner';
+        banner.textContent = 'Consultando na loja se o cupom ' + codeToCheck + ' aplica desconto agora...';
+        try {
+          var r = await fetch('/api/coupons?code=' + encodeURIComponent(codeToCheck));
+          var d = await r.json().catch(function () { return null; });
+          if (enteredCode !== codeToCheck) return;
+          if (!r.ok && (!d || d.valid === undefined)) {
+            throw new Error('Falha ao consultar API');
+          }
+          if (d && d.valid && d.coupon && Number(d.coupon.discount_pct || 0) > 0) {
+            verifyState = { status: 'confirmed', code: d.coupon.code, discountPct: Number(d.coupon.discount_pct) };
+            banner.className = 'status-banner ok';
+            banner.innerHTML = '<strong>✓ Cupom ' + esc(d.coupon.code) + ' confirmado na loja</strong> (' + d.coupon.discount_pct + '% OFF nas peças). Pronto para gerar e divulgar.';
+          } else {
+            verifyState = { status: 'unconfirmed', code: codeToCheck, discountPct: 0 };
+            banner.className = 'status-banner warn';
+            banner.innerHTML = '<strong>⚠ Código ' + esc(codeToCheck) + ' ainda não confirmou desconto na loja</strong> (' + esc((d && d.message) || 'pode estar em revisão, pausado ou digitado errado') + '). Confira antes de publicar.';
+          }
+        } catch {
+          if (enteredCode !== codeToCheck) return;
+          verifyState = { status: 'error', code: codeToCheck, discountPct: 0 };
+          banner.className = 'status-banner err';
+          banner.innerHTML = 'Não foi possível verificar <strong>' + esc(codeToCheck) + '</strong> agora. <button type="button" class="link-inline" onclick="window.tiwRetryCouponVerify()">Tentar novamente</button>';
+        }
+      }
+      window.tiwRetryCouponVerify = function () { verifyCouponOnStore(enteredCode); };
+
+      function scheduleVerify() {
+        clearTimeout(verifyTimer);
+        var c = enteredCode;
+        verifyTimer = setTimeout(function () { verifyCouponOnStore(c); }, 280);
       }
 
       function renderCopies() {
+        var slug = document.getElementById('kit-dest-product').value || '';
+        var meta = PRODUCT_META[slug] || PRODUCT_META[''];
         var url = getShareUrl();
+        var codeRef = getDisplayCode();
+        var sampleTag = enteredCode.length >= 3 && enteredCode !== 'SEUCUPOM' ? '' : ' [substitua pelo seu código aprovado]';
+
+        var full1 = meta.idea + '\n' +
+          'Algodão pesado (Clássica 30.1, OverHeavy Suedine 220g ou Extra G1–G3) entregue no pote hermético oficial da @tiwshirts.\n' +
+          'Com o cupom ' + codeRef + sampleTag + ' você garante 10% OFF nas peças:\n' + url;
+        var short1 = 'Divulgo porque curto a ideia da peça (' + meta.name + '). Usando meu código ' + codeRef + sampleTag + ' você pega 10% OFF nas peças e eu recebo uma comissão pela indicação: ' + url;
+
+        var full2 = 'Salve! Se você curte ' + meta.name + ', esse link já vai com o cupom ' + codeRef + sampleTag + ' (10% OFF nas camisetas da TiwShirts — Clássica, OverHeavy 220g ou Extra G1–G3 no pote hermético):\n' + url;
+        var short2 = 'Código ' + codeRef + sampleTag + ' dá 10% OFF nas peças da TiwShirts (' + meta.name + '). Compra no meu link gera comissão pra mim: ' + url;
+
+        var full3 = meta.headline + '\n\n' +
+          meta.idea + '\n' +
+          'Modelagens com caimento encorpado e entrega no pote hermético oficial.\n' +
+          'Cupom ' + codeRef + sampleTag + ' aplica 10% OFF no carrinho:\n' + url;
+        var short3 = meta.headline + ' — 10% OFF nas peças com ' + codeRef + sampleTag + ' (recebo comissão pelas compras com meu código): ' + url;
+
         var copies = [
-          {
-            title: 'Stories / Link na Bio',
-            text: 'Camiseta autoral lacrada no Pote Hermético Oficial da @tiwshirts.\nUsa o cupom ' + currentCode + ' pra garantir desconto no checkout:\n' + url,
-          },
-          {
-            title: 'WhatsApp / Lista VIP',
-            text: 'Salve! Liberaram meu cupom oficial na TiwShirts (' + currentCode + '). Vale em qualquer linha (Clássica 30.1, OverHeavy Suedine 220g ou Extra G1-G3), todas no pote hermético: ' + url,
-          },
-          {
-            title: 'Legenda para Feed / Carrossel',
-            text: 'Não precisa falar. Vista.\n\nMalha pesada de verdade, serigrafia de alta definição e envio direto no Pote Hermético Oficial.\nCom o cupom ' + currentCode + ' você já entra com desconto automático no link da bio.\n\n' + url,
-          },
-          {
-            title: 'Roteiro Curto para Reels / Unboxing',
-            text: 'Olha a apresentação de quem leva a sério: a camiseta da TiwShirts já chega vedada no pote hermético e com corte encorpado.\nPra pegar a sua com desconto, o link já vai com meu cupom ' + currentCode + ' aplicado.',
-          },
+          { title: 'Stories / Link na Bio', full: full1, short: short1 },
+          { title: 'WhatsApp / Amigos', full: full2, short: short2 },
+          { title: 'Legenda para Feed / Reels', full: full3, short: short3 },
         ];
+
         document.getElementById('copy-grid').innerHTML = copies.map(function (c, i) {
           return '<div class="copy-box">' +
             '<strong style="color:var(--sand);font-size:13px;">' + esc(c.title) + '</strong>' +
-            '<div class="copy-text" id="cp-' + i + '">' + esc(c.text) + '</div>' +
-            '<button type="button" class="btn btn-sand btn-sm" data-copy-idx="' + i + '">Copiar Texto</button>' +
+            '<div class="copy-text" id="cp-full-' + i + '">' + esc(c.full) + '</div>' +
+            '<button type="button" class="btn btn-sand btn-sm" data-copy-target="cp-full-' + i + '">Copiar versão completa</button>' +
+            '<div style="font-family:var(--mono);font-size:10px;color:var(--sand);text-transform:uppercase;margin-top:4px;">Versão curta (c/ aviso de comissão)</div>' +
+            '<div class="copy-short" id="cp-short-' + i + '">' + esc(c.short) + '</div>' +
+            '<button type="button" class="btn btn-sm" data-copy-target="cp-short-' + i + '">Copiar versão curta</button>' +
           '</div>';
         }).join('');
       }
@@ -421,114 +1035,442 @@
       function loadImage(src) {
         return new Promise(function (resolve) {
           var img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = function () { resolve(img); };
+          img.onload = function () { resolve(img && img.naturalWidth > 0 ? img : null); };
           img.onerror = function () { resolve(null); };
           img.src = src;
         });
       }
 
-      async function drawCardPreview(w, h, canvasEl) {
-        if (!canvasEl) return;
+      function wrapLines(ctx, text, maxWidth, fontWeight, initialPx, fontFamily, maxLines) {
+        var fontPx = initialPx;
+        var lines = [];
+        while (fontPx >= Math.max(18, Math.round(initialPx * 0.58))) {
+          ctx.font = fontWeight + ' ' + fontPx + 'px ' + fontFamily;
+          var words = String(text || '').trim().split(/\s+/);
+          lines = [];
+          var current = '';
+          var fitsSingleWords = true;
+          for (var i = 0; i < words.length; i++) {
+            var word = words[i];
+            if (ctx.measureText(word).width > maxWidth) {
+              fitsSingleWords = false;
+              break;
+            }
+            var candidate = current ? (current + ' ' + word) : word;
+            if (ctx.measureText(candidate).width <= maxWidth) {
+              current = candidate;
+            } else {
+              lines.push(current);
+              current = word;
+            }
+          }
+          if (current) lines.push(current);
+          if (fitsSingleWords && lines.length <= maxLines) break;
+          fontPx -= 2;
+        }
+        return { fontPx: fontPx, lines: lines.slice(0, maxLines) };
+      }
+
+      function fitFontSize(ctx, text, maxWidth, fontWeight, initialPx, fontFamily) {
+        var px = initialPx;
+        while (px > 16) {
+          ctx.font = fontWeight + ' ' + px + 'px ' + fontFamily;
+          if (ctx.measureText(text).width <= maxWidth) return px;
+          px -= 2;
+        }
+        return px;
+      }
+
+      async function drawCardPreview(w, h, canvasEl, opts) {
+        if (!canvasEl) return { ok: false, error: 'Canvas indisponível.' };
+        if (document.fonts) {
+          try {
+            await Promise.all([
+              document.fonts.load('400 72px "Sedgwick Ave Display"'),
+              document.fonts.load('400 96px "Anton"'),
+              document.fonts.load('700 28px "JetBrains Mono"'),
+              document.fonts.ready,
+            ]);
+          } catch {}
+        }
         canvasEl.width = w;
         canvasEl.height = h;
         var ctx = canvasEl.getContext('2d');
+        var isFeed = h < w * 1.5;
+        var styleMode = (document.getElementById('gen-style') && document.getElementById('gen-style').value) || 'street';
+        var includeQr = Boolean(document.getElementById('gen-include-qr').checked);
         var photoSrc = document.getElementById('gen-photo').value;
-        var headline = (document.getElementById('gen-headline').value || 'Não precisa falar. Vista.').trim();
+        var slug = document.getElementById('kit-dest-product').value || '';
+        var meta = PRODUCT_META[slug] || PRODUCT_META[''];
+        var rawHeadline = (document.getElementById('gen-headline').value || meta.headline || 'Não precisa falar. Vista.').trim();
+        var isCustomHeadline = manualHeadlineOverride && rawHeadline !== (meta.headline || '');
+        var displayCode = getDisplayCode();
+
+        var STREET_FONT = '"Sedgwick Ave Display", Impact, sans-serif';
+        var IMPACT_FONT = 'Anton, Impact, sans-serif';
+        var MONO_FONT = '"JetBrains Mono", monospace';
+        var SANS_FONT = 'Inter, sans-serif';
 
         ctx.fillStyle = '#080808';
         ctx.fillRect(0, 0, w, h);
 
+        // Foto real full-bleed (foco centro-topo 0.36 para nao cortar estampa nem rosto)
         var img = await loadImage(photoSrc);
-        if (img) {
+        if (!img) {
+          if (opts && opts.strict) {
+            return { ok: false, error: 'Não foi possível carregar a foto escolhida (' + photoSrc + ').' };
+          }
+        } else {
           var imgRatio = img.width / img.height;
-          var targetH = h * 0.72;
-          var boxRatio = w / targetH;
-          var dw = w;
-          var dh = targetH;
-          var dx = 0;
-          var dy = 0;
+          var boxRatio = w / h;
+          var dw = w, dh = h, dx = 0, dy = 0;
           if (imgRatio > boxRatio) {
-            dw = targetH * imgRatio;
+            dw = h * imgRatio;
             dx = (w - dw) / 2;
           } else {
             dh = w / imgRatio;
-            dy = (targetH - dh) / 2;
+            dy = (h - dh) * 0.36;
           }
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, w, targetH);
-          ctx.clip();
           ctx.drawImage(img, dx, dy, dw, dh);
+        }
+
+        var logo = await loadImage('/assets/logo-tiw-mark.png');
+        var padX = Math.round(w * 0.075);
+        var contentW = w - padX * 2;
+
+        if (styleMode === 'desconto') {
+          // Overlay escuro continuo em degradê único (sem emenda entre faixas)
+          var fullVig = ctx.createLinearGradient(0, 0, 0, h);
+          fullVig.addColorStop(0, 'rgba(6,6,8,0.82)');
+          fullVig.addColorStop(0.38, 'rgba(6,6,8,0.22)');
+          fullVig.addColorStop(0.62, 'rgba(6,6,8,0.68)');
+          fullVig.addColorStop(0.84, 'rgba(8,8,8,0.95)');
+          fullVig.addColorStop(1, '#080808');
+          ctx.fillStyle = fullVig;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = Math.round(w * 0.022);
+          ctx.shadowOffsetY = Math.round(w * 0.006);
+
+          // TEM DESCONTO
+          ctx.fillStyle = '#FFFFFF';
+          var dHeadPx = fitFontSize(ctx, 'TEM DESCONTO', contentW, '400', Math.round(w * 0.118), STREET_FONT);
+          ctx.font = '400 ' + dHeadPx + 'px ' + STREET_FONT;
+          ctx.fillText('TEM DESCONTO', w / 2, Math.round(h * (isFeed ? 0.11 : 0.105)));
+
+          // LOJINHA DO + Logo TIW grande
+          ctx.fillStyle = '#E4E4E7';
+          var dSubPx = fitFontSize(ctx, 'LOJINHA DO', contentW, '400', Math.round(w * 0.048), STREET_FONT);
+          ctx.font = '400 ' + dSubPx + 'px ' + STREET_FONT;
+          ctx.fillText('LOJINHA DO', w / 2, Math.round(h * (isFeed ? 0.195 : 0.185)));
+
+          if (logo) {
+            var lwD = Math.round(w * (isFeed ? 0.40 : 0.45));
+            var lhD = Math.round((lwD / logo.width) * logo.height);
+            ctx.drawImage(logo, Math.round((w - lwD) / 2), Math.round(h * (isFeed ? 0.235 : 0.22)), lwD, lhD);
+          }
+
+          // 10% OFF gigante estilo Impact / Anton
+          ctx.fillStyle = '#FFFFFF';
+          var offPx = fitFontSize(ctx, '10% OFF', contentW, '400', Math.round(w * (isFeed ? 0.235 : 0.255)), IMPACT_FONT);
+          ctx.font = '400 ' + offPx + 'px ' + IMPACT_FONT;
+          ctx.fillText('10% OFF', w / 2, Math.round(h * (isFeed ? 0.505 : 0.51)));
+
+          // WWW.TIWSHIRTS.SPACE
+          ctx.fillStyle = '#F5F5F5';
+          var sitePx = fitFontSize(ctx, 'WWW.TIWSHIRTS.SPACE', contentW, '400', Math.round(w * 0.068), STREET_FONT);
+          ctx.font = '400 ' + sitePx + 'px ' + STREET_FONT;
+          ctx.fillText('WWW.TIWSHIRTS.SPACE', w / 2, Math.round(h * (isFeed ? 0.645 : 0.65)));
+
+          // USE O CUPOM:
+          ctx.fillStyle = '#C5A880';
+          var usePx = fitFontSize(ctx, 'USE O CUPOM:', contentW, '400', Math.round(w * 0.056), STREET_FONT);
+          ctx.font = '400 ' + usePx + 'px ' + STREET_FONT;
+          ctx.fillText('USE O CUPOM:', w / 2, Math.round(h * (isFeed ? 0.725 : 0.725)));
+          ctx.restore();
+
+          // Barra inferior de fechamento (Cupom ou Cupom + QR quando marcado)
+          var dBarY = Math.round(h * (isFeed ? 0.77 : 0.775));
+          var dBarH = Math.round(h * (isFeed ? 0.175 : 0.12));
+          if (includeQr) {
+            var qrSizeD = dBarH;
+            var qrXD = padX + contentW - qrSizeD;
+            var qrYD = dBarY;
+            TiwQR.drawToCanvas(getShareUrl(), ctx, qrXD, qrYD, qrSizeD, 3);
+
+            var leftWD = contentW - qrSizeD - Math.round(w * 0.03);
+            var barHD = Math.round(dBarH * 0.66);
+            ctx.fillStyle = '#C5A880';
+            ctx.fillRect(padX, dBarY, leftWD, barHD);
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0A0A0A';
+            var codePxD = fitFontSize(ctx, displayCode, leftWD - Math.round(w * 0.04), '400', Math.round(w * 0.088), IMPACT_FONT);
+            ctx.font = '400 ' + codePxD + 'px ' + IMPACT_FONT;
+            ctx.fillText(displayCode, padX + leftWD / 2, dBarY + barHD / 2 + 2);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#C4C4CC';
+            var hintPxD = fitFontSize(ctx, 'APONTE A CÂMERA PARA O LINK →', leftWD, '700', Math.round(w * 0.023), MONO_FONT);
+            ctx.font = '700 ' + hintPxD + 'px ' + MONO_FONT;
+            ctx.fillText('APONTE A CÂMERA PARA O LINK →', padX, dBarY + barHD + Math.round((dBarH - barHD) * 0.56));
+          } else {
+            ctx.fillStyle = '#C5A880';
+            ctx.fillRect(padX, dBarY, contentW, dBarH);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0A0A0A';
+            var codePxD2 = fitFontSize(ctx, displayCode, contentW - Math.round(w * 0.06), '400', Math.round(w * 0.095), IMPACT_FONT);
+            ctx.font = '400 ' + codePxD2 + 'px ' + IMPACT_FONT;
+            ctx.fillText(displayCode, w / 2, dBarY + dBarH / 2 + 2);
+
+            ctx.fillStyle = '#9A9AA3';
+            ctx.font = '700 ' + Math.round(w * 0.022) + 'px ' + MONO_FONT;
+            ctx.fillText(meta.name.toUpperCase() + ' · POTE HERMÉTICO OFICIAL', w / 2, Math.round(h * 0.955));
+          }
+
+          return { ok: true, width: w, height: h };
+        }
+
+        // ESTILO STREET (Editorial Estampa: foto limpa no centro + topo TIW + lettering grande rasgado + barra #C5A880)
+        var topGrad = ctx.createLinearGradient(0, 0, 0, Math.round(h * 0.18));
+        topGrad.addColorStop(0, 'rgba(6,6,8,0.68)');
+        topGrad.addColorStop(1, 'rgba(6,6,8,0)');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, w, Math.round(h * 0.18));
+
+        var botGrad = ctx.createLinearGradient(0, Math.round(h * 0.48), 0, h);
+        botGrad.addColorStop(0, 'rgba(8,8,8,0)');
+        botGrad.addColorStop(0.36, 'rgba(8,8,8,0.72)');
+        botGrad.addColorStop(0.68, 'rgba(8,8,8,0.96)');
+        botGrad.addColorStop(1, '#080808');
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, Math.round(h * 0.48), w, h - Math.round(h * 0.48));
+
+        if (logo) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = Math.round(w * 0.018);
+          var lwS = Math.round(w * 0.21);
+          var lhS = Math.round((lwS / logo.width) * logo.height);
+          ctx.drawImage(logo, padX, Math.round(h * 0.042), lwS, lhS);
           ctx.restore();
         }
 
-        var grad = ctx.createLinearGradient(0, h * 0.42, 0, h);
-        grad.addColorStop(0, 'rgba(8,8,8,0)');
-        grad.addColorStop(0.5, 'rgba(8,8,8,0.92)');
-        grad.addColorStop(1, '#080808');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, h * 0.4, w, h * 0.6);
+        // Bloco de titulo na base da foto
+        var barY = isFeed ? Math.round(h * 0.775) : Math.round(h * 0.835);
+        var barH = isFeed ? Math.round(h * 0.17) : Math.round(h * 0.068);
+        var textBaseY = barY - Math.round(h * (isFeed ? 0.035 : 0.028));
 
-        var logo = await loadImage('/assets/logo-tiw-mark.png');
-        if (logo) {
-          var lw = Math.round(w * 0.34);
-          var lh = Math.round((lw / logo.width) * logo.height);
-          ctx.drawImage(logo, Math.round(w * 0.07), Math.round(h * 0.045), lw, lh);
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0,0,0,0.88)';
+        ctx.shadowBlur = Math.round(w * 0.02);
+
+        if (isCustomHeadline) {
+          var wrappedS = wrapLines(ctx, rawHeadline, contentW, '400', Math.round(w * 0.082), STREET_FONT, 2);
+          var lineGapS = Math.round(wrappedS.fontPx * 1.12);
+          var startY = textBaseY - (wrappedS.lines.length - 1) * lineGapS - Math.round(h * 0.018);
+          ctx.fillStyle = '#F5F5F5';
+          ctx.font = '400 ' + wrappedS.fontPx + 'px ' + STREET_FONT;
+          for (var liS = 0; liS < wrappedS.lines.length; liS++) {
+            ctx.fillText(wrappedS.lines[liS], padX, startY + liS * lineGapS);
+          }
+          ctx.fillStyle = '#C5A880';
+          var subEyebrow = fitFontSize(ctx, meta.name.toUpperCase(), contentW, '700', Math.round(w * 0.024), MONO_FONT);
+          ctx.font = '700 ' + subEyebrow + 'px ' + MONO_FONT;
+          ctx.fillText(meta.name.toUpperCase(), padX, startY - Math.round(wrappedS.fontPx * 0.68));
+        } else {
+          var tagText = (meta.tag || meta.name || 'TIWSHIRTS').toUpperCase();
+          var tagPx = fitFontSize(ctx, tagText, contentW, '400', Math.round(w * 0.125), STREET_FONT);
+          var subText = (meta.subline || 'IDEIAS NÃO SÃO CRIME.').toUpperCase();
+          var subPx = fitFontSize(ctx, subText, contentW, '700', Math.round(w * 0.025), SANS_FONT);
+          var eyeText = (meta.eyebrow || 'TIWSHIRTS').toUpperCase();
+          var eyePx = fitFontSize(ctx, eyeText, contentW, '700', Math.round(w * 0.026), SANS_FONT);
+
+          var subY = textBaseY;
+          var tagY = subY - Math.round(tagPx * 0.62);
+          var eyeY = tagY - Math.round(tagPx * 0.72);
+
+          ctx.fillStyle = '#C5A880';
+          ctx.font = '700 ' + eyePx + 'px ' + SANS_FONT;
+          ctx.fillText(eyeText, padX, eyeY);
+
+          ctx.fillStyle = '#F5F5F5';
+          ctx.font = '400 ' + tagPx + 'px ' + STREET_FONT;
+          ctx.fillText(tagText, padX, tagY);
+
+          ctx.fillStyle = '#E4E4E7';
+          ctx.font = '700 ' + subPx + 'px ' + SANS_FONT;
+          ctx.fillText(subText, padX, subY);
+        }
+        ctx.restore();
+
+        // Barra inferior com Cupom (+ QR personalizado quando habilitado)
+        if (includeQr) {
+          var qrSizeS = barH;
+          var qrXS = padX + contentW - qrSizeS;
+          var qrYS = barY;
+          TiwQR.drawToCanvas(getShareUrl(), ctx, qrXS, qrYS, qrSizeS, 3);
+
+          var leftWS = contentW - qrSizeS - Math.round(w * 0.032);
+          var pillHS = Math.round(barH * 0.56);
+          ctx.fillStyle = '#C5A880';
+          ctx.fillRect(padX, barY, leftWS, pillHS);
+
+          var leftSplitW = Math.round(leftWS * 0.36);
+          ctx.fillStyle = 'rgba(10,10,10,0.32)';
+          ctx.fillRect(padX + leftSplitW, barY + Math.round(pillHS * 0.18), Math.max(2, Math.round(w * 0.0025)), Math.round(pillHS * 0.64));
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#0A0A0A';
+          var offF = fitFontSize(ctx, '10% OFF', leftSplitW - 14, '400', Math.round(w * 0.044), IMPACT_FONT);
+          ctx.font = '400 ' + offF + 'px ' + IMPACT_FONT;
+          ctx.fillText('10% OFF', padX + leftSplitW / 2, barY + pillHS / 2 + 2);
+
+          var rightPillW = leftWS - leftSplitW;
+          var codeF = fitFontSize(ctx, displayCode, rightPillW - 18, '400', Math.round(w * 0.056), IMPACT_FONT);
+          ctx.font = '400 ' + codeF + 'px ' + IMPACT_FONT;
+          ctx.fillText(displayCode, padX + leftSplitW + rightPillW / 2, barY + pillHS / 2 + 2);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#C5A880';
+          var urlLinePx = fitFontSize(ctx, 'TIWSHIRTS.SPACE · APONTE A CÂMERA', leftWS, '700', Math.round(w * 0.022), MONO_FONT);
+          ctx.font = '700 ' + urlLinePx + 'px ' + MONO_FONT;
+          ctx.fillText('TIWSHIRTS.SPACE · APONTE A CÂMERA', padX, barY + pillHS + Math.round((barH - pillHS) * 0.58));
+        } else {
+          ctx.fillStyle = '#C5A880';
+          ctx.fillRect(padX, barY, contentW, barH);
+
+          var splitX = padX + Math.round(contentW * 0.32);
+          ctx.fillStyle = 'rgba(10,10,10,0.32)';
+          ctx.fillRect(splitX, barY + Math.round(barH * 0.18), Math.max(2, Math.round(w * 0.0025)), Math.round(barH * 0.64));
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#0A0A0A';
+          var offF2 = fitFontSize(ctx, '10% OFF', Math.round(contentW * 0.30), '400', Math.round(w * 0.052), IMPACT_FONT);
+          ctx.font = '400 ' + offF2 + 'px ' + IMPACT_FONT;
+          ctx.fillText('10% OFF', padX + Math.round(contentW * 0.16), barY + barH / 2 + 2);
+
+          var codeAreaW = Math.round(contentW * 0.66);
+          var codeF2 = fitFontSize(ctx, displayCode, codeAreaW - 20, '400', Math.round(w * 0.068), IMPACT_FONT);
+          ctx.font = '400 ' + codeF2 + 'px ' + IMPACT_FONT;
+          ctx.fillText(displayCode, splitX + Math.round((contentW * 0.68) / 2), barY + barH / 2 + 2);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#C5A880';
+          ctx.font = '700 ' + Math.round(w * 0.023) + 'px ' + MONO_FONT;
+          ctx.fillText('TIWSHIRTS.SPACE · USE O CUPOM NA LOJA', padX, Math.round(h * (isFeed ? 0.968 : 0.945)));
         }
 
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#C5A880';
-        ctx.font = '700 ' + Math.round(w * 0.026) + 'px "JetBrains Mono", monospace';
-        ctx.fillText('STREETWEAR CULTURAL · POTE HERMÉTICO OFICIAL', w / 2, h * 0.70);
-
-        ctx.fillStyle = '#F5F5F5';
-        ctx.font = '800 ' + Math.round(w * 0.056) + 'px Inter, sans-serif';
-        ctx.fillText(headline, w / 2, h * 0.77);
-
-        // Caixa do cupom
-        var boxW = Math.round(w * 0.78);
-        var boxH = Math.round(h * 0.115);
-        var boxX = Math.round((w - boxW) / 2);
-        var boxY = Math.round(h * 0.81);
-        ctx.fillStyle = 'rgba(45,90,39,0.28)';
-        ctx.fillRect(boxX, boxY, boxW, boxH);
-        ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = Math.max(2, Math.round(w * 0.004));
-        ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-        ctx.fillStyle = '#A1A1AA';
-        ctx.font = '600 ' + Math.round(w * 0.024) + 'px "JetBrains Mono", monospace';
-        ctx.fillText('USE O CUPOM NO SITE', w / 2, boxY + Math.round(boxH * 0.34));
-
-        ctx.fillStyle = '#4ade80';
-        ctx.font = '800 ' + Math.round(w * 0.054) + 'px "JetBrains Mono", monospace';
-        ctx.fillText(currentCode, w / 2, boxY + Math.round(boxH * 0.76));
-
-        ctx.fillStyle = '#9A9AA3';
-        ctx.font = '600 ' + Math.round(w * 0.024) + 'px "JetBrains Mono", monospace';
-        ctx.fillText('tiwshirts.space', w / 2, h * 0.965);
+        return { ok: true, width: w, height: h };
       }
 
-      document.getElementById('kit-code').addEventListener('input', syncCodeOutputs);
+      function syncAllOutputs() {
+        var inp = document.getElementById('kit-code');
+        enteredCode = sanitizeCode(inp.value);
+        if (inp.value !== enteredCode) inp.value = enteredCode;
+
+        var url = getShareUrl();
+        document.getElementById('kit-url').textContent = url;
+
+        var qrCanvas = document.getElementById('qr-only-canvas');
+        if (qrCanvas && qrCanvas.getContext) {
+          TiwQR.drawToCanvas(url, qrCanvas.getContext('2d'), 0, 0, qrCanvas.width, 4);
+        }
+
+        var isFeed = document.getElementById('gen-format').value === 'feed';
+        var dimText = isFeed ? '1080 × 1350 px (Feed / Carrossel)' : '1080 × 1920 px (Stories)';
+        document.getElementById('canvas-dim-label').textContent = 'Prévia ao vivo · Saída: ' + dimText;
+        document.getElementById('download-card-btn').textContent = 'Baixar Card PNG (' + (isFeed ? '1080 × 1350' : '1080 × 1920') + ') →';
+
+        renderCopies();
+        drawCardPreview(540, isFeed ? 675 : 960, document.getElementById('card-canvas'));
+      }
+
+      document.getElementById('kit-code').addEventListener('input', function () {
+        showGenError('');
+        syncAllOutputs();
+        scheduleVerify();
+      });
+      document.getElementById('verify-coupon-btn').addEventListener('click', function () {
+        verifyCouponOnStore(enteredCode);
+      });
       document.getElementById('kit-dest-product').addEventListener('change', function () {
         syncColorSelect();
-        syncCodeOutputs();
+        syncPrintAssetsFromDestination();
+        syncAllOutputs();
       });
-      document.getElementById('kit-dest-color').addEventListener('change', syncCodeOutputs);
-      document.getElementById('gen-photo').addEventListener('change', syncCodeOutputs);
-      document.getElementById('gen-format').addEventListener('change', syncCodeOutputs);
-      document.getElementById('gen-headline').addEventListener('input', syncCodeOutputs);
+      document.getElementById('kit-dest-color').addEventListener('change', function () {
+        syncPrintAssetsFromDestination();
+        syncAllOutputs();
+      });
+      document.getElementById('gen-photo').addEventListener('change', function () {
+        manualPhotoOverride = true;
+        showGenError('');
+        syncPrintAssetsFromDestination();
+        syncAllOutputs();
+      });
+      document.getElementById('reset-photo-sync-btn').addEventListener('click', function () {
+        manualPhotoOverride = false;
+        syncPrintAssetsFromDestination();
+        syncAllOutputs();
+      });
+      document.getElementById('gen-headline').addEventListener('input', function () {
+        manualHeadlineOverride = true;
+        syncPrintAssetsFromDestination();
+        syncAllOutputs();
+      });
+      document.getElementById('reset-headline-btn').addEventListener('click', function () {
+        manualHeadlineOverride = false;
+        syncPrintAssetsFromDestination();
+        syncAllOutputs();
+      });
+      document.getElementById('gen-format').addEventListener('change', function () {
+        document.getElementById('gen-include-qr').checked = this.value === 'feed';
+        syncAllOutputs();
+      });
+      if (document.getElementById('gen-style')) {
+        document.getElementById('gen-style').addEventListener('change', syncAllOutputs);
+      }
+      document.getElementById('gen-include-qr').addEventListener('change', syncAllOutputs);
 
       document.getElementById('copy-url-btn').addEventListener('click', function () {
+        if (!enteredCode || enteredCode.length < 3 || enteredCode === 'SEUCUPOM') {
+          toast('Link copiado sem cupom ativo — preencha seu código antes de divulgar.');
+        } else if (verifyState.status !== 'confirmed') {
+          toast('Link copiado (código ainda não confirmado na loja).');
+        } else {
+          toast('Link rastreado com cupom ' + enteredCode + ' copiado!');
+        }
         var u = getShareUrl();
-        if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('Link rastreado copiado!'); }).catch(function () {});
+        if (navigator.clipboard) navigator.clipboard.writeText(u).catch(function () {});
+      });
+
+      document.getElementById('download-qr-btn').addEventListener('click', function () {
+        var qrExport = document.createElement('canvas');
+        qrExport.width = 480;
+        qrExport.height = 480;
+        TiwQR.drawToCanvas(getShareUrl(), qrExport.getContext('2d'), 0, 0, 480, 4);
+        var link = document.createElement('a');
+        link.download = 'tiwshirts-qr-' + getDisplayCode().toLowerCase() + '.png';
+        link.href = qrExport.toDataURL('image/png');
+        link.click();
+        toast('QR Code PNG baixado!');
       });
 
       document.getElementById('copy-grid').addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-copy-idx]');
+        var btn = e.target.closest('[data-copy-target]');
         if (!btn) return;
-        var el = document.getElementById('cp-' + btn.getAttribute('data-copy-idx'));
+        var el = document.getElementById(btn.getAttribute('data-copy-target'));
         if (el && navigator.clipboard) {
           navigator.clipboard.writeText(el.textContent).then(function () { toast('Texto copiado!'); }).catch(function () {});
         }
@@ -539,46 +1481,114 @@
         if (!tab) return;
         activeCat = tab.getAttribute('data-cat');
         document.querySelectorAll('.filter-tab').forEach(function (t) {
-          t.classList.toggle('active', t === tab);
+          var isAct = t === tab;
+          t.classList.toggle('active', isAct);
+          t.setAttribute('aria-pressed', isAct ? 'true' : 'false');
         });
         renderLibrary();
       });
 
-      document.getElementById('download-card-btn').addEventListener('click', async function () {
-        var btn = this;
+      async function runCardExport() {
+        showGenError('');
+        var code = sanitizeCode(document.getElementById('kit-code').value);
+        if (!code || code.length < 3 || code === 'SEUCUPOM') {
+          showGenError(
+            'Digite um código de cupom real (mínimo 3 caracteres) no Passo 1 antes de baixar — não exportamos arte com SEUCUPOM.',
+            document.getElementById('kit-code')
+          );
+          return;
+        }
+
+        var btn = document.getElementById('download-card-btn');
         btn.disabled = true;
-        btn.textContent = 'Gerando PNG em alta...';
+        btn.textContent = 'Gerando e validando PNG (1080 px)...';
         try {
           var isFeed = document.getElementById('gen-format').value === 'feed';
+          var targetW = 1080;
+          var targetH = isFeed ? 1350 : 1920;
           var expCanvas = document.createElement('canvas');
-          await drawCardPreview(1080, isFeed ? 1350 : 1920, expCanvas);
+          var drawn = await drawCardPreview(targetW, targetH, expCanvas, { strict: true });
+          if (!drawn || !drawn.ok) {
+            throw new Error((drawn && drawn.error) || 'Não foi possível montar a imagem.');
+          }
+          if (expCanvas.width !== targetW || expCanvas.height !== targetH) {
+            throw new Error('Dimensão final inesperada na geração do PNG.');
+          }
+
+          var blob = await new Promise(function (resolve) {
+            expCanvas.toBlob(function (b) { resolve(b); }, 'image/png');
+          });
+          if (!blob || blob.size < 4000) {
+            throw new Error('Arquivo PNG gerado ficou vazio ou corrompido.');
+          }
+
+          var styleSlug = (document.getElementById('gen-style') && document.getElementById('gen-style').value) || 'street';
+          var blobUrl = URL.createObjectURL(blob);
           var link = document.createElement('a');
-          link.download = 'tiwshirts-card-' + currentCode.toLowerCase() + '-' + (isFeed ? 'feed' : 'stories') + '.png';
-          link.href = expCanvas.toDataURL('image/png');
+          link.download = 'tiwshirts-card-' + code.toLowerCase() + '-' + styleSlug + '-' + (isFeed ? 'feed-1080x1350' : 'story-1080x1920') + '.png';
+          link.href = blobUrl;
+          document.body.appendChild(link);
           link.click();
-          toast('Card PNG baixado!');
+          document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 2500);
+          toast('Card PNG baixado (' + targetW + ' × ' + targetH + ' px)!');
+        } catch (err) {
+          showGenError('Falha ao gerar o PNG: ' + err.message);
         } finally {
           btn.disabled = false;
-          btn.textContent = 'Baixar Card PNG Pronto →';
+          var isF = document.getElementById('gen-format').value === 'feed';
+          btn.textContent = 'Baixar Card PNG (' + (isF ? '1080 × 1350' : '1080 × 1920') + ') →';
         }
+      }
+
+      document.getElementById('download-card-btn').addEventListener('click', runCardExport);
+      document.getElementById('retry-render-btn').addEventListener('click', function () {
+        syncAllOutputs();
+        runCardExport();
       });
 
       (async function init() {
         var qp = new URLSearchParams(window.location.search || '');
-        var urlCode = (qp.get('cupom') || qp.get('codigo') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        var urlCode = sanitizeCode(qp.get('cupom') || qp.get('codigo') || '');
+
         if (!urlCode) {
           try {
-            var lastPartner = JSON.parse(localStorage.getItem('tiw_last_partner_apply') || 'null');
-            if (lastPartner && lastPartner.code) urlCode = lastPartner.code;
+            var sess = JSON.parse(localStorage.getItem('tiw_partner_session') || 'null');
+            if (sess && sess.access_token) {
+              var pr = await fetch('/api/partner-requests?scope=partner', {
+                headers: { Authorization: 'Bearer ' + sess.access_token },
+              });
+              var pd = await pr.json().catch(function () { return null; });
+              var activeC = pd && Array.isArray(pd.coupons) ? pd.coupons.find(function (c) { return c.active; }) : null;
+              if (activeC && activeC.code) urlCode = sanitizeCode(activeC.code);
+            }
           } catch {}
         }
-        if (urlCode) document.getElementById('kit-code').value = urlCode;
-        syncCodeOutputs();
+
+        if (urlCode && urlCode !== 'SEUCUPOM') {
+          document.getElementById('kit-code').value = urlCode;
+        }
+        document.getElementById('gen-include-qr').checked = document.getElementById('gen-format').value === 'feed';
+        syncColorSelect();
+        syncPrintAssetsFromDestination();
+        syncAllOutputs();
+        if (enteredCode) verifyCouponOnStore(enteredCode);
+
+        fetch('/api/catalog')
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.success && d.inventory_verified === true && Array.isArray(d.products)) {
+              catalogVerified = true;
+              catalogProducts = d.products;
+              updateLiveStockBanner();
+            }
+          })
+          .catch(function () {});
 
         try {
-          var r = await fetch('/assets/parceiros-kit/kit.json');
-          var d = await r.json();
-          allItems = Array.isArray(d && d.items) ? d.items : [];
+          var rKit = await fetch('/assets/parceiros-kit/kit.json');
+          var dKit = await rKit.json();
+          allItems = Array.isArray(dKit && dKit.items) ? dKit.items : [];
         } catch {
           allItems = [];
         }

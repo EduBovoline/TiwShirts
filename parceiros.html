@@ -14,91 +14,106 @@
       --bg: #070708;
       --surface: #121215;
       --surface-2: #18181c;
-      --border: rgba(255,255,255,0.09);
-      --border-strong: rgba(255,255,255,0.16);
+      --border: rgba(255,255,255,0.11);
+      --border-strong: rgba(255,255,255,0.2);
       --accent: #2D5A27;
       --accent-hover: #387031;
       --green: #4ade80;
       --sand: #C5A880;
-      --warn: #f59e0b;
+      --warn: #fbbf24;
       --danger: #f87171;
       --text: #F4F4F5;
-      --text-dim: #A1A1AA;
-      --text-muted: #71717A;
+      --text-dim: #C4C4CC;
+      --text-muted: #9A9AA3;
       --mono: 'JetBrains Mono', monospace;
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; }
+    a, button { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(7,7,8,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .brand-mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13.5px; font-weight: 700; letter-spacing: 0.1em; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(7,7,8,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
     .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--green); box-shadow: 0 0 12px rgba(74,222,128,0.55); }
 
     /* Onboarding Shell */
-    .onboard-wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: start; }
-    @media (max-width: 860px) { .onboard-wrap { grid-template-columns: 1fr; padding-top: 22px; } }
-    .pitch-box h1 { font-size: clamp(1.75rem, 3.4vw, 2.35rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+    .onboard-wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; display: grid; grid-template-columns: 1fr 1.08fr; gap: 28px; align-items: start; }
+    @media (max-width: 860px) { .onboard-wrap { grid-template-columns: 1fr; padding: 20px 16px 56px; gap: 22px; } }
+    .pitch-box h1 { font-size: clamp(1.65rem, 3.2vw, 2.25rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
     .pitch-lead { color: var(--text-dim); margin-top: 12px; font-size: 14.5px; }
-    .steps-list { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
-    .step-row { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-    .step-num { width: 26px; height: 26px; border-radius: 7px; background: rgba(74,222,128,0.14); border: 1px solid rgba(74,222,128,0.35); color: var(--green); font-family: var(--mono); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .step-row strong { display: block; font-size: 13.5px; }
-    .step-row span { font-size: 12.5px; color: var(--text-dim); }
-    .info-card { margin-top: 16px; padding: 15px 16px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
-    .info-card h2 { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sand); margin-bottom: 10px; }
-    .info-list { display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; color: var(--text-dim); }
-    .info-list strong { color: var(--text); }
-    .example-box { margin-top: 14px; padding: 12px 14px; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); border-radius: 9px; font-size: 12.5px; color: var(--text-dim); }
-    .example-box strong { color: var(--green); }
-    .quick-launch { margin-bottom: 18px; padding: 16px 18px; background: linear-gradient(135deg, rgba(45,90,39,0.22), rgba(197,168,128,0.08)); border: 1px solid rgba(74,222,128,0.35); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .quick-launch-steps { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .hero-actions .btn { min-height: 44px; padding: 11px 18px; font-size: 13.5px; }
+    @media (max-width: 560px) { .hero-actions { display: grid; grid-template-columns: 1fr; } }
 
-    .auth-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
-    .vip-banner { display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; background: linear-gradient(135deg, rgba(74,222,128,0.16), rgba(197,168,128,0.12)); border: 1px solid rgba(74,222,128,0.45); font-size: 12.5px; }
+    .example-box { margin-top: 18px; padding: 14px 16px; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.34); border-radius: 10px; font-size: 13px; color: var(--text-dim); }
+    .example-box strong { color: var(--green); }
+    .info-card { margin-top: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
+    .info-card h2 { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sand); margin-bottom: 10px; }
+    .info-list { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-dim); }
+    .info-list strong { color: var(--text); }
+
+    .auth-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+    @media (max-width: 560px) { .auth-card { padding: 18px 16px; } }
+    .vip-banner { display: none; margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; background: linear-gradient(135deg, rgba(74,222,128,0.16), rgba(197,168,128,0.12)); border: 1px solid rgba(74,222,128,0.45); font-size: 13px; }
     .vip-banner strong { color: var(--green); display: block; font-family: var(--mono); text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; margin-bottom: 3px; }
 
-    .mode-tabs { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; margin-bottom: 18px; }
-    .mode-tab { padding: 9px 10px; border: none; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; margin-bottom: 18px; }
+    .mode-tab { padding: 10px 10px; border: none; border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer; min-height: 40px; }
     .mode-tab.active { background: var(--surface-2); color: #fff; border: 1px solid var(--border-strong); }
 
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
-    .field label { font-family: var(--mono); font-size: 10.5px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.06em; display: flex; justify-content: space-between; }
-    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 13px; outline: none; }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green); }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .field label { font-family: var(--mono); font-size: 11px; color: var(--sand); text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); padding: 11px 12px; border-radius: 8px; font-size: 14px; min-height: 44px; }
+    .field-hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.45; }
     .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 560px) { .form-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .form-2 { grid-template-columns: 1fr; gap: 0; } }
 
-    .code-status { font-family: var(--mono); font-size: 11px; margin-top: 3px; }
+    .code-status { font-family: var(--mono); font-size: 11.5px; margin-top: 4px; line-height: 1.45; }
     .code-status.ok { color: var(--green); }
     .code-status.taken { color: var(--danger); }
-    .chip-suggest { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--sand); font-family: var(--mono); font-size: 10.5px; cursor: pointer; margin-right: 5px; margin-top: 4px; }
+    .code-status.warn { color: var(--warn); }
+    .chip-suggest { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--sand); font-family: var(--mono); font-size: 11px; cursor: pointer; margin-right: 6px; margin-top: 6px; }
+    .chip-suggest:hover { border-color: var(--sand); background: #23232a; }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.14s ease; white-space: nowrap; }
-    .btn:hover { background: #222228; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.14s ease; white-space: nowrap; min-height: 40px; }
+    .btn:hover { background: #222228; border-color: var(--sand); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); border-color: rgba(74,222,128,0.4); color: #fff; }
+    .btn-primary { background: var(--accent); border-color: rgba(74,222,128,0.45); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-green { background: var(--green); border-color: var(--green); color: #05150a; font-weight: 800; }
-    .btn-sand { background: rgba(197,168,128,0.12); border-color: rgba(197,168,128,0.35); color: var(--sand); }
-    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 6px; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #041208; font-weight: 800; }
+    .btn-green:hover { background: #6ee79c; }
+    .btn-sand { background: rgba(197,168,128,0.14); border-color: rgba(197,168,128,0.42); color: var(--sand); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 6px; min-height: 34px; }
     .link-inline { background: none; border: none; color: var(--sand); font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
 
-    .err-box { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: var(--danger); padding: 11px 13px; border-radius: 8px; font-size: 12.5px; margin-bottom: 14px; }
-    .ok-box { background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.35); color: var(--green); padding: 12px 14px; border-radius: 8px; font-size: 12.5px; margin-bottom: 14px; }
+    .err-box { background: rgba(248,113,113,0.14); border: 1px solid rgba(248,113,113,0.45); color: #fecaca; padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+    .ok-box { background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.4); color: #dcfce7; padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+    .warn-box { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.38); color: #fef3c7; padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
 
     /* Logged-in Partner Portal */
-    .container { max-width: 1160px; margin: 0 auto; padding: 24px 20px 64px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
-    .kpi-label { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 22px 20px 64px; }
+    @media (max-width: 560px) { .container { padding: 16px 14px 56px; } }
 
-    .portal-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .p-tab { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .p-tab.active { background: rgba(45,90,39,0.25); border-color: rgba(74,222,128,0.45); color: #fff; }
+    .primary-actions-bar { margin-bottom: 18px; padding: 16px 18px; background: linear-gradient(135deg, rgba(45,90,39,0.26), rgba(197,168,128,0.08)); border: 1px solid rgba(74,222,128,0.42); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .primary-actions-meta strong { font-size: 14.5px; color: var(--text); display: block; }
+    .primary-actions-meta span { font-size: 12.5px; color: var(--text-dim); }
+    .primary-actions-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 560px) { .primary-actions-cta { width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .primary-actions-cta .btn { white-space: normal; text-align: center; } }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi-label { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-family: var(--mono); font-size: 21px; font-weight: 700; margin-top: 5px; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .portal-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .p-tab { padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer; min-height: 40px; }
+    .p-tab.active { background: rgba(45,90,39,0.28); border-color: rgba(74,222,128,0.5); color: #fff; }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
     .card-head { padding: 15px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -112,14 +127,21 @@
     .qr-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; text-align: center; }
     .qr-card img { width: 176px; height: 176px; border-radius: 10px; background: #fff; padding: 8px; margin: 10px auto; display: block; }
 
+    .coupon-metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    @media (max-width: 560px) { .coupon-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .progress-box { padding: 12px 14px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 9px; margin-bottom: 14px; font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+    .progress-bar-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-top: 8px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--green); transition: width 0.2s ease; }
+
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { text-align: left; padding: 10px 12px; background: rgba(255,255,255,0.025); color: var(--text-muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
-    td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.045); }
-    .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; }
-    .b-pending { background: rgba(245,158,11,0.14); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
-    .b-paid { background: rgba(74,222,128,0.14); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
-    .b-cancel { background: rgba(248,113,113,0.12); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
-    .b-muted { background: rgba(255,255,255,0.06); color: var(--text-dim); border: 1px solid rgba(255,255,255,0.12); }
+    th { text-align: left; padding: 10px 12px; background: rgba(255,255,255,0.03); color: var(--text-muted); font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; }
+    .b-pending { background: rgba(251,191,36,0.14); color: var(--warn); border: 1px solid rgba(251,191,36,0.34); }
+    .b-paid { background: rgba(74,222,128,0.14); color: var(--green); border: 1px solid rgba(74,222,128,0.34); }
+    .b-cancel { background: rgba(248,113,113,0.14); color: var(--danger); border: 1px solid rgba(248,113,113,0.34); }
+    .b-muted { background: rgba(255,255,255,0.08); color: var(--text-dim); border: 1px solid rgba(255,255,255,0.16); }
 
     .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .kit-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
@@ -129,7 +151,14 @@
     .muted { color: var(--text-muted); font-size: 12px; }
     .empty-state { padding: 28px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
     .toast-stack { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
-    .toast { background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 8px; font-size: 12.5px; box-shadow: 0 12px 28px rgba(0,0,0,0.55); }
+    .toast { background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 8px; font-size: 13px; box-shadow: 0 12px 28px rgba(0,0,0,0.55); }
+
+    /* Admin Mode Preview Bar */
+    .admin-preview-bar { background: linear-gradient(90deg, rgba(197,168,128,0.16), rgba(45,90,39,0.22)); border-bottom: 1px solid rgba(197,168,128,0.38); padding: 10px 24px; display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .admin-preview-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .admin-preview-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 6px; background: rgba(197,168,128,0.18); border: 1px solid rgba(197,168,128,0.45); color: var(--sand); }
+    .admin-preview-select { background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); padding: 6px 10px; border-radius: 7px; font-size: 12.5px; font-family: var(--mono); min-width: 240px; }
+    .admin-preview-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   </style>
   <!-- Microsoft Clarity -->
   <script type="text/javascript">
@@ -143,97 +172,109 @@
 <body>
 
   <header class="topbar">
-    <a href="/" class="brand-mark"><span class="brand-dot"></span> TIWSHIRTS · PARCEIROS</a>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-right">
+    <a href="/" class="brand-mark"><span class="brand-dot" aria-hidden="true"></span> TIWSHIRTS · PARCEIROS</a>
+    <nav aria-label="Atalhos do portal" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-right">
       <a href="/materiais-parceiros" class="btn btn-sm btn-sand">Central de Cards</a>
       <a href="/minha-conta" class="btn btn-sm">Central do Usuário</a>
       <a href="/" class="btn btn-sm">Ver Loja ↗</a>
-    </div>
+    </nav>
   </header>
 
+  <div id="admin-preview-bar" class="admin-preview-bar">
+    <div class="admin-preview-left">
+      <span class="admin-preview-badge">👁 MODO ADMIN · VISÃO DO AFILIADO</span>
+      <select id="admin-preview-select" aria-label="Selecionar cupom em visualização admin" class="admin-preview-select" onchange="onAdminPreviewChange(this.value)"></select>
+    </div>
+    <div class="admin-preview-right">
+      <span id="admin-preview-access" class="muted mono"></span>
+      <a href="/admin?view=coupons" class="btn btn-sm btn-sand">← Voltar ao Admin</a>
+    </div>
+  </div>
+
   <!-- ================= ONBOARDING & LOGIN VIEW ================= -->
-  <div id="auth-view" style="display:none;">
+  <main id="auth-view" style="display:none;">
     <div class="onboard-wrap">
-      <div class="pitch-box">
+      <section class="pitch-box" aria-labelledby="hero-title">
         <div class="badge b-paid" style="margin-bottom:12px;">Programa de Afiliados TiwShirts</div>
-        <h1>Indique a TiwShirts: 10% OFF para seu público e 10% de comissão no Pix.</h1>
+        <h1 id="hero-title">Indique a TiwShirts: 10% OFF para seu público e 10% de comissão no Pix.</h1>
         <p class="pitch-lead">
-          A comissão vale sobre o valor líquido das peças pagas (sem frete). Escolha seu código na hora, gere links direto para cada estampa e acompanhe cada pedido no painel.
+          Crie seu pedido de cupom em menos de 1 minuto ou entre no painel para acompanhar pedidos, copiar seu link e gerar cards para Story e Feed.
         </p>
 
+        <div class="hero-actions">
+          <button type="button" class="btn btn-green" onclick="setMode('apply', true)">Criar meu cupom →</button>
+          <button type="button" class="btn btn-sand" onclick="setMode('signin', true)">Entrar no painel</button>
+        </div>
+
         <div class="example-box">
-          <strong>Conta prática em reais:</strong><br>
-          • Camiseta Clássica (R$ 139): cliente paga <strong>R$ 125,10</strong> com seu cupom e você ganha <strong>R$ 12,51</strong>.<br>
-          • OverHeavy 220g ou OverLight G1–G3 (R$ 179): cliente paga <strong>R$ 161,10</strong> e você ganha <strong>R$ 16,11</strong>.
+          <strong>Exemplos reais em cada venda paga:</strong><br>
+          • Camiseta Clássica (R$ 139,00): cliente paga <strong>R$ 125,10</strong> e você ganha <strong>R$ 12,51</strong>.<br>
+          • OverHeavy 220g ou OverLight G1–G3 (R$ 179,00): cliente paga <strong>R$ 161,10</strong> e você ganha <strong>R$ 16,11</strong>.
         </div>
 
         <div class="info-card">
-          <h2>Como você recebe</h2>
+          <h2>Como funciona na prática</h2>
           <div class="info-list">
-            <div>• <strong>Liberação do saldo:</strong> 7 dias após a entrega do pedido (prazo legal de arrependimento do CDC). Pedidos cancelados ou estornados não geram comissão.</div>
-            <div>• <strong>Mínimo para saque:</strong> R$ 50,00 acumulados em comissões liberadas.</div>
-            <div>• <strong>Prazo do Pix:</strong> pagamento em até 2 dias úteis após o pedido de saque no painel (mediante MEI/PJ ou RPA). A chave Pix é pedida só na hora do saque, se preferir.</div>
+            <div>• <strong>Base da comissão:</strong> 10% sobre o valor líquido das peças pagas depois do desconto (o frete não entra na conta). Pedidos cancelados ou estornados zeram a comissão.</div>
+            <div>• <strong>Liberação após a entrega:</strong> cada comissão fica em garantia por <strong>7 dias após a entrega</strong> do pedido (prazo legal do CDC).</div>
+            <div>• <strong>Mínimo e prazo do saque:</strong> você pede no painel ao juntar <strong>R$ 50,00</strong> liberados e o Pix cai em até <strong>2 dias úteis</strong>.</div>
+            <div>• <strong>Documentação:</strong> MEI/PJ ou RPA + chave Pix são pedidos somente na hora do saque (você não precisa informar agora).</div>
+            <div>• <strong>Aprovação do código:</strong> todo pedido de cupom novo passa por revisão manual da nossa equipe antes de ficar ativo na loja, exceto convites VIP pré-aprovados.</div>
           </div>
         </div>
 
         <div class="info-card">
           <h2>Como a venda conta pra você</h2>
           <div class="info-list">
-            <div>• <strong>Link rastreado (7 dias):</strong> quem entra pelo seu link vê o aviso "Cupom aplicado" na loja e fica com o código salvo por 7 dias naquele navegador.</div>
-            <div>• <strong>Troca de navegador (Instagram para Safari/Chrome):</strong> se a pessoa abrir em outro navegador, basta digitar o seu código no carrinho ou checkout que a venda conta igual.</div>
-            <div>• <strong>Cupom digitado manualmente:</strong> qualquer pedido finalizado com seu código entra no seu extrato, mesmo sem clique no link.</div>
+            <div>• <strong>Link rastreado (7 dias):</strong> quando seu cupom estiver ativo, quem entra pelo seu link vê o desconto aplicado e o código fica salvo por 7 dias no navegador.</div>
+            <div>• <strong>Troca de navegador (Instagram para Chrome/Safari):</strong> se a pessoa abrir em outro navegador, ela pode digitar seu código no carrinho ou checkout que a venda conta do mesmo jeito.</div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="auth-card">
+      <section class="auth-card" id="auth-card" aria-label="Acesso e pedido de cupom">
         <div id="vip-banner" class="vip-banner">
           <strong>★ Convite VIP TiwShirts Detectado</strong>
           <span id="vip-banner-text">Seu convite especial está pronto. Complete seus dados abaixo para ativar seu cupom!</span>
         </div>
 
-        <div class="mode-tabs">
-          <button type="button" class="mode-tab active" id="tab-apply" onclick="setMode('apply')">1. Quero meu Cupom</button>
-          <button type="button" class="mode-tab" id="tab-signin" onclick="setMode('signin')">2. Já sou Parceiro</button>
+        <div class="mode-tabs" role="tablist" aria-label="Escolha criar cupom ou entrar">
+          <button type="button" role="tab" aria-selected="true" aria-controls="form-apply" class="mode-tab active" id="tab-apply" onclick="setMode('apply')">Criar meu cupom</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="form-signin" class="mode-tab" id="tab-signin" onclick="setMode('signin')">Entrar no painel</button>
         </div>
 
-        <div id="auth-err" class="err-box" style="display:none;"></div>
-        <div id="auth-ok" class="ok-box" style="display:none;"></div>
+        <div id="auth-err" class="err-box" role="alert" aria-live="assertive" style="display:none;"></div>
+        <div id="auth-ok" class="ok-box" role="status" aria-live="polite" style="display:none;"></div>
 
-        <!-- FORM 1: CANDIDATURA LÓGICA EM 1 PASSO (Salva no banco na hora + cria acesso) -->
-        <form id="form-apply" onsubmit="handleOneStepApply(event)" data-clarity-mask="true">
-          <input type="text" id="ap-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" />
+        <!-- FORM 1: PEDIDO ENXUTO DE CUPOM -->
+        <form id="form-apply" onsubmit="handleOneStepApply(event)" data-clarity-mask="true" novalidate>
+          <input type="text" id="ap-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;" />
           <div class="field">
-            <label for="ap-code">Código do Cupom Desejado * <span class="muted" style="text-transform:none;">Ex: SEUAPELIDO10</span></label>
-            <input id="ap-code" type="text" required minlength="3" maxlength="20" placeholder="Digite para testar disponibilidade" style="text-transform:uppercase;font-family:var(--mono);font-weight:700;" oninput="onCodeInput(this.value)" />
-            <div id="ap-code-status" class="code-status muted">Link final: https://tiwshirts.space/?cupom=SEUCUPOM</div>
+            <label for="ap-code">Código desejado * <span class="muted" style="text-transform:none;">Ex: SEUAPELIDO10</span></label>
+            <input id="ap-code" type="text" required minlength="3" maxlength="20" placeholder="Digite para testar disponibilidade" style="text-transform:uppercase;font-family:var(--mono);font-weight:700;" oninput="onCodeInput(this.value)" aria-describedby="ap-code-status" />
+            <div id="ap-code-status" class="code-status muted" role="status" aria-live="polite">Link previsto: https://tiwshirts.space/?cupom=SEUCUPOM</div>
           </div>
 
           <div class="form-2">
             <div class="field">
               <label for="ap-name">Seu Nome / Marca *</label>
-              <input id="ap-name" type="text" required placeholder="Ex: Chico Skate" />
+              <input id="ap-name" type="text" required placeholder="Ex: Chico Skate" autocomplete="name" />
             </div>
             <div class="field">
-              <label for="ap-wa">WhatsApp *</label>
-              <input id="ap-wa" type="tel" required placeholder="(15) 99999-9999" />
+              <label for="ap-ig">Instagram ou Canal</label>
+              <input id="ap-ig" type="text" placeholder="@seuperfil (opcional)" />
             </div>
+          </div>
+
+          <div class="field">
+            <label for="ap-wa">WhatsApp de Contato *</label>
+            <input id="ap-wa" type="tel" required placeholder="(15) 99999-9999" autocomplete="tel" aria-describedby="ap-wa-hint" />
+            <div id="ap-wa-hint" class="field-hint">Usado para avisar quando seu cupom passar pela revisão e resolver suporte rápido. Sem spam.</div>
           </div>
 
           <div class="form-2">
             <div class="field">
-              <label for="ap-ig">Instagram / Canal</label>
-              <input id="ap-ig" type="text" placeholder="@seuperfil" />
-            </div>
-            <div class="field">
-              <label for="ap-pix">Chave Pix <span class="muted" style="text-transform:none;">(opcional agora — pedimos no saque)</span></label>
-              <input id="ap-pix" type="text" placeholder="CPF, celular, e-mail ou aleatória" />
-            </div>
-          </div>
-
-          <div class="form-2">
-            <div class="field">
-              <label for="ap-email">Seu E-mail de Acesso *</label>
+              <label for="ap-email">E-mail de Acesso *</label>
               <input id="ap-email" type="email" required placeholder="voce@exemplo.com" autocomplete="email" />
             </div>
             <div class="field">
@@ -242,102 +283,108 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="ap-doc">CPF ou CNPJ <span class="muted" style="text-transform:none;">(opcional agora — necessário no saque Pix &amp; NFS-e)</span></label>
-            <input id="ap-doc" type="text" placeholder="000.000.000-00 ou 00.000.000/0001-00" />
+          <div class="field-hint" style="margin-bottom:12px;">
+            Chave Pix e CPF/CNPJ não entram agora: pedimos somente quando você tiver saldo liberado para sacar.
           </div>
 
-          <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;font-size:11.5px;color:var(--text-dim);line-height:1.45;cursor:pointer;">
-            <input id="ap-lgpd" type="checkbox" required style="margin-top:2px;accent-color:#4ade80;" />
-            <span>Li e aceito os Termos do Programa de Afiliados (10% OFF ao público · 10% sobre peças líquidas · mínimo R$ 50 · liberação 7d após entrega) e a <a href="/politicas" target="_blank" style="color:var(--sand);">Política de Privacidade (LGPD)</a>.</span>
+          <label style="display:flex;align-items:flex-start;gap:9px;margin-bottom:16px;font-size:12px;color:var(--text-dim);line-height:1.45;cursor:pointer;">
+            <input id="ap-lgpd" type="checkbox" required style="margin-top:3px;width:16px;height:16px;accent-color:#4ade80;flex-shrink:0;" />
+            <span>
+              Li e aceito os <a href="/politicas#afiliados" target="_blank" rel="noopener" style="color:var(--sand);text-decoration:underline;">Termos do Programa de Afiliados</a>
+              (10% OFF · 10% comissão sobre peças líquidas · liberação 7d após entrega · saque mín. R$ 50) e a
+              <a href="/politicas#lgpd" target="_blank" rel="noopener" style="color:var(--sand);text-decoration:underline;">Política de Privacidade (LGPD)</a>.
+            </span>
           </label>
 
-          <button type="submit" class="btn btn-green" style="width:100%;padding:13px;" id="ap-btn">Cadastrar e Garantir Meu Cupom →</button>
+          <button type="submit" class="btn btn-green" style="width:100%;padding:13px;" id="ap-btn">Enviar pedido de cupom →</button>
         </form>
 
-        <!-- FORM 2: LOGIN + MAGIC LINK (SEM SENHA) + RECUPERAR SENHA -->
-        <form id="form-signin" style="display:none;" onsubmit="handleSignIn(event)" data-clarity-mask="true">
+        <!-- FORM 2: LOGIN + LINK MAGICO + RECUPERAR SENHA -->
+        <form id="form-signin" style="display:none;" onsubmit="handleSignIn(event)" data-clarity-mask="true" novalidate>
           <div class="field">
             <label for="si-email">Seu E-mail *</label>
             <input id="si-email" type="email" required placeholder="voce@exemplo.com" autocomplete="email" />
           </div>
           <div class="field" id="si-pass-wrap">
             <label for="si-pass">
-              <span>Senha *</span>
+              <span>Senha</span>
               <button type="button" class="link-inline" onclick="sendPasswordRecovery()">Esqueci minha senha</button>
             </label>
             <input id="si-pass" type="password" minlength="6" placeholder="Digite sua senha" autocomplete="current-password" />
           </div>
 
-          <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;" id="si-btn">Entrar no Painel do Parceiro →</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;" id="si-btn">Entrar no painel →</button>
 
           <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
             <button type="button" class="btn btn-sand" style="width:100%;" id="magic-btn" onclick="sendMagicLink()">✉ Entrar sem senha (receber Link Mágico no e-mail)</button>
           </div>
         </form>
 
-        <!-- FORM 3: DEFINIR NOVA SENHA (quando vem do link de recuperação) -->
+        <!-- FORM 3: DEFINIR NOVA SENHA -->
         <form id="form-reset" style="display:none;" onsubmit="handlePasswordResetSave(event)" data-clarity-mask="true">
           <div class="field">
             <label for="rs-pass">Nova Senha *</label>
-            <input id="rs-pass" type="password" required minlength="6" placeholder="Digite sua nova senha (mín. 6 caracteres)" />
+            <input id="rs-pass" type="password" required minlength="6" placeholder="Digite sua nova senha (mín. 6 caracteres)" autocomplete="new-password" />
           </div>
           <button type="submit" class="btn btn-green" style="width:100%;padding:12px;" id="rs-btn">Salvar Nova Senha e Entrar →</button>
         </form>
-      </div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <!-- ================= LOGGED-IN PARTNER PORTAL ================= -->
   <div id="portal-view" style="display:none;">
     <main class="container">
-      <div class="kpi-grid">
+      <div id="portal-err" class="err-box" role="alert" aria-live="assertive" style="display:none;"></div>
+
+      <!-- PRIORIDADE 1: AÇÕES PRINCIPAIS DO PARCEIRO ACIMA DAS ÁREAS ADMINISTRATIVAS -->
+      <section id="quick-launch-bar" class="primary-actions-bar" aria-label="Ações rápidas de divulgação" style="display:none;">
+        <div class="primary-actions-meta">
+          <strong id="quick-bar-title">Seu cupom está ativo para divulgar</strong>
+          <span id="quick-bar-sub">Copie seu link com desconto aplicado ou abra a Central de Cards já com o seu código.</span>
+        </div>
+        <div class="primary-actions-cta">
+          <button type="button" id="primary-copy-link-btn" class="btn btn-green">Copiar meu link</button>
+          <a id="quick-kit-btn" href="/materiais-parceiros" class="btn btn-sand">Criar Story →</a>
+        </div>
+      </section>
+
+      <div id="no-coupon-banner" class="warn-box" role="status" aria-live="polite" style="display:none;"></div>
+
+      <section class="kpi-grid" aria-label="Resumo da conta">
         <div class="kpi-card">
           <div class="kpi-label">Cupons Ativos</div>
           <div class="kpi-val" style="color:var(--sand);" id="pk-active">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Vendas Confirmadas</div>
+          <div class="kpi-label">Vendas Pagas</div>
           <div class="kpi-val" id="pk-orders">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Disponível p/ Saque Pix</div>
-          <div class="kpi-val" style="color:var(--warn);" id="pk-pending">R$ 0,00</div>
+          <div class="kpi-label">Liberado p/ Saque Pix</div>
+          <div class="kpi-val" style="color:var(--green);" id="pk-pending">R$ 0,00</div>
+          <div class="kpi-sub" id="pk-guarantee-sub">Em garantia (7d pós-entrega): R$ 0,00</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Comissões Já Pagas</div>
-          <div class="kpi-val" style="color:var(--green);" id="pk-paid">R$ 0,00</div>
+          <div class="kpi-val" style="color:var(--text);" id="pk-paid">R$ 0,00</div>
         </div>
-      </div>
+      </section>
 
-      <div class="portal-nav">
-        <button class="p-tab active" data-ptab="links" onclick="switchPartnerTab('links')">🔗 Links &amp; QR Code</button>
-        <button class="p-tab" data-ptab="statement" onclick="switchPartnerTab('statement')">💸 Extrato &amp; Saque Pix</button>
-        <button class="p-tab" data-ptab="kit" onclick="switchPartnerTab('kit')">🎨 Kit de Divulgação</button>
-        <button class="p-tab" data-ptab="requests" onclick="switchPartnerTab('requests')">📋 Solicitações</button>
+      <div class="portal-nav" role="tablist" aria-label="Seções do painel do parceiro">
+        <button type="button" role="tab" aria-selected="true" aria-controls="ptab-links" class="p-tab active" data-ptab="links" onclick="switchPartnerTab('links')">🔗 Links &amp; QR Code</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="ptab-statement" class="p-tab" data-ptab="statement" onclick="switchPartnerTab('statement')">💸 Extrato &amp; Saque Pix</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="ptab-kit" class="p-tab" data-ptab="kit" onclick="switchPartnerTab('kit')">🎨 Textos &amp; Fotos</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="ptab-requests" class="p-tab" data-ptab="requests" onclick="switchPartnerTab('requests')">📋 Solicitações</button>
       </div>
 
       <!-- TAB 1: LINKS & QR CODE -->
-      <section id="ptab-links" class="ptab-sec">
-        <div id="no-coupon-banner" class="ok-box" style="display:none;"></div>
-        <div id="quick-launch-bar" class="quick-launch" style="display:none;">
-          <div>
-            <strong style="color:var(--green);font-size:13.5px;">Primeira divulgação em 3 passos</strong>
-            <div class="quick-launch-steps">
-              <span>1. Copie o link da peça abaixo</span>
-              <span>→</span>
-              <span>2. Baixe um card de Story com seu cupom</span>
-              <span>→</span>
-              <span>3. Poste com a figurinha de link</span>
-            </div>
-          </div>
-          <a id="quick-kit-btn" href="/materiais-parceiros" class="btn btn-green btn-sm">Baixar Story com Meu Cupom →</a>
-        </div>
+      <section id="ptab-links" role="tabpanel" class="ptab-sec">
         <div id="coupons-cards-wrap"></div>
       </section>
 
       <!-- TAB 2: EXTRATO PEDIDO A PEDIDO & SAQUE PIX -->
-      <section id="ptab-statement" class="ptab-sec" style="display:none;">
+      <section id="ptab-statement" role="tabpanel" class="ptab-sec" style="display:none;">
         <div class="grid-2">
           <div class="card">
             <div class="card-head">
@@ -352,7 +399,7 @@
                     <th>Cupom</th>
                     <th>Status Pedido</th>
                     <th>Comissão</th>
-                    <th>Situação</th>
+                    <th>Situação Real</th>
                   </tr>
                 </thead>
                 <tbody id="partner-orders-tbody">
@@ -367,17 +414,24 @@
               <div class="card-title">💸 Solicitar Saque no Pix</div>
             </div>
             <div class="card-body">
+              <div id="payout-progress-box" class="progress-box" role="status" aria-live="polite">
+                Carregando saldo liberado...
+              </div>
               <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.5;">
-                <strong style="color:var(--sand);">Regras do saque:</strong> saldo liberado <strong>7 dias após a entrega</strong> (prazo CDC), mínimo de <strong>R$ 50,00</strong> e transferência Pix em até <strong>2 dias úteis</strong> (MEI/PJ ou RPA).
+                <strong style="color:var(--sand);">Regras do saque:</strong> saldo libera <strong>7 dias após a entrega</strong> (prazo do CDC), mínimo de <strong>R$ 50,00</strong> liberados e pagamento via Pix em até <strong>2 dias úteis</strong> mediante MEI/PJ ou RPA.
               </div>
               <form onsubmit="handleRequestPayout(event)" data-clarity-mask="true">
                 <div class="field">
-                  <label for="po-coupon">Cupom com Saldo</label>
-                  <select id="po-coupon" required></select>
+                  <label for="po-coupon">Cupom</label>
+                  <select id="po-coupon" required onchange="renderPayoutProgress()"></select>
                 </div>
                 <div class="field">
-                  <label for="po-pix">Confirme sua Chave Pix *</label>
-                  <input id="po-pix" type="text" required placeholder="CPF, celular, e-mail ou chave aleatória" />
+                  <label for="po-pix">Chave Pix *</label>
+                  <input id="po-pix" type="text" required placeholder="CPF, CNPJ, celular, e-mail ou aleatória" />
+                </div>
+                <div class="field">
+                  <label for="po-doc">CPF ou CNPJ (p/ recibo ou NFS-e)</label>
+                  <input id="po-doc" type="text" placeholder="000.000.000-00 ou 00.000.000/0001-00" />
                 </div>
                 <button type="submit" class="btn btn-green" style="width:100%;padding:11px;" id="po-btn">Solicitar Transferência Pix →</button>
               </form>
@@ -391,16 +445,16 @@
       </section>
 
       <!-- TAB 3: KIT DE MÍDIA & COPIES PRONTAS -->
-      <section id="ptab-kit" class="ptab-sec" style="display:none;">
+      <section id="ptab-kit" role="tabpanel" class="ptab-sec" style="display:none;">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">🎨 Copies Prontas, Cards &amp; Fotos Oficiais</div>
-            <a id="open-full-kit-link" href="/materiais-parceiros" class="btn btn-green btn-sm">Abrir Central Completa &amp; Gerador de Cards →</a>
+            <div class="card-title">🎨 Textos Prontos &amp; Fotos Oficiais</div>
+            <a id="open-full-kit-link" href="/materiais-parceiros" class="btn btn-green btn-sm">Abrir Central Completa de Cards →</a>
           </div>
           <div class="card-body">
             <div class="kit-grid" id="media-kit-copies"></div>
             <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
-              <div class="card-title" style="margin-bottom:12px;">📸 Materiais &amp; Fotos Oficiais (Clique p/ baixar ou abrir em alta)</div>
+              <div class="card-title" style="margin-bottom:12px;">📸 Fotos Oficiais (Clique p/ abrir ou baixar)</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;" id="media-kit-photos"></div>
             </div>
           </div>
@@ -408,7 +462,7 @@
       </section>
 
       <!-- TAB 4: SOLICITAÇÕES & NOVO CUPOM -->
-      <section id="ptab-requests" class="ptab-sec" style="display:none;">
+      <section id="ptab-requests" role="tabpanel" class="ptab-sec" style="display:none;">
         <div class="grid-2">
           <div class="card">
             <div class="card-head"><div class="card-title">📋 Minhas Solicitações</div></div>
@@ -418,10 +472,9 @@
             <div class="card-head"><div class="card-title">+ Pedir Cupom Extra</div></div>
             <div class="card-body">
               <form onsubmit="submitExtraCoupon(event)" data-clarity-mask="true">
-                <div class="field"><label>Código Desejado *</label><input id="ex-code" required minlength="3" style="text-transform:uppercase;font-family:var(--mono);" placeholder="Ex: CAMPANHA10" /></div>
-                <div class="field"><label>Nome / Campanha *</label><input id="ex-name" required placeholder="Seu nome ou ação" /></div>
-                <div class="field"><label>WhatsApp *</label><input id="ex-wa" required placeholder="(15) 99999-9999" /></div>
-                <div class="field"><label>Chave Pix (opcional agora)</label><input id="ex-pix" placeholder="Sua chave Pix" /></div>
+                <div class="field"><label for="ex-code">Código Desejado *</label><input id="ex-code" required minlength="3" style="text-transform:uppercase;font-family:var(--mono);" placeholder="Ex: CAMPANHA10" /></div>
+                <div class="field"><label for="ex-name">Nome / Campanha *</label><input id="ex-name" required placeholder="Seu nome ou ação" /></div>
+                <div class="field"><label for="ex-wa">WhatsApp *</label><input id="ex-wa" required placeholder="(15) 99999-9999" /></div>
                 <button type="submit" class="btn btn-primary" style="width:100%;" id="ex-btn">Enviar Pedido →</button>
               </form>
             </div>
@@ -431,13 +484,13 @@
     </main>
   </div>
 
-  <div id="toast-stack" class="toast-stack"></div>
+  <div id="toast-stack" class="toast-stack" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <footer style="border-top:1px solid var(--border);padding:22px 20px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--text-muted);">
     <div>49.040.721 EDUARDO JOSE BOVOLINE · CNPJ 49.040.721/0001-14 · Sorocaba/SP</div>
     <div style="margin-top:6px;">
       <a href="/" style="color:var(--sand);margin:0 6px;">Loja</a>·
-      <a href="/politicas" style="color:var(--sand);margin:0 6px;">Políticas, Termos de Parceiros &amp; LGPD</a>
+      <a href="/politicas#afiliados" style="color:var(--sand);margin:0 6px;">Termos do Programa de Afiliados &amp; LGPD</a>
     </div>
   </footer>
 
@@ -450,8 +503,11 @@
     let inviteToken = '';
     let codeTimer = null;
     let partnerState = { coupons: [], requests: [], orders: [], payouts: [] };
-    let catalogProducts = [];
-    let kitItems = [];
+    let isStaffUser = false;
+    let previewCode = '';
+    let availableCoupons = [];
+    let adminPreviewMeta = null;
+    let forcedPublicOnboarding = false;
 
     const OFFICIAL_PHOTOS = [
       { name: 'Maconheiro', src: '/assets/maconheiro-1.jpeg' },
@@ -475,24 +531,60 @@
     function toast(msg) {
       const s = document.getElementById('toast-stack');
       const el = document.createElement('div');
-      el.className = 'toast'; el.textContent = msg; s.appendChild(el);
+      el.className = 'toast';
+      el.textContent = msg;
+      s.appendChild(el);
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
     }
+    function showPortalErr(msg) {
+      const box = document.getElementById('portal-err');
+      if (!box) return;
+      if (!msg) { box.style.display = 'none'; box.textContent = ''; return; }
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
     function copyText(text, label) {
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(label || 'Copiado!'));
+      if (!navigator.clipboard) {
+        toast('Copie manualmente o texto selecionado.');
+        return;
+      }
+      navigator.clipboard.writeText(text)
+        .then(() => toast(label || 'Copiado!'))
+        .catch(() => toast('Não foi possível copiar automaticamente. Copie manualmente o link.'));
     }
 
-    function setMode(mode) {
-      document.getElementById('tab-apply').classList.toggle('active', mode === 'apply');
-      document.getElementById('tab-signin').classList.toggle('active', mode === 'signin');
+    function setMode(mode, shouldFocus) {
+      const applyTab = document.getElementById('tab-apply');
+      const signTab = document.getElementById('tab-signin');
+      applyTab.classList.toggle('active', mode === 'apply');
+      signTab.classList.toggle('active', mode === 'signin');
+      applyTab.setAttribute('aria-selected', mode === 'apply' ? 'true' : 'false');
+      signTab.setAttribute('aria-selected', mode === 'signin' ? 'true' : 'false');
+
       document.getElementById('form-apply').style.display = mode === 'apply' ? 'block' : 'none';
       document.getElementById('form-signin').style.display = mode === 'signin' ? 'block' : 'none';
       document.getElementById('form-reset').style.display = mode === 'reset' ? 'block' : 'none';
       document.getElementById('auth-err').style.display = 'none';
+
+      if (shouldFocus) {
+        const target = mode === 'apply'
+          ? document.getElementById('ap-code')
+          : mode === 'signin'
+            ? document.getElementById('si-email')
+            : document.getElementById('rs-pass');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => target.focus(), 120);
+        }
+      }
     }
 
     function switchPartnerTab(tab) {
-      document.querySelectorAll('.p-tab').forEach((b) => b.classList.toggle('active', b.dataset.ptab === tab));
+      document.querySelectorAll('.p-tab').forEach((b) => {
+        const active = b.dataset.ptab === tab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
       document.querySelectorAll('.ptab-sec').forEach((s) => s.style.display = 'none');
       const el = document.getElementById('ptab-' + tab);
       if (el) el.style.display = 'block';
@@ -503,25 +595,38 @@
       const stEl = document.getElementById('ap-code-status');
       if (clean.length < 3) {
         stEl.className = 'code-status muted';
-        stEl.textContent = 'Digite pelo menos 3 letras ou números.';
+        stEl.textContent = 'Digite pelo menos 3 letras ou números para consultar disponibilidade.';
         return;
       }
       stEl.className = 'code-status muted';
-      stEl.textContent = 'Verificando disponibilidade de ' + clean + '...';
+      stEl.textContent = 'Consultando se ' + clean + ' está livre para solicitação...';
       clearTimeout(codeTimer);
       codeTimer = setTimeout(async () => {
         try {
           const r = await fetch('/api/partner-requests?check_code=' + encodeURIComponent(clean));
-          const d = await r.json();
+          const d = await r.json().catch(() => null);
+          if (!r.ok || !d || !d.success) {
+            stEl.className = 'code-status warn';
+            stEl.textContent = 'Não conseguimos checar este código agora. Você pode enviar ou tentar novamente em instantes.';
+            return;
+          }
           if (d.available) {
             stEl.className = 'code-status ok';
-            stEl.innerHTML = `✓ <strong>${esc(clean)}</strong> está livre! Seu link será: https://tiwshirts.space/?cupom=${esc(clean)}`;
+            stEl.innerHTML =
+              `✓ Código <strong>${esc(clean)}</strong> disponível para pedir ` +
+              `<span style="color:var(--text-dim);">(ainda não está ativo na loja; passa por revisão antes de funcionar)</span>.<br>` +
+              `Link previsto: https://tiwshirts.space/?cupom=${esc(clean)}`;
           } else {
-            const suggs = (d.suggestions || []).map((sg) => `<span class="chip-suggest" onclick="pickSuggested('${esc(sg)}')">${esc(sg)}</span>`).join('');
+            const suggs = (d.suggestions || []).map((sg) =>
+              `<button type="button" class="chip-suggest" onclick="pickSuggested('${esc(sg)}')">Usar ${esc(sg)}</button>`
+            ).join('');
             stEl.className = 'code-status taken';
-            stEl.innerHTML = `✕ ${esc(d.reason || 'Código ocupado.')} ${suggs ? '<br>Sugestões livres: ' + suggs : ''}`;
+            stEl.innerHTML = `✕ ${esc(d.reason || 'Esse código já está em uso ou reservado.')}${suggs ? '<br>Sugestões livres para pedir: ' + suggs : ''}`;
           }
-        } catch {}
+        } catch {
+          stEl.className = 'code-status warn';
+          stEl.textContent = 'Falha de conexão ao verificar disponibilidade. Tente novamente.';
+        }
       }, 280);
     }
 
@@ -529,12 +634,17 @@
       const inp = document.getElementById('ap-code');
       inp.value = code;
       onCodeInput(code);
+      inp.focus();
     }
 
     async function checkUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const convite = params.get('convite') || params.get('invite') || '';
       const codigo = params.get('codigo') || '';
+      const preview = params.get('preview') || '';
+      if (preview) {
+        previewCode = String(preview).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      }
       if (codigo) {
         document.getElementById('ap-code').value = codigo.toUpperCase();
         onCodeInput(codigo);
@@ -548,8 +658,9 @@
           if (r.ok && d.invite) {
             const inv = d.invite;
             document.getElementById('vip-banner').style.display = 'block';
-            document.getElementById('vip-banner-text').textContent =
-              `Regra reservada p/ você: ${inv.discount_pct}% OFF p/ seu público + ${inv.commission_pct}% de comissão no Pix!`;
+            document.getElementById('vip-banner-text').textContent = inv.auto_approve
+              ? `Convite VIP com liberação direta: ${inv.discount_pct}% OFF p/ seu público e ${inv.commission_pct}% de comissão no Pix.`
+              : `Convite VIP reservado: ${inv.discount_pct}% OFF p/ seu público e ${inv.commission_pct}% de comissão no Pix.`;
             if (inv.suggested_code) {
               document.getElementById('ap-code').value = inv.suggested_code;
               onCodeInput(inv.suggested_code);
@@ -572,24 +683,33 @@
       const partnerName = document.getElementById('ap-name').value.trim();
       const whatsapp = document.getElementById('ap-wa').value.trim();
       const instagram = document.getElementById('ap-ig').value.trim();
-      const pixKey = document.getElementById('ap-pix').value.trim();
       const email = document.getElementById('ap-email').value.trim().toLowerCase();
       const password = document.getElementById('ap-pass').value;
-      const doc = document.getElementById('ap-doc') ? document.getElementById('ap-doc').value.trim() : '';
       const lgpdOk = Boolean(document.getElementById('ap-lgpd') && document.getElementById('ap-lgpd').checked);
       const hp = document.getElementById('ap-hp').value;
 
-      if (!lgpdOk) {
-        errEl.textContent = 'Confirme o aceite dos Termos do Programa de Parceiros e da Política de Privacidade (LGPD).';
+      if (code.length < 3) {
+        errEl.textContent = 'Escolha um código de cupom com pelo menos 3 letras ou números.';
         errEl.style.display = 'block';
+        document.getElementById('ap-code').focus();
+        return;
+      }
+      if (!partnerName || !whatsapp || !email || password.length < 6) {
+        errEl.textContent = 'Preencha nome, WhatsApp, e-mail válido e senha com no mínimo 6 caracteres.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!lgpdOk) {
+        errEl.textContent = 'Confirme o aceite dos Termos do Programa de Afiliados e da Política de Privacidade (LGPD).';
+        errEl.style.display = 'block';
+        document.getElementById('ap-lgpd').focus();
         return;
       }
 
       const btn = document.getElementById('ap-btn');
-      btn.disabled = true; btn.textContent = 'Salvando seu cadastro...';
+      btn.disabled = true; btn.textContent = 'Enviando pedido...';
 
       try {
-        // 1. Cria usuário já confirmado via Auth Admin + registra cupom no banco (sem travar em e-mail de confirmação!)
         const applyResp = await fetch('/api/partner-requests', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -602,8 +722,8 @@
             requested_code: code,
             instagram,
             whatsapp,
-            pix_key: pixKey,
-            notes: doc ? 'CPF/CNPJ: ' + doc : '',
+            pix_key: '',
+            notes: '',
             invite_token: inviteToken,
             website_hp: hp,
           }),
@@ -619,7 +739,7 @@
         }
 
         if (!applyResp.ok || !applyData.success) {
-          errEl.textContent = (applyData && applyData.error) || 'Não foi possível concluir o cadastro.';
+          errEl.textContent = (applyData && applyData.error) || 'Não foi possível concluir o pedido. Revise os campos e tente de novo.';
           errEl.style.display = 'block';
           return;
         }
@@ -634,7 +754,6 @@
           }));
         } catch {}
 
-        // 2. Se já criou conta confirmada no servidor, faz login automático imediato!
         if (applyData.account_created || applyData.email_confirmed) {
           try {
             const loginResp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
@@ -658,7 +777,6 @@
           return;
         }
 
-        // 3. Fallback caso Auth Admin esteja indisponível: cria sessão via signup público checando erro real
         const redirectUrl = encodeURIComponent(window.location.origin + '/parceiros');
         const signupResp = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${redirectUrl}`, {
           method: 'POST',
@@ -666,7 +784,7 @@
           body: JSON.stringify({
             email,
             password,
-            data: { account_modality: 'afiliado', requested_code: code, partner_name: partnerName, instagram, whatsapp, pix_key: pixKey },
+            data: { account_modality: 'afiliado', requested_code: code, partner_name: partnerName, instagram, whatsapp },
           }),
         });
         const signupData = await signupResp.json().catch(() => ({}));
@@ -685,19 +803,16 @@
         document.getElementById('si-email').value = email;
         setMode('signin');
         okEl.innerHTML = `
-          <strong>✓ Pedido do cupom ${esc(code)} registrado com sucesso!</strong><br>
-          Seus dados e chave Pix já estão salvos com o Gestor de Parceiros.<br>
-          <span style="color:var(--text-dim);">Caso não receba o e-mail de confirmação em 1 minuto, clique em "Entrar sem senha (Link Mágico)" abaixo.</span>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="${esc(applyData.wa_notify_manager)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">Avisar Gestor no WhatsApp ↗</a>
-          </div>
+          <strong>✓ Pedido do cupom ${esc(code)} enviado para revisão!</strong><br>
+          Ele ainda não está ativo na loja — avisaremos quando for aprovado.<br>
+          <span style="color:var(--text-dim);">Se quiser acompanhar no painel sem senha, clique em "Entrar sem senha (Link Mágico)" abaixo.</span>
         `;
         okEl.style.display = 'block';
       } catch (err) {
-        errEl.textContent = 'Erro de conexão: ' + err.message;
+        errEl.textContent = 'Erro de conexão ao enviar pedido: ' + err.message;
         errEl.style.display = 'block';
       } finally {
-        btn.disabled = false; btn.textContent = 'Cadastrar e Garantir Meu Cupom →';
+        btn.disabled = false; btn.textContent = 'Enviar pedido de cupom →';
       }
     }
 
@@ -707,9 +822,16 @@
       const password = document.getElementById('si-pass').value;
       const errEl = document.getElementById('auth-err');
       errEl.style.display = 'none';
+      if (!email) {
+        errEl.textContent = 'Informe seu e-mail para entrar.';
+        errEl.style.display = 'block';
+        document.getElementById('si-email').focus();
+        return;
+      }
       if (!password) {
         errEl.textContent = 'Digite sua senha ou clique em "Entrar sem senha (Link Mágico)" abaixo.';
         errEl.style.display = 'block';
+        document.getElementById('si-pass').focus();
         return;
       }
       const btn = document.getElementById('si-btn');
@@ -724,8 +846,8 @@
         if (!resp.ok || !data.access_token) {
           const raw = (data && (data.error_description || data.msg || data.message)) || 'Credenciais inválidas.';
           errEl.textContent = /not confirmed/i.test(raw)
-            ? 'Falta confirmar seu e-mail! Clique no link enviado para sua caixa de entrada (ou use "Entrar sem senha" abaixo).'
-            : 'E-mail ou senha incorretos. Se preferir, clique em "Entrar sem senha (Link Mágico)" abaixo.';
+            ? 'Seu e-mail ainda precisa ser confirmado. Confira sua caixa de entrada ou peça um Link Mágico abaixo.'
+            : 'E-mail ou senha incorretos. Se preferir, use "Entrar sem senha (Link Mágico)" ou "Esqueci minha senha".';
           errEl.style.display = 'block';
           return;
         }
@@ -739,9 +861,10 @@
         showPortalView();
         await loadPartnerData();
       } catch (err) {
-        errEl.textContent = err.message; errEl.style.display = 'block';
+        errEl.textContent = 'Falha ao conectar no login: ' + err.message;
+        errEl.style.display = 'block';
       } finally {
-        btn.disabled = false; btn.textContent = 'Entrar no Painel do Parceiro →';
+        btn.disabled = false; btn.textContent = 'Entrar no painel →';
       }
     }
 
@@ -751,8 +874,9 @@
       const okEl = document.getElementById('auth-ok');
       errEl.style.display = 'none'; okEl.style.display = 'none';
       if (!email) {
-        errEl.textContent = 'Digite seu e-mail no campo acima primeiro.';
+        errEl.textContent = 'Digite seu e-mail no campo acima antes de pedir o Link Mágico.';
         errEl.style.display = 'block';
+        document.getElementById('si-email').focus();
         return;
       }
       const btn = document.getElementById('magic-btn');
@@ -764,8 +888,8 @@
           headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, create_user: true, email_redirect_to: redirectTo }),
         });
-        if (!resp.ok) throw new Error('Aguarde 60 segundos antes de pedir novo link.');
-        okEl.innerHTML = `<strong>✉ Link Mágico enviado para ${esc(email)}!</strong><br>Abra seu e-mail e clique no botão recebido para entrar direto sem precisar de senha.`;
+        if (!resp.ok) throw new Error('Aguarde 60 segundos antes de pedir um novo link.');
+        okEl.innerHTML = `<strong>✉ Link Mágico enviado para ${esc(email)}!</strong><br>Abra sua caixa de entrada e clique no link recebido para acessar o painel.`;
         okEl.style.display = 'block';
       } catch (err) {
         errEl.textContent = err.message; errEl.style.display = 'block';
@@ -780,8 +904,9 @@
       const okEl = document.getElementById('auth-ok');
       errEl.style.display = 'none'; okEl.style.display = 'none';
       if (!email) {
-        errEl.textContent = 'Digite seu e-mail no campo acima para recuperar sua senha.';
+        errEl.textContent = 'Digite seu e-mail acima para enviarmos o link de redefinição de senha.';
         errEl.style.display = 'block';
+        document.getElementById('si-email').focus();
         return;
       }
       const redirectTo = window.location.origin + '/parceiros';
@@ -791,10 +916,10 @@
         body: JSON.stringify({ email, redirect_to: redirectTo }),
       });
       if (resp.ok) {
-        okEl.textContent = `Enviamos um link de redefinição de senha para ${email}.`;
+        okEl.textContent = `Enviamos o link de redefinição de senha para ${email}.`;
         okEl.style.display = 'block';
       } else {
-        errEl.textContent = 'Aguarde um instante antes de solicitar novamente.';
+        errEl.textContent = 'Aguarde um instante antes de pedir outra redefinição.';
         errEl.style.display = 'block';
       }
     }
@@ -831,7 +956,7 @@
           const errBox = document.getElementById('auth-err');
           setMode('signin');
           if (errBox) {
-            errBox.textContent = 'O link de acesso por e-mail expirou ou já foi usado. Entre com seu e-mail e senha ou peça um novo Link Mágico.';
+            errBox.textContent = 'O link de acesso expirou ou já foi usado. Entre com seu e-mail e senha ou peça um novo Link Mágico.';
             errBox.style.display = 'block';
           }
           history.replaceState(null, '', window.location.pathname);
@@ -860,7 +985,11 @@
             return true;
           }
         }
-        const raw = localStorage.getItem(SESSION_KEY) || localStorage.getItem('tiw_auth_session') || sessionStorage.getItem(SESSION_KEY);
+        const raw =
+          localStorage.getItem(SESSION_KEY) ||
+          localStorage.getItem('tiw_auth_session') ||
+          sessionStorage.getItem('tiw_admin_session') ||
+          sessionStorage.getItem(SESSION_KEY);
         if (!raw) return false;
         const p = JSON.parse(raw);
         if (!p || !p.access_token) return false;
@@ -892,6 +1021,7 @@
     function handleLogout() {
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem('tiw_auth_session');
+      sessionStorage.removeItem('tiw_admin_session');
       sessionStorage.removeItem(SESSION_KEY);
       session = null;
       location.reload();
@@ -900,6 +1030,7 @@
     function showAuthView() {
       document.getElementById('auth-view').style.display = 'block';
       document.getElementById('portal-view').style.display = 'none';
+      if (isStaffUser) renderAdminPreviewBar();
     }
 
     function showPortalView() {
@@ -907,23 +1038,80 @@
       document.getElementById('portal-view').style.display = 'block';
       document.getElementById('topbar-right').innerHTML = `
         <span class="muted mono" data-clarity-mask="true">${esc(session.email || '')}</span>
-        <button class="btn btn-sm btn-sand" onclick="loadPartnerData(true)">Atualizar ⟳</button>
+        <button type="button" class="btn btn-sm btn-sand" onclick="loadPartnerData(true)">Atualizar ⟳</button>
         <a href="/" target="_blank" rel="noopener" class="btn btn-sm">Loja ↗</a>
-        <button class="btn btn-sm" onclick="handleLogout()">Sair</button>
+        <button type="button" class="btn btn-sm" onclick="handleLogout()">Sair</button>
       `;
     }
 
+    function renderAdminPreviewBar() {
+      const bar = document.getElementById('admin-preview-bar');
+      const sel = document.getElementById('admin-preview-select');
+      const acc = document.getElementById('admin-preview-access');
+      if (!bar || !sel) return;
+      if (!isStaffUser) {
+        bar.style.display = 'none';
+        return;
+      }
+      bar.style.display = 'flex';
+      const opts = availableCoupons.map((c) => {
+        const statusTag = c.has_portal_access ? '● vinculado' : '⚠ sem e-mail';
+        return `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.partner_name)} (${statusTag})</option>`;
+      });
+      opts.push('<option value="__PUBLIC__">📝 Ver tela pública de cadastro (Criar meu cupom)</option>');
+      sel.innerHTML = opts.join('');
+      if (forcedPublicOnboarding) {
+        sel.value = '__PUBLIC__';
+      } else if (previewCode && availableCoupons.some((c) => c.code === previewCode)) {
+        sel.value = previewCode;
+      }
+
+      if (acc) {
+        if (forcedPublicOnboarding) {
+          acc.innerHTML = 'Visualizando tela pública de abertura e cadastro';
+        } else if (adminPreviewMeta && adminPreviewMeta.active) {
+          acc.innerHTML = adminPreviewMeta.has_portal_access
+            ? `<span style="color:var(--green);">● Acesso vinculado: ${esc(adminPreviewMeta.partner_email || 'via user_id')}</span>`
+            : `<span style="color:var(--warn);">⚠ Cupom sem e-mail vinculado — parceiro ainda não vê no /parceiros</span>`;
+        } else {
+          acc.textContent = '';
+        }
+      }
+    }
+
+    async function onAdminPreviewChange(val) {
+      if (val === '__PUBLIC__') {
+        forcedPublicOnboarding = true;
+        showAuthView();
+        setMode('apply');
+        return;
+      }
+      forcedPublicOnboarding = false;
+      previewCode = val || '';
+      showPortalView();
+      await loadPartnerData();
+    }
+
     async function loadPartnerData(showToastMsg) {
+      showPortalErr('');
       try {
-        const [res, catRes, kitRes] = await Promise.all([
-          fetch('/api/partner-requests?scope=partner', { headers: { Authorization: 'Bearer ' + session.access_token } }),
-          fetch('/api/catalog').then((r) => r.json()).catch(() => ({ products: [] })),
-          fetch('/assets/parceiros-kit/kit.json').then((r) => r.json()).catch(() => ({ items: [] })),
-        ]);
+        const endpoint = '/api/partner-requests?scope=partner' + (previewCode ? '&as_coupon=' + encodeURIComponent(previewCode) : '');
+        const res = await fetch(endpoint, { headers: { Authorization: 'Bearer ' + session.access_token } });
         if (res.status === 401) { handleLogout(); return; }
-        const data = await res.json();
-        catalogProducts = (catRes && catRes.products) || [];
-        kitItems = (kitRes && Array.isArray(kitRes.items)) ? kitRes.items : [];
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.success) {
+          throw new Error((data && data.error) || 'Não foi possível carregar seu painel agora.');
+        }
+
+        isStaffUser = Boolean(data.is_staff);
+        availableCoupons = Array.isArray(data.available_coupons) ? data.available_coupons : [];
+        adminPreviewMeta = data.admin_preview || null;
+
+        if (isStaffUser && !previewCode && (!data.coupons || data.coupons.length === 0) && availableCoupons.length > 0) {
+          previewCode = availableCoupons[0].code;
+          return await loadPartnerData(showToastMsg);
+        }
+
         partnerState = {
           coupons: data.coupons || [],
           requests: data.requests || [],
@@ -931,40 +1119,96 @@
           payouts: data.payouts || [],
         };
 
-        renderPartnerPortal();
+        renderAdminPreviewBar();
+        if (forcedPublicOnboarding) {
+          showAuthView();
+        } else {
+          renderPartnerPortal();
+        }
         if (showToastMsg) toast('Painel atualizado!');
       } catch (err) {
+        showPortalErr('Erro ao carregar dados do painel: ' + err.message);
         toast('Erro ao carregar dados: ' + err.message);
       }
     }
 
+    function renderPayoutProgress() {
+      const box = document.getElementById('payout-progress-box');
+      const sel = document.getElementById('po-coupon');
+      if (!box || !sel) return;
+      const opt = sel.selectedOptions && sel.selectedOptions[0];
+      const code = sel.value;
+      const relAmt = Number(opt && opt.dataset ? opt.dataset.amt : 0);
+      const guarAmt = Number(opt && opt.dataset ? opt.dataset.guar : 0);
+      if (!code) {
+        box.innerHTML = 'Quando você tiver um cupom ativo com vendas entregues há mais de 7 dias, seu saldo para saque aparece aqui.';
+        return;
+      }
+      const missing = Math.max(0, 50 - relAmt);
+      const pct = Math.min(100, Math.round((relAmt / 50) * 100));
+      let html = `<strong>Saldo liberado no cupom ${esc(code)}:</strong> <span class="mono" style="color:var(--green);">${fmtMoney(relAmt)}</span>`;
+      if (missing > 0) {
+        html += `<br>Faltam <strong class="mono" style="color:var(--warn);">${fmtMoney(missing)}</strong> em comissões liberadas para atingir o mínimo de <strong>R$ 50,00</strong>.`;
+      } else {
+        html += `<br><span style="color:var(--green);">✓ Você atingiu o mínimo de R$ 50,00 e já pode solicitar a transferência Pix abaixo.</span>`;
+      }
+      if (guarAmt > 0) {
+        html += `<div class="muted" style="margin-top:4px;">Além disso, você tem ${fmtMoney(guarAmt)} em garantia aguardando conclusão da entrega + 7 dias do CDC.</div>`;
+      }
+      html += `<div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" style="width:${pct}%"></div></div>`;
+      box.innerHTML = html;
+    }
+
     function renderPartnerPortal() {
       const { coupons, requests, orders, payouts } = partnerState;
+      const activeCoupons = coupons.filter((c) => c.active);
+      const primaryActive = activeCoupons[0] || null;
 
-      document.getElementById('pk-active').textContent = coupons.filter((c) => c.active).length;
+      const totalReleased = coupons.reduce((s, c) => s + Number(c.commission_released !== undefined ? c.commission_released : 0), 0);
+      const totalGuarantee = coupons.reduce((s, c) => s + Number(c.commission_pending_release !== undefined ? c.commission_pending_release : (c.commission_pending || 0)), 0);
+
+      document.getElementById('pk-active').textContent = activeCoupons.length;
       document.getElementById('pk-orders').textContent = coupons.reduce((s, c) => s + Number(c.orders_paid || 0), 0);
-      document.getElementById('pk-pending').textContent = fmtMoney(coupons.reduce((s, c) => s + Number(c.commission_pending || 0), 0));
+      document.getElementById('pk-pending').textContent = fmtMoney(totalReleased);
+      document.getElementById('pk-guarantee-sub').textContent = 'Em garantia (7d pós-entrega): ' + fmtMoney(totalGuarantee);
       document.getElementById('pk-paid').textContent = fmtMoney(coupons.reduce((s, c) => s + Number(c.commission_paid || 0), 0));
 
-      // Banner se ainda está em análise
       const banner = document.getElementById('no-coupon-banner');
       const quickBar = document.getElementById('quick-launch-bar');
       const quickKitBtn = document.getElementById('quick-kit-btn');
+      const quickCopyBtn = document.getElementById('primary-copy-link-btn');
       const wrap = document.getElementById('coupons-cards-wrap');
-      if (!coupons.length) {
+
+      if (!primaryActive) {
         if (quickBar) quickBar.style.display = 'none';
         const pend = requests.find((r) => r.status === 'pendente');
+        const pausedCoupon = coupons.find((c) => !c.active);
         banner.style.display = 'block';
-        banner.innerHTML = pend
-          ? `<strong>⏳ Seu cupom <code>${esc(pend.requested_code)}</code> está aguardando aprovação!</strong><br>Assim que o Gestor de Parceiros aprovar, seu link e QR Code aparecem automaticamente aqui. <a href="https://wa.me/5515981512083?text=${encodeURIComponent('Fala TiwShirts! Meu cadastro do cupom ' + pend.requested_code + ' já está lá no painel para aprovar!')}" target="_blank" class="link-inline" style="margin-left:6px;">Chamar no WhatsApp →</a>`
-          : `<strong>Você ainda não tem um cupom ativo.</strong> Abra a aba "📋 Solicitações" para pedir seu código!`;
-        wrap.innerHTML = '';
+        if (pend) {
+          banner.innerHTML = `<strong>⏳ Pedido do cupom <code>${esc(pend.requested_code)}</code> em revisão (ainda não está ativo na loja)</strong><br>Assim que nossa equipe aprovar, seus botões de "Copiar meu link" e "Criar Story" aparecem aqui em cima.`;
+        } else if (pausedCoupon) {
+          banner.innerHTML = `<strong>⚠ Cupom <code>${esc(pausedCoupon.code)}</code> pausado</strong><br>Este código está cadastrado na sua conta, mas está pausado no momento e não aplica desconto no site.`;
+        } else {
+          banner.innerHTML = `<strong>Você ainda não tem um cupom ativo na loja.</strong> Peça seu código na aba "📋 Solicitações".`;
+        }
       } else {
         banner.style.display = 'none';
         if (quickBar) {
           quickBar.style.display = 'flex';
-          if (quickKitBtn) quickKitBtn.href = `/materiais-parceiros?cupom=${encodeURIComponent(coupons[0].code)}`;
+          document.getElementById('quick-bar-title').textContent = `Cupom ${primaryActive.code} ativo na loja (${primaryActive.discount_pct}% OFF)`;
+          document.getElementById('quick-bar-sub').textContent = 'Comece por aqui: copie seu link rastreado ou gere um card com seu código já preenchido.';
+          if (quickKitBtn) {
+            quickKitBtn.href = `/materiais-parceiros?cupom=${encodeURIComponent(primaryActive.code)}&origem=painel`;
+          }
+          if (quickCopyBtn) {
+            quickCopyBtn.onclick = () => copyText(primaryActive.share_url, 'Link rastreado do cupom ' + primaryActive.code + ' copiado!');
+          }
         }
+      }
+
+      if (!coupons.length) {
+        wrap.innerHTML = '';
+      } else {
         const DEST_OPTIONS = [
           { value: '', label: 'Loja completa (todas as estampas)' },
           { value: 'camiseta/eu-amo-tricomas|preto', label: 'Eu Amo Tricomas — Purple Haze (Preta)' },
@@ -986,6 +1230,8 @@
 
         wrap.innerHTML = coupons.map((c) => {
           const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(c.share_url)}`;
+          const cRel = Number(c.commission_released !== undefined ? c.commission_released : 0);
+          const cGuar = Number(c.commission_pending_release !== undefined ? c.commission_pending_release : (c.commission_pending || 0));
           return `<div class="card">
             <div class="card-head">
               <div>
@@ -997,26 +1243,27 @@
             <div class="card-body grid-2">
               <div>
                 <div class="field">
-                  <label>Escolha o destino do seu link rastreado (salva o cupom por 7 dias)</label>
-                  <select onchange="updateCouponDest('${esc(c.code)}', this.value)">${prodOpts}</select>
+                  <label for="dest-${esc(c.code)}">Escolha o destino do seu link (salva por 7 dias no navegador)</label>
+                  <select id="dest-${esc(c.code)}" onchange="updateCouponDest('${esc(c.code)}', this.value)">${prodOpts}</select>
                 </div>
                 <div class="link-box">
                   <code id="url-${esc(c.code)}">${esc(c.share_url)}</code>
-                  <div style="display:flex;gap:6px;">
-                    <button class="btn btn-green btn-sm" onclick="copyText(document.getElementById('url-${esc(c.code)}').textContent, 'Link copiado!')">Copiar Link</button>
-                    <button class="btn btn-sand btn-sm" onclick="copyText('${esc(c.code)}', 'Código copiado!')">Copiar Código</button>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-green btn-sm" onclick="copyText(document.getElementById('url-${esc(c.code)}').textContent, 'Link copiado!')">Copiar Link</button>
+                    <button type="button" class="btn btn-sand btn-sm" onclick="copyText('${esc(c.code)}', 'Código copiado!')">Copiar Código</button>
                   </div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div class="coupon-metrics-grid">
                   <div><div class="muted">Pedidos Pagos</div><strong class="mono" style="font-size:16px;">${c.orders_paid}</strong></div>
-                  <div><div class="muted">Em Aberto (Pix)</div><strong class="mono" style="font-size:16px;">${fmtMoney(c.commission_awaiting_payment)}</strong></div>
-                  <div><div class="muted">Liberado p/ Saque</div><strong class="mono" style="font-size:16px;color:var(--green);">${fmtMoney(c.commission_pending)}</strong></div>
+                  <div><div class="muted">Pedido Pendente</div><strong class="mono" style="font-size:16px;">${fmtMoney(c.commission_awaiting_payment)}</strong></div>
+                  <div><div class="muted">A Liberar (7d)</div><strong class="mono" style="font-size:16px;color:var(--sand);">${fmtMoney(cGuar)}</strong></div>
+                  <div><div class="muted">Liberado p/ Saque</div><strong class="mono" style="font-size:16px;color:var(--green);">${fmtMoney(cRel)}</strong></div>
                 </div>
               </div>
               <div class="qr-card">
-                <div class="mono" style="font-size:11px;color:var(--sand);text-transform:uppercase;">QR Code p/ Stories &amp; Balcão</div>
-                <img id="qr-${esc(c.code)}" src="${qrSrc}" alt="QR Code ${esc(c.code)}" />
-                <a id="qrdl-${esc(c.code)}" href="${qrSrc}" target="_blank" rel="noopener" class="btn btn-sm">Abrir QR Code em Alta ↗</a>
+                <div class="mono" style="font-size:11px;color:var(--sand);text-transform:uppercase;">QR Code (Feed &amp; Balcão)</div>
+                <img id="qr-${esc(c.code)}" src="${qrSrc}" alt="QR Code do cupom ${esc(c.code)}" />
+                <a id="qrdl-${esc(c.code)}" href="${qrSrc}" target="_blank" rel="noopener" class="btn btn-sm">Abrir QR em Alta ↗</a>
               </div>
             </div>
           </div>`;
@@ -1026,73 +1273,104 @@
       // Statement (Extrato Pedido a Pedido)
       const ordBody = document.getElementById('partner-orders-tbody');
       if (!orders.length) {
-        ordBody.innerHTML = '<tr><td colspan="5" class="empty-state">Assim que alguém comprar usando seu link ou cupom, cada pedido aparece aqui em tempo real.</td></tr>';
+        ordBody.innerHTML = '<tr><td colspan="5" class="empty-state">Quando houver compras com seu código ativo, cada pedido aparece aqui com o estado real da comissão.</td></tr>';
       } else {
         ordBody.innerHTML = orders.map((o) => {
-          const stCls = ['pago', 'producao', 'enviado'].includes(o.status) ? 'b-paid' : (o.status === 'cancelado' ? 'b-cancel' : 'b-pending');
-          const cmCls = o.commission_status === 'pago' ? 'b-paid' : (o.commission_status === 'cancelado' ? 'b-cancel' : 'b-pending');
+          const isPaidOrd = ['pago', 'producao', 'enviado', 'entregue'].includes(o.status);
+          const isCanceled = o.status === 'cancelado' || o.commission_status === 'cancelado';
+          const isPendingOrder = o.status === 'aguardando_pagamento';
+
+          const stCls = isPaidOrd ? 'b-paid' : (isCanceled ? 'b-cancel' : 'b-pending');
+          const stLabel = isPendingOrder ? 'pedido pendente' : o.status;
+
+          let cmCls = 'b-pending';
+          let cmLabel = 'aguardando pagamento';
+          if (o.commission_status === 'pago') {
+            cmCls = 'b-paid';
+            cmLabel = 'paga no Pix';
+          } else if (isCanceled) {
+            cmCls = 'b-cancel';
+            cmLabel = 'cancelada';
+          } else if (o.status === 'entregue' && o.commission_released) {
+            cmCls = 'b-paid';
+            cmLabel = 'liberada p/ saque';
+          } else if (isPaidOrd) {
+            cmCls = 'b-pending';
+            cmLabel = 'a liberar (entrega + 7d)';
+          }
+
           return `<tr>
             <td><strong class="mono">${esc(o.order_id)}</strong><div class="muted">${esc(fmtDate(o.created_at))}</div></td>
             <td class="mono" style="color:var(--sand);">${esc(o.coupon_code)}</td>
-            <td><span class="badge ${stCls}">${esc(o.status)}</span></td>
-            <td class="mono" style="font-weight:700;color:var(--green);">${fmtMoney(o.commission_amount)}</td>
-            <td><span class="badge ${cmCls}">${esc(o.commission_status)}</span></td>
+            <td><span class="badge ${stCls}">${esc(stLabel)}</span></td>
+            <td class="mono" style="font-weight:700;color:${isCanceled ? 'var(--danger)' : 'var(--green)'};">${fmtMoney(o.commission_amount)}</td>
+            <td><span class="badge ${cmCls}">${esc(cmLabel)}</span></td>
           </tr>`;
         }).join('');
       }
 
-      // Payout selector & history
+      // Payout selector & saved Pix / Doc preservation
       const poSel = document.getElementById('po-coupon');
       poSel.innerHTML = coupons.length
-        ? coupons.map((c) => `<option value="${esc(c.code)}" data-amt="${c.commission_pending}">${esc(c.code)} — Disponível: ${fmtMoney(c.commission_pending)}</option>`).join('')
-        : '<option value="">Sem cupons ativos</option>';
-      if (requests[0] && requests[0].pix_key && !document.getElementById('po-pix').value) {
-        document.getElementById('po-pix').value = requests[0].pix_key;
+        ? coupons.map((c) => {
+            const relAmt = Number(c.commission_released !== undefined ? c.commission_released : 0);
+            const guarAmt = Number(c.commission_pending_release !== undefined ? c.commission_pending_release : (c.commission_pending || 0));
+            return `<option value="${esc(c.code)}" data-amt="${relAmt}" data-guar="${guarAmt}">${esc(c.code)} — Liberado: ${fmtMoney(relAmt)} (A liberar: ${fmtMoney(guarAmt)})</option>`;
+          }).join('')
+        : '<option value="">Sem cupons na conta</option>';
+
+      const savedPix = (adminPreviewMeta && adminPreviewMeta.partner_pix) || (requests.find((r) => r.pix_key)?.pix_key) || '';
+      if (savedPix && !document.getElementById('po-pix').value) {
+        document.getElementById('po-pix').value = savedPix;
       }
+      const docMatch = requests.map((r) => String(r.notes || '').match(/CPF\/CNPJ:\s*([^\n]+)/i)).find(Boolean);
+      if (docMatch && docMatch[1] && !document.getElementById('po-doc').value) {
+        document.getElementById('po-doc').value = docMatch[1].trim();
+      }
+      renderPayoutProgress();
 
       const poList = document.getElementById('partner-payouts-list');
       poList.innerHTML = payouts.length
         ? payouts.map((p) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span><strong class="mono">${esc(p.coupon_code)}</strong> · ${fmtMoney(p.amount)}</span><span class="badge ${p.status === 'pago' ? 'b-paid' : 'b-pending'}">${esc(p.status)}</span></div>`).join('')
         : 'Nenhum saque solicitado ainda.';
 
-      // Media Kit
-      const mainCode = (coupons[0] && coupons[0].code) || (requests[0] && requests[0].requested_code) || 'SEUCUPOM';
+      // Quick Media Kit (Copies revisadas)
+      const mainCode = (primaryActive && primaryActive.code) || (coupons[0] && coupons[0].code) || '';
+      const kitParam = mainCode ? `?cupom=${encodeURIComponent(mainCode)}&origem=painel` : '';
       const fullKitLink = document.getElementById('open-full-kit-link');
-      if (fullKitLink) fullKitLink.href = `/materiais-parceiros?cupom=${encodeURIComponent(mainCode)}`;
-      const mainUrl = `https://tiwshirts.space/?cupom=${encodeURIComponent(mainCode)}`;
+      if (fullKitLink) fullKitLink.href = '/materiais-parceiros' + kitParam;
+
+      const copyRef = mainCode || 'SEUCUPOM';
+      const mainUrl = `https://tiwshirts.space/?cupom=${encodeURIComponent(copyRef)}`;
       const copies = [
         {
-          title: '📱 Stories / Link na Bio',
-          text: `Camiseta autoral entregue no Pote Hermético oficial da @tiwshirts.\nUsa meu cupom ${mainCode} pra pegar desconto direto no carrinho:\n${mainUrl}`,
+          title: 'Stories / Link na Bio',
+          text: `Camiseta autoral da @tiwshirts entregue no pote hermético oficial.\nUse o código ${copyRef} para 10% OFF nas peças:\n${mainUrl}\n(Ganho comissão se você comprar pelo meu cupom.)`,
         },
         {
-          title: '💬 Grupo de Amigos / WhatsApp',
-          text: `Salve! Liberaram meu cupom oficial na TiwShirts (${mainCode}) — dá desconto em qualquer linha (Clássica 30.1, Suedine 220g ou Extra G1-G3), todas vêm no pote hermético: ${mainUrl}`,
+          title: 'WhatsApp / Amigos',
+          text: `Salve! Esse é o meu código na TiwShirts (${copyRef}) para pegar 10% OFF em qualquer camiseta — Clássica 30.1, OverHeavy Suedine 220g ou Extra G1–G3:\n${mainUrl}`,
         },
         {
-          title: '🎬 Roteiro Curto p/ Reels / Unboxing',
-          text: `Olha como chega a camiseta da TiwShirts: lacrada no pote hermético colecionável e malha pesada de verdade. Se quiser pegar a sua com desconto, deixei meu link com o cupom ${mainCode} na bio!`,
+          title: 'Legenda curta com aviso de comissão',
+          text: `Estampa autoral com algodão pesado e entrega no pote hermético oficial da TiwShirts. Usando ${copyRef} você ganha 10% OFF nas peças e eu recebo uma comissão pela indicação: ${mainUrl}`,
         },
       ];
       document.getElementById('media-kit-copies').innerHTML = copies.map((cp, idx) => `
         <div class="kit-box">
           <strong style="color:var(--sand);">${esc(cp.title)}</strong>
           <div class="kit-copy" id="kcopy-${idx}">${esc(cp.text)}</div>
-          <button class="btn btn-sand btn-sm" onclick="copyText(document.getElementById('kcopy-${idx}').textContent, 'Texto copiado!')">Copiar Texto Pronto</button>
+          <button type="button" class="btn btn-sand btn-sm" onclick="copyText(document.getElementById('kcopy-${idx}').textContent, 'Texto copiado!')">Copiar Texto</button>
         </div>
       `).join('');
 
-      const galleryItems = kitItems.length
-        ? kitItems.filter((it) => it.type !== 'video').slice(0, 12).map((it) => ({ name: it.title, src: it.file }))
-        : OFFICIAL_PHOTOS;
-      document.getElementById('media-kit-photos').innerHTML = galleryItems.map((ph) => `
+      document.getElementById('media-kit-photos').innerHTML = OFFICIAL_PHOTOS.map((ph) => `
         <a href="${esc(ph.src)}" target="_blank" rel="noopener" download style="display:block;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
           <img src="${esc(ph.src)}" alt="${esc(ph.name)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;" loading="lazy" />
-          <div style="padding:7px 8px;font-size:11px;font-weight:600;text-align:center;">${esc(ph.name)} ↗</div>
+          <div style="padding:7px 8px;font-size:11.5px;font-weight:600;text-align:center;">${esc(ph.name)} ↗</div>
         </a>
       `).join('');
 
-      // Requests list
       const rqBox = document.getElementById('my-requests-list');
       rqBox.innerHTML = requests.length
         ? requests.map((r) => `<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><div><strong class="mono" style="color:var(--sand);">${esc(r.requested_code)}</strong> · ${esc(r.partner_name)}<div class="muted">${esc(fmtDate(r.created_at))}</div></div><span class="badge ${r.status === 'aprovado' ? 'b-paid' : (r.status === 'recusado' ? 'b-cancel' : 'b-pending')}">${esc(r.status)}</span></div>`).join('')
@@ -1115,16 +1393,27 @@
 
     async function handleRequestPayout(e) {
       e.preventDefault();
+      showPortalErr('');
+      if (adminPreviewMeta && adminPreviewMeta.active) {
+        toast('Modo visualização Admin — esta ação fica desabilitada para não alterar dados do parceiro.');
+        return;
+      }
       const sel = document.getElementById('po-coupon');
       const code = sel.value;
       const amt = Number(sel.selectedOptions[0]?.dataset?.amt || 0);
       const pix = document.getElementById('po-pix').value.trim();
+      const doc = document.getElementById('po-doc').value.trim();
       if (!code || amt <= 0) {
-        toast('Ainda não há saldo confirmado disponível para saque neste cupom.');
+        showPortalErr('Ainda não há saldo liberado (entrega + 7 dias do CDC) para sacar neste cupom.');
         return;
       }
       if (amt < 50) {
-        toast('O saque mínimo no Pix é R$ 50,00. Saldo atual: ' + fmtMoney(amt) + '.');
+        showPortalErr(`O saque mínimo no Pix é R$ 50,00 liberados. Saldo atual: ${fmtMoney(amt)} (faltam ${fmtMoney(50 - amt)}).`);
+        return;
+      }
+      if (!pix) {
+        showPortalErr('Informe sua chave Pix para receber a transferência.');
+        document.getElementById('po-pix').focus();
         return;
       }
       const btn = document.getElementById('po-btn');
@@ -1133,13 +1422,14 @@
         const r = await fetch('/api/partner-requests', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
-          body: JSON.stringify({ action: 'request_payout', coupon_code: code, amount: amt, pix_key: pix }),
+          body: JSON.stringify({ action: 'request_payout', coupon_code: code, amount: amt, pix_key: pix, partner_doc: doc }),
         });
-        const d = await r.json();
-        if (!r.ok || !d.success) throw new Error(d.error || 'Erro ao solicitar saque.');
-        toast('Solicitação de saque Pix enviada ao Gestor de Parceiros!');
+        const d = await r.json().catch(() => null);
+        if (!r.ok || !d || !d.success) throw new Error((d && d.error) || 'Erro ao solicitar saque.');
+        toast('Solicitação de saque Pix enviada!');
         await loadPartnerData();
       } catch (err) {
+        showPortalErr(err.message);
         toast(err.message);
       } finally {
         btn.disabled = false;
@@ -1148,6 +1438,11 @@
 
     async function submitExtraCoupon(e) {
       e.preventDefault();
+      showPortalErr('');
+      if (adminPreviewMeta && adminPreviewMeta.active) {
+        toast('Modo visualização Admin — esta ação fica desabilitada.');
+        return;
+      }
       const btn = document.getElementById('ex-btn');
       btn.disabled = true;
       try {
@@ -1158,15 +1453,16 @@
             requested_code: document.getElementById('ex-code').value.trim().toUpperCase(),
             partner_name: document.getElementById('ex-name').value.trim(),
             whatsapp: document.getElementById('ex-wa').value.trim(),
-            pix_key: document.getElementById('ex-pix').value.trim(),
+            pix_key: '',
           }),
         });
-        const d = await r.json();
-        if (!r.ok || !d.success) throw new Error(d.error || 'Erro ao solicitar.');
+        const d = await r.json().catch(() => null);
+        if (!r.ok || !d || !d.success) throw new Error((d && d.error) || 'Erro ao enviar pedido.');
         e.target.reset();
-        toast('Nova solicitação enviada!');
+        toast('Novo pedido de cupom enviado para revisão!');
         await loadPartnerData();
       } catch (err) {
+        showPortalErr(err.message);
         toast(err.message);
       } finally {
         btn.disabled = false;
