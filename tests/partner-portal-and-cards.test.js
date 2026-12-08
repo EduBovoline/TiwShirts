@@ -63,18 +63,26 @@ test('parceiros.html: abertura clara, cadastro enxuto, revisao honesta, acessibi
   assert.equal(/\b(dtf|serigrafia|silk|10\+10|10-10|lacrada)\b/i.test(html), false);
 });
 
-test('materiais-parceiros.html e kit.json: 3 passos, amostra vs confirmado, QR offline, copias revisadas e sem termos proibidos', () => {
+test('materiais-parceiros.html e kit.json: cupom travado sem fallback TIW10, UX direta e sem termos proibidos', async () => {
   const html = fs.readFileSync(path.join(ROOT, 'materiais-parceiros.html'), 'utf8');
   const kitRaw = fs.readFileSync(path.join(ROOT, 'assets', 'parceiros-kit', 'kit.json'), 'utf8');
 
   for (const needle of [
-    'id="passo-1"',
-    'id="passo-2"',
-    'id="passo-3"',
-    'Loja completa (todas as estampas)',
+    'Seu material de divulgação',
+    'Escolha a estampa, baixe o kit e compartilhe. Seu cupom já vai em tudo.',
+    'id="partner-greeting"',
+    'id="coupon-lock-pill"',
     'id="coupon-verify-status"',
-    'Modo amostra:',
-    'não exportamos arte com SEUCUPOM',
+    'id="coupon-blocked-panel"',
+    'id="workspace-ready"',
+    'id="print-grid"',
+    'id="color-pills"',
+    '<details class="customize-box" id="customize-details">',
+    '<summary>Personalizar</summary>',
+    'id="download-kit-btn"',
+    'Baixar kit de divulgação',
+    'QR Code para WhatsApp, balcão ou feed.',
+    'Loja completa (todas as estampas)',
     'id="reset-photo-sync-btn"',
     'id="gen-include-qr"',
     'id="gen-style"',
@@ -83,18 +91,26 @@ test('materiais-parceiros.html e kit.json: 3 passos, amostra vs confirmado, QR o
     'TEM DESCONTO',
     'this.value === \'feed\'',
     'Versão curta (c/ aviso de comissão)',
-    'id="live-stock-pill"',
     'id="gen-error"',
     'id="retry-render-btn"',
   ]) {
     assert.ok(html.includes(needle), `materiais-parceiros.html deve conter "${needle}"`);
   }
 
-  assert.equal(
-    html.includes('COLE A FIGURINHA DE LINK AQUI'),
-    false,
-    'Card não deve conter espaço tracejado para colar figurinha'
-  );
+  for (const forbidden of [
+    'TIW10',
+    'AMOSTRA10',
+    'SEUCUPOM',
+    'id="kit-code"',
+    'Confirmar na loja',
+    'Estoque ao vivo',
+    'live-stock-pill',
+    'Modo amostra',
+    'COLE A FIGURINHA DE LINK AQUI',
+    'paciente',
+  ]) {
+    assert.equal(html.includes(forbidden), false, `materiais-parceiros.html não deve conter "${forbidden}"`);
+  }
 
   assert.equal(/\b(dtf|serigrafia|silk|sublima[cç][aã]o|alta defini[cç][aã]o|lacrada|pronta entrega fixa)\b/i.test(html), false);
   assert.equal(/\b(dtf|serigrafia|silk|alta defini[cç][aã]o|lacrada)\b/i.test(kitRaw), false);
@@ -102,13 +118,12 @@ test('materiais-parceiros.html e kit.json: 3 passos, amostra vs confirmado, QR o
   // Testa gerador offline TiwQR embutido em materiais-parceiros.html
   const m = html.match(/var TiwQR = \(function \(\) \{[\s\S]*?return \{ buildMatrix: buildMatrix, drawToCanvas: drawToCanvas \};\s*\}\)\(\);/);
   assert.ok(m, 'TiwQR inline deve existir');
-  const ctx = { TextEncoder };
-  vm.createContext(ctx);
-  vm.runInContext(m[0], ctx);
+  const qrCtx = { TextEncoder };
+  vm.createContext(qrCtx);
+  vm.runInContext(m[0], qrCtx);
 
-  const mat = ctx.TiwQR.buildMatrix('https://tiwshirts.space/camiseta/eu-amo-tricomas?cor=offwhite&cupom=TIW10');
+  const mat = qrCtx.TiwQR.buildMatrix('https://tiwshirts.space/camiseta/eu-amo-tricomas?cor=offwhite&cupom=RELAXANATASHA');
   assert.ok(Array.isArray(mat) && mat.length >= 29 && mat.length === mat[0].length, 'Matriz QR deve ser quadrada');
-  // Verifica finder pattern 7x7 no canto superior esquerdo
   for (let i = 0; i < 7; i++) {
     assert.equal(mat[0][i], true);
     assert.equal(mat[6][i], true);
@@ -117,6 +132,159 @@ test('materiais-parceiros.html e kit.json: 3 passos, amostra vs confirmado, QR o
   }
   assert.equal(mat[3][3], true);
   assert.equal(mat[1][1], false);
+
+  // Runner VM do script principal de materiais-parceiros.html
+  const appScriptMatch = html.match(/<script>\s*\(\s*function\s*\(\)\s*\{[\s\S]*\}\)\(\);\s*<\/script>\s*<\/body>/);
+  const fullScriptMatch = html.match(/<script>\s*\/\*\s*=+[\s\S]*<\/script>\s*<\/body>/);
+  assert.ok(fullScriptMatch, 'Script principal de materiais-parceiros.html encontrado');
+  const fullJs = fullScriptMatch[0].replace(/^<script>|<\/script>\s*<\/body>$/g, '');
+
+  const runMateriaisVm = async ({ search = '', partnerSession = null, couponsMap = {}, partnerScopePayload = null }) => {
+    const els = new Map();
+    const mkEl = (id) => {
+      if (els.has(id)) return els.get(id);
+      const attrs = new Map();
+      const el = {
+        id,
+        value: id === 'gen-format' ? 'story' : id === 'gen-style' ? 'street' : id === 'gen-photo' ? '/assets/pote-shoot-vert-1.webp' : '',
+        checked: false,
+        disabled: false,
+        innerHTML: '',
+        textContent: '',
+        className: '',
+        style: { display: 'none' },
+        options: [
+          { value: '/assets/pote-shoot-vert-1.webp' },
+          { value: '/assets/tricomas-ogkush-1.jpeg' },
+        ],
+        classList: { add() {}, remove() {}, toggle() {} },
+        setAttribute(k, v) { attrs.set(k, String(v)); },
+        getAttribute(k) { return attrs.get(k) || null; },
+        addEventListener() {},
+        getContext() {
+          return {
+            fillStyle: '',
+            font: '',
+            textAlign: '',
+            textBaseline: '',
+            shadowColor: '',
+            shadowBlur: 0,
+            shadowOffsetY: 0,
+            fillRect() {},
+            fillText() {},
+            save() {},
+            restore() {},
+            drawImage() {},
+            measureText(t) { return { width: String(t || '').length * 8 }; },
+            createLinearGradient() { return { addColorStop() {} }; },
+          };
+        },
+      };
+      els.set(id, el);
+      return el;
+    };
+    for (const knownId of [
+      'page-main', 'partner-header-bar', 'partner-greeting', 'coupon-lock-pill', 'coupon-verify-status',
+      'coupon-blocked-panel', 'blocked-title', 'blocked-reason', 'workspace-ready', 'print-grid',
+      'color-pills', 'kit-dest-product', 'kit-dest-color', 'kit-color-wrap', 'gen-format', 'gen-style',
+      'gen-photo', 'reset-photo-sync-btn', 'gen-headline', 'reset-headline-btn', 'gen-include-qr',
+      'download-kit-btn', 'download-card-btn', 'retry-render-btn', 'canvas-dim-label', 'card-canvas',
+      'gen-error', 'kit-files-note', 'kit-files-status', 'kit-file-links', 'kit-url', 'copy-url-btn',
+      'qr-only-canvas', 'download-qr-btn', 'copy-grid', 'filter-row', 'assets-grid', 'toast',
+    ]) {
+      mkEl(knownId);
+    }
+
+    const storageMap = new Map();
+    if (partnerSession) storageMap.set('tiw_partner_session', JSON.stringify(partnerSession));
+
+    const ctx = {
+      TextEncoder,
+      URLSearchParams,
+      URL: { createObjectURL: () => 'blob:mock', revokeObjectURL() {} },
+      Blob: function Blob(parts, opts) { this.parts = parts; this.opts = opts; this.size = 5000; },
+      Image: function Image() { setTimeout(() => { if (this.onerror) this.onerror(); }, 0); },
+      window: { location: { search, origin: 'https://tiwshirts.space' } },
+      document: {
+        getElementById: mkEl,
+        querySelectorAll: () => [],
+        createElement: (tag) => mkEl('dyn_' + tag),
+        body: { appendChild() {}, removeChild() {} },
+        fonts: { load: async () => [], ready: Promise.resolve() },
+      },
+      localStorage: {
+        getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+        setItem: (k, v) => storageMap.set(k, String(v)),
+      },
+      navigator: { clipboard: { writeText: async () => {} } },
+      fetch: async (u) => {
+        const s = String(u);
+        if (s.includes('/api/partner-requests?scope=partner')) {
+          return {
+            ok: Boolean(partnerScopePayload && partnerScopePayload.success),
+            json: async () => partnerScopePayload || { success: false },
+          };
+        }
+        if (s.includes('/api/coupons?code=')) {
+          const code = decodeURIComponent(s.split('code=')[1]).toUpperCase();
+          const c = couponsMap[code];
+          return {
+            ok: true,
+            json: async () => (c ? { success: true, valid: true, coupon: c } : { success: true, valid: false, message: 'Cupom não encontrado ou pausado.' }),
+          };
+        }
+        if (s.includes('/assets/parceiros-kit/kit.json')) {
+          return { ok: true, json: async () => JSON.parse(kitRaw) };
+        }
+        return { ok: false, json: async () => null };
+      },
+      setTimeout,
+      clearTimeout,
+      console,
+    };
+    ctx.window.document = ctx.document;
+    ctx.window.localStorage = ctx.localStorage;
+    ctx.window.fetch = ctx.fetch;
+    vm.createContext(ctx);
+    vm.runInContext(fullJs, ctx);
+    await new Promise((r) => setTimeout(r, 40));
+    return { els, ctx };
+  };
+
+  // Critério 1: ?cupom=RELAXANATASHA&origem=painel resolve RELAXANATASHA, nunca TIW10
+  const okRun = await runMateriaisVm({
+    search: '?cupom=RELAXANATASHA&origem=painel',
+    couponsMap: { RELAXANATASHA: { code: 'RELAXANATASHA', partner_name: 'Natasha', discount_pct: 10, commission_pct: 10 } },
+  });
+  assert.equal(okRun.els.get('workspace-ready').style.display, 'block');
+  assert.equal(okRun.els.get('coupon-blocked-panel').style.display, 'none');
+  assert.equal(okRun.els.get('page-main').getAttribute('data-origem'), 'painel');
+  assert.equal(okRun.els.get('coupon-lock-pill').textContent, 'CUPOM TRAVADO: RELAXANATASHA');
+  assert.ok(okRun.els.get('partner-greeting').textContent.includes('Olá, Natasha. Seu cupom RELAXANATASHA'));
+  assert.ok(okRun.els.get('coupon-verify-status').textContent.includes('Seu cupom RELAXANATASHA está ativo'));
+  assert.equal(okRun.els.get('kit-url').textContent, 'https://tiwshirts.space/?cupom=RELAXANATASHA');
+
+  // Critério 2: sem parâmetro e sem sessão -> bloqueado e sem cupom genérico
+  const emptyRun = await runMateriaisVm({ search: '' });
+  assert.equal(emptyRun.els.get('workspace-ready').style.display, 'none');
+  assert.equal(emptyRun.els.get('coupon-blocked-panel').style.display, 'block');
+  assert.equal(emptyRun.els.get('kit-url').textContent, '');
+
+  // Critério 3: cupom inválido -> bloqueado e explica motivo
+  const badRun = await runMateriaisVm({ search: '?cupom=INVALIDO999', couponsMap: {} });
+  assert.equal(badRun.els.get('workspace-ready').style.display, 'none');
+  assert.equal(badRun.els.get('coupon-blocked-panel').style.display, 'block');
+  assert.ok(badRun.els.get('blocked-title').textContent.includes('INVALIDO999'));
+
+  // Critério 4: sessão de parceiro logada prevalece como fonte (a)
+  const sessRun = await runMateriaisVm({
+    search: '?cupom=OUTRO10',
+    partnerSession: { access_token: 'tok-natasha' },
+    partnerScopePayload: { success: true, is_staff: false, coupons: [{ code: 'RELAXANATASHA', partner_name: 'Natasha', active: true }] },
+    couponsMap: { RELAXANATASHA: { code: 'RELAXANATASHA', partner_name: 'Natasha', discount_pct: 10, commission_pct: 10 } },
+  });
+  assert.equal(sessRun.els.get('workspace-ready').style.display, 'block');
+  assert.equal(sessRun.els.get('coupon-lock-pill').textContent, 'CUPOM TRAVADO: RELAXANATASHA');
 });
 
 test('POST /api/partner-requests request_payout registra partner_doc opcional sem quebrar compatibilidade', async () => {

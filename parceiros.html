@@ -174,7 +174,7 @@
   <header class="topbar">
     <a href="/" class="brand-mark"><span class="brand-dot" aria-hidden="true"></span> TIWSHIRTS · PARCEIROS</a>
     <nav aria-label="Atalhos do portal" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-right">
-      <a href="/materiais-parceiros" class="btn btn-sm btn-sand">Central de Cards</a>
+      <a id="topbar-kit-link" href="/materiais-parceiros" class="btn btn-sm btn-sand">Central de Cards</a>
       <a href="/minha-conta" class="btn btn-sm">Central do Usuário</a>
       <a href="/" class="btn btn-sm">Ver Loja ↗</a>
     </nav>
@@ -1351,6 +1351,8 @@
       const kitParam = mainCode ? `?cupom=${encodeURIComponent(mainCode)}&origem=painel` : '';
       const fullKitLink = document.getElementById('open-full-kit-link');
       if (fullKitLink) fullKitLink.href = '/materiais-parceiros' + kitParam;
+      const topbarKitLink = document.getElementById('topbar-kit-link');
+      if (topbarKitLink) topbarKitLink.href = '/materiais-parceiros' + kitParam;
 
       const copyRef = mainCode || 'SEUCUPOM';
       const mainUrl = `https://tiwshirts.space/?cupom=${encodeURIComponent(copyRef)}`;
