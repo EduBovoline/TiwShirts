@@ -30,6 +30,9 @@ test('parceiros.html: abertura clara, cadastro enxuto, revisao honesta, acessibi
     'aria-live="polite"',
     'role="alert"',
     ':focus-visible',
+    'senha anterior foi mantida',
+    'signupData.identities.length === 0',
+    'VOCÊ ESTÁ VENDO A PRÉVIA DE UM AFILIADO',
   ]) {
     assert.ok(html.includes(needle), `parceiros.html deve conter "${needle}"`);
   }

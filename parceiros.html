@@ -182,7 +182,7 @@
 
   <div id="admin-preview-bar" class="admin-preview-bar">
     <div class="admin-preview-left">
-      <span class="admin-preview-badge">👁 MODO ADMIN · VISÃO DO AFILIADO</span>
+      <span class="admin-preview-badge">👁 MODO ADMIN · VOCÊ ESTÁ VENDO A PRÉVIA DE UM AFILIADO (sua conta continua Admin)</span>
       <select id="admin-preview-select" aria-label="Selecionar cupom em visualização admin" class="admin-preview-select" onchange="onAdminPreviewChange(this.value)"></select>
     </div>
     <div class="admin-preview-right">
@@ -800,13 +800,25 @@
           return;
         }
 
+        const existingAccount = Boolean(
+          (Array.isArray(signupData && signupData.identities) && signupData.identities.length === 0) ||
+          (signupData && signupData.user && Array.isArray(signupData.user.identities) && signupData.user.identities.length === 0) ||
+          /already|exists|registered/i.test(String((signupData && (signupData.msg || signupData.message || signupData.error_description)) || ''))
+        );
+
         document.getElementById('si-email').value = email;
         setMode('signin');
-        okEl.innerHTML = `
-          <strong>✓ Pedido do cupom ${esc(code)} enviado para revisão!</strong><br>
-          Ele ainda não está ativo na loja — avisaremos quando for aprovado.<br>
-          <span style="color:var(--text-dim);">Se quiser acompanhar no painel sem senha, clique em "Entrar sem senha (Link Mágico)" abaixo.</span>
-        `;
+        okEl.innerHTML = existingAccount
+          ? `
+            <strong>✓ Pedido do cupom ${esc(code)} enviado!</strong><br>
+            Este e-mail já tinha conta na TiwShirts, então sua <strong>senha anterior foi mantida</strong> (não alteramos sua senha por segurança).<br>
+            <span style="color:var(--text-dim);">Entre com sua senha antiga ou clique em "Esqueci minha senha" / "Entrar sem senha (Link Mágico)" abaixo.</span>
+          `
+          : `
+            <strong>✓ Pedido do cupom ${esc(code)} enviado para revisão!</strong><br>
+            Ele ainda não está ativo na loja — avisaremos quando for aprovado.<br>
+            <span style="color:var(--text-dim);">Se quiser acompanhar no painel sem senha, clique em "Entrar sem senha (Link Mágico)" abaixo.</span>
+          `;
         okEl.style.display = 'block';
       } catch (err) {
         errEl.textContent = 'Erro de conexão ao enviar pedido: ' + err.message;
