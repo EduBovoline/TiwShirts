@@ -40,8 +40,14 @@ const CATALOG = [
     product: 'legaliza',
     combos: [
       { line: 'pf', color: 'preto', made_to_order: true },
+      { line: 'pf', color: 'verde-militar', made_to_order: true },
+      { line: 'pf', color: 'offwhite', made_to_order: true },
       { line: 'casca', color: 'preto', made_to_order: true },
+      { line: 'casca', color: 'verde-militar', made_to_order: true },
+      { line: 'casca', color: 'offwhite', made_to_order: true },
       { line: 'espacoso', color: 'preto', made_to_order: true },
+      { line: 'espacoso', color: 'verde-militar', made_to_order: true },
+      { line: 'espacoso', color: 'offwhite', made_to_order: true },
     ],
   },
   {

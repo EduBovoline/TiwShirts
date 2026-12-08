@@ -104,13 +104,29 @@ test('GET /api/catalog com tiw_inventory vazia restaura sob encomenda nas varian
     assert.equal(res.body.success, true);
     assert.equal(res.body.inventory_verified, true);
     const allSizes = res.body.products.flatMap((p) => p.options.flatMap((o) => o.sizes));
-    assert.equal(allSizes.length, 123);
+    assert.equal(allSizes.length, 145);
     assert.equal(allSizes.some((s) => s.status === 'PRONTA_ENTREGA'), false);
     assert.equal(allSizes.some((s) => s.status === 'ENVIO_3_DIAS'), false);
     assert.equal(allSizes.every((s) => s.status === 'PRE_COMPRA' && s.available === true && s.lead === '7 a 10 dias úteis'), true);
 
+    for (const legalizaSku of [
+      { sku: 'legaliza_pf_verde-militar_g', line: 'pf', color: 'verde-militar', size: 'G' },
+      { sku: 'legaliza_casca_offwhite_m', line: 'casca', color: 'offwhite', size: 'M' },
+      { sku: 'legaliza_espacoso_offwhite_g2', line: 'espacoso', color: 'offwhite', size: 'G2' },
+    ]) {
+      const checkNew = catalogHandler.resolveSkuAvailability(
+        legalizaSku.sku,
+        legalizaSku.line,
+        legalizaSku.color,
+        legalizaSku.size,
+        { verified: true, finishedMap: {}, blankMap: {}, mtoMap: {} }
+      );
+      assert.equal(checkNew.status, 'PRE_COMPRA', `${legalizaSku.sku} deve estar disponivel no catalogo`);
+      assert.equal(checkNew.available, true);
+    }
+
     const outOfCatalog = catalogHandler.resolveSkuAvailability(
-      'legaliza_espacoso_offwhite_g2',
+      'maconheiro_espacoso_offwhite_g2',
       'espacoso',
       'offwhite',
       'G2',
@@ -337,7 +353,7 @@ test('POST /api/orders bloqueia D2C sem saldo (409) e evento purchase so dispara
         body: {
           lgpd_accepted: true,
           customer: { name: 'Ana', email: 'a@a.com', phone: '15999999999', cpf: '12345678900', cep: '18090602', street: 'Rua Um', number: '10', neighborhood: 'Centro', city: 'Sorocaba', uf: 'SP' },
-          items: [{ sku: 'legaliza_espacoso_offwhite_g2', qty: 1 }],
+          items: [{ sku: 'maconheiro_espacoso_offwhite_g2', qty: 1 }],
         },
       },
       resOutCat

@@ -9,6 +9,7 @@
     preto: { label: 'Preta', hex: '#141416', border: 'rgba(255,255,255,0.28)' },
     branco: { label: 'Branca', hex: '#F4F4F5', border: 'rgba(255,255,255,0.45)' },
     offwhite: { label: 'Off-White', hex: '#E8E2D5', border: 'rgba(197,168,128,0.55)' },
+    'verde-militar': { label: 'Verde Militar', hex: '#264230', border: 'rgba(134,239,172,0.42)' },
     'azul-marinho': { label: 'Azul Marinho', hex: '#1B2A4A', border: 'rgba(147,197,253,0.45)' },
   };
 
