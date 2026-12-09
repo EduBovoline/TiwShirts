@@ -33,7 +33,7 @@
       tagRight: 'ESTAMPA AUTORAL · MANIFESTO SOCIAL',
       thumb: 'assets/legaliza-1.jpeg',
       thumb2: 'assets/legaliza-offwhite-verde.jpg',
-      desc: 'Se a lei só funciona pra quem pode pagar receita cara e importação, o nome disso não é avanço. É privilégio. Uma frase direta de enfrentamento político estampada no centro do peito — agora em Preta e Verde Militar com estampa branca, ou Off-White com estampa verde.',
+      desc: 'Se a lei só funciona pra quem pode pagar receita cara e importação, o nome disso não é avanço. É privilégio. Uma frase direta de enfrentamento político estampada no centro do peito — agora em Preta e Verde com estampa branca, ou Off-White com estampa verde.',
       images: [
         'assets/legaliza-1.jpeg',
         'assets/legaliza-2.jpeg',
@@ -49,13 +49,13 @@
       ],
       variants: [
         { lineId: 'pf', colorId: 'preto', price: 'R$ 139', fit: 'Linha Clássica 30.1 Preta (P ao GG)', imgFrom: 0 },
-        { lineId: 'pf', colorId: 'verde-militar', price: 'R$ 139', fit: 'Linha Clássica 30.1 Verde Militar (P ao GG)', imgFrom: 6 },
+        { lineId: 'pf', colorId: 'verde-militar', price: 'R$ 139', fit: 'Linha Clássica 30.1 Verde (P ao GG)', imgFrom: 6 },
         { lineId: 'pf', colorId: 'offwhite', price: 'R$ 139', fit: 'Linha Clássica 30.1 Off-White (P ao GG)', imgFrom: 8 },
         { lineId: 'casca', colorId: 'preto', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Preta (P ao GG)', imgFrom: 0 },
-        { lineId: 'casca', colorId: 'verde-militar', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Verde Militar (P ao GG)', imgFrom: 6 },
+        { lineId: 'casca', colorId: 'verde-militar', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Verde (P ao GG)', imgFrom: 6 },
         { lineId: 'casca', colorId: 'offwhite', price: 'R$ 179', fit: 'Linha OverHeavy Suedine 220g Off-White (P ao GG)', imgFrom: 8 },
         { lineId: 'espacoso', colorId: 'preto', price: 'R$ 179', fit: 'Linha OverLight Extra G Preta (G1 ao G3)', imgFrom: 0 },
-        { lineId: 'espacoso', colorId: 'verde-militar', price: 'R$ 179', fit: 'Linha OverLight Extra G Verde Militar (G1 ao G3)', imgFrom: 6 },
+        { lineId: 'espacoso', colorId: 'verde-militar', price: 'R$ 179', fit: 'Linha OverLight Extra G Verde (G1 ao G3)', imgFrom: 6 },
         { lineId: 'espacoso', colorId: 'offwhite', price: 'R$ 179', fit: 'Linha OverLight Extra G Off-White (G1 ao G3)', imgFrom: 8 },
       ],
     },
@@ -247,7 +247,7 @@
       preto: { name: isTricomas ? 'Purple Haze (Preto)' : 'Preto', hex: isTricomas ? '#191424' : '#141414', border: 'rgba(255,255,255,0.28)', check: '#F5F5F5' },
       branco: { name: 'Branco', hex: '#F8F8F8', border: 'rgba(255,255,255,0.45)', check: '#141414' },
       offwhite: { name: isTricomas ? 'OG Kush (Off-White)' : 'Off-White', hex: '#E8E4DA', border: 'rgba(197,168,128,0.55)', check: '#141414' },
-      'verde-militar': { name: 'Verde Militar', hex: '#264230', border: 'rgba(134,239,172,0.42)', check: '#F5F5F5' },
+      'verde-militar': { name: 'Verde', hex: '#24382F', border: 'rgba(134,239,172,0.42)', check: '#F5F5F5' },
       'azul-marinho': { name: 'Sour Diesel (Azul Marinho)', hex: '#1A2536', border: 'rgba(147,197,253,0.45)', check: '#F5F5F5' },
     };
   }

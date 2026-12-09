@@ -13,7 +13,7 @@ const COLORS = [
   { id: 'branco',        name: 'Branca' },
   { id: 'preto',         name: 'Preta' },
   { id: 'offwhite',      name: 'Off-White' },
-  { id: 'verde-militar', name: 'Verde Militar' },
+  { id: 'verde-militar', name: 'Verde' },
   { id: 'azul-marinho',  name: 'Azul Marinho' },
 ];
 
