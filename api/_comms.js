@@ -9,9 +9,9 @@ const { WHATSAPP_TIW, anonHeaders, serviceOrAnonHeaders, sbFetch, escapeHtml, as
 
 const DEFAULT_TEMPLATES = {
   'order.created':
-    'Fala {{name}}! Recebemos seu pedido *{{order_id}}* ({{total}}) na TiwShirts. Assim que o pagamento confirmar já separamos suas peças no Pote Hermético oficial!',
+    'Fala {{name}}! Recebemos seu pedido *{{order_id}}* ({{total}}) na TiwShirts. Assim que o pagamento confirmar já separamos suas peças no Pote Hermético oficial!{{items_block}}',
   'order.paid':
-    'Fala {{name}}! Pagamento do pedido *{{order_id}}* confirmado! Suas peças já entraram na fila de separação no Pote Hermético oficial.',
+    'Fala {{name}}! Pagamento do pedido *{{order_id}}* confirmado! Suas peças já entraram na fila de separação no Pote Hermético oficial.{{items_block}}',
   'order.producao':
     'Fala {{name}}! Seu pedido *{{order_id}}* entrou em produção sob demanda (prazo de 7 a 10 dias úteis). Assim que despachar te enviamos o código de rastreio!',
   'order.enviado':
@@ -76,7 +76,7 @@ async function recordCommLog(entry, authHeaders) {
         channel: entry.channel || 'internal',
         recipient: String(entry.recipient || '').slice(0, 140),
         subject: String(entry.subject || '').slice(0, 180),
-        message_preview: String(entry.message_preview || '').slice(0, 500),
+        message_preview: String(entry.message_preview || '').slice(0, 1200),
         status: entry.status || 'sent',
         metadata: entry.metadata || {},
       },
@@ -95,9 +95,12 @@ function isAutoNotifyEnabled(cfg, eventType) {
 
 async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
   const cfg = await loadCommConfig(opts.headers);
-  const vars = payload.vars || {};
+  const mergedVars = { ...(payload.vars || {}) };
+  if (mergedVars.items_block === undefined) {
+    mergedVars.items_block = mergedVars.items_summary ? `\n\nPeças:\n${mergedVars.items_summary}` : '';
+  }
   const tpl = cfg.templates[eventType] || payload.defaultMessage || '';
-  const customerMessage = renderTemplate(tpl, vars).trim();
+  const customerMessage = renderTemplate(tpl, mergedVars).trim();
   const staffSummary = payload.staffSummary || `[${eventType}] ${customerMessage}`;
   const subject = payload.subject || `TiwShirts · ${eventType}`;
 
@@ -222,7 +225,7 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
           phone: recipientPhone,
           text: customerMessage,
           message: customerMessage,
-          vars,
+          vars: mergedVars,
         }),
       })
         .then((r) => {
@@ -266,9 +269,9 @@ async function dispatchCommEvent(eventType, payload = {}, opts = {}) {
   if (cfg.resend_api_key && (recipientEmail || cfg.notify_admin_email)) {
     const toList = recipientEmail ? [recipientEmail] : [cfg.notify_admin_email];
     let safeActionUrl = '';
-    if (vars.action_url) {
+    if (mergedVars.action_url) {
       try {
-        safeActionUrl = assertSafeHttpsUrl(vars.action_url, {
+        safeActionUrl = assertSafeHttpsUrl(mergedVars.action_url, {
           allowedHosts: ['tiwshirts.space', 'www.tiwshirts.space', 'checkout.infinitepay.io', 'wa.me'],
         });
       } catch {}

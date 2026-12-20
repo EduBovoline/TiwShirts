@@ -19,7 +19,7 @@ const {
 } = require('./_supabase');
 const { quoteShippingOptions } = require('./shipping');
 const { dispatchCommEvent } = require('./_comms');
-const { loadInventoryState, resolveSkuAvailability } = require('./catalog');
+const { loadInventoryState, resolveSkuAvailability, COLORS, CATALOG } = require('./catalog');
 
 const ALLOWED_ORDER_STATUSES = ['aguardando_pagamento', 'pago', 'producao', 'enviado', 'entregue', 'cancelado'];
 const APPROVED_ORDER_STATUSES = ['pago', 'producao', 'enviado', 'entregue'];
@@ -218,6 +218,82 @@ const LINE_NAMES = {
   espacoso: 'Linha OverLight Extra G',
 };
 
+const AVAILABILITY_LABELS = {
+  PRONTA_ENTREGA: 'Pronta-Entrega',
+  ENVIO_3_DIAS: 'Envio em 3 dias',
+  PRE_COMPRA: 'Pré-Compra',
+};
+
+function resolveItemDetails(it) {
+  const obj = it && typeof it === 'object' ? it : {};
+  const sku = String(obj.sku || '').trim();
+  const parts = sku ? sku.split('_') : [];
+  const productId = String(parts[0] || '').trim().toLowerCase();
+  const lineId = String(parts[1] || '').trim().toLowerCase();
+  const colorId = String(obj.color || parts[2] || '').trim().toLowerCase();
+
+  const colorObj = colorId ? COLORS.find((c) => c.id === colorId) : null;
+  const catalogEntry = productId ? CATALOG.find((e) => e.product === productId) : null;
+  const combo = catalogEntry
+    ? catalogEntry.combos.find((c) => c.line === lineId && c.color === colorId)
+    : null;
+
+  const colorName = String(
+    obj.color_name || (colorObj ? colorObj.name : '') || (colorId ? colorId.replace(/-/g, ' ') : '')
+  ).trim();
+  const variantLabel = String(obj.variant_label || (combo && combo.label) || '').trim();
+  const colorDisplay =
+    variantLabel && colorName
+      ? `${variantLabel} (${colorName})`
+      : variantLabel || colorName || '';
+
+  const fit = String(obj.fit || LINE_NAMES[lineId] || '').trim();
+  const size = String(obj.size || parts[3] || '').trim().toUpperCase();
+  const qty = Math.max(1, Number(obj.qty || 1));
+  const name = String(obj.name || 'Camiseta TiwShirts').trim();
+  const availabilityStatus = String(obj.availability_status || '').trim();
+  const lead = String(obj.lead || '').trim();
+
+  return {
+    sku,
+    qty,
+    name,
+    fit,
+    color: colorId,
+    color_name: colorName,
+    variant_label: variantLabel,
+    color_display: colorDisplay,
+    size,
+    availability_status: availabilityStatus,
+    lead,
+  };
+}
+
+function formatItemsSummary(items, opts = {}) {
+  if (!Array.isArray(items) || items.length === 0) return '';
+  return items
+    .map((raw) => {
+      const d = resolveItemDetails(raw);
+      const availLabel = AVAILABILITY_LABELS[d.availability_status] || '';
+      const availPart = availLabel
+        ? d.lead
+          ? `${availLabel} (${d.lead})`
+          : availLabel
+        : d.lead || '';
+      const meta = [
+        d.fit,
+        d.color_display ? `Cor: ${d.color_display}` : '',
+        d.size ? `Tam: ${d.size}` : '',
+        availPart,
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      const skuSuffix = opts.includeSku && d.sku ? ` [${d.sku}]` : '';
+      return `• ${d.qty}x ${d.name}${meta ? ` | ${meta}` : ''}${skuSuffix}`;
+    })
+    .join('\n');
+}
+
 function formatStructuredAddress({ street, number, complement, neighborhood, city, uf }) {
   const s = String(street || '').trim();
   const n = String(number || '').trim();
@@ -293,11 +369,12 @@ async function createInfinitePayCheckout({ handle, orderId, orderNsu, statusToke
 
   // Descrições neutras de vestuário para evitar bloqueios por palavras-chave nas adquirentes
   const infiniteItems = items.map((it) => {
-    const parts = String(it.sku || '').split('_');
+    const d = resolveItemDetails(it);
+    const parts = String(d.sku || '').split('_');
     const refCode = (parts[0] || 'tiw').toUpperCase();
-    const lineLabel = LINE_NAMES[parts[1]] || it.fit || 'Streetwear';
-    const colorLabel = (parts[2] || '').toUpperCase();
-    const desc = `Camiseta TiwShirts ${lineLabel} ${colorLabel} (${it.size}) [${refCode}]`.replace(/\s+/g, ' ').trim();
+    const lineLabel = LINE_NAMES[parts[1]] || d.fit || 'Streetwear';
+    const colorLabel = (d.color_name || parts[2] || '').toUpperCase();
+    const desc = `Camiseta TiwShirts ${lineLabel} ${colorLabel} Tam ${d.size || it.size} [${refCode}]`.replace(/\s+/g, ' ').trim();
     return {
       name: desc,
       description: desc,
@@ -598,12 +675,13 @@ async function ordersHandler(req, res) {
       let commResult = null;
       if (updatedOrder && status && ['pago', 'producao', 'enviado'].includes(status)) {
         const cust = updatedOrder.customer || {};
+        const patchItemsSummary = formatItemsSummary(updatedOrder.items || []);
         const evMap = { pago: 'order.paid', producao: 'order.producao', enviado: 'order.enviado' };
         commResult = await dispatchCommEvent(
           evMap[status],
           {
             subject: `Atualização do Pedido ${order_id} · TiwShirts`,
-            staffSummary: `📦 Pedido *${order_id}* movido para *${status.toUpperCase()}* (${cust.name || 'Cliente'})`,
+            staffSummary: `📦 Pedido *${order_id}* movido para *${status.toUpperCase()}* (${cust.name || 'Cliente'})${patchItemsSummary ? `\n\nPeças:\n${patchItemsSummary}` : ''}`,
             recipientPhone: cust.phone,
             recipientEmail: cust.email,
             vars: {
@@ -611,6 +689,7 @@ async function ordersHandler(req, res) {
               order_id,
               total: 'R$ ' + Number(updatedOrder.total || 0).toFixed(2).replace('.', ','),
               tracking_code: tracking_code || updatedOrder.tracking_code || 'em breve',
+              items_summary: patchItemsSummary,
               action_url: `https://tiwshirts.space/rastreio?pedido=${encodeURIComponent(order_id)}`,
             },
           },
@@ -758,17 +837,28 @@ async function ordersHandler(req, res) {
           await dispatchServerPurchaseEvent(purchasePayload).catch(() => {});
 
           const cust = paidOrder.customer || {};
+          const paidStaffItems = formatItemsSummary(paidOrder.items || [], { includeSku: true });
+          const paidCustomerItems = formatItemsSummary(paidOrder.items || []);
+          const paidShip = cust.shipping
+            ? `\nFrete: ${cust.shipping.company || ''} ${cust.shipping.name || ''} (R$ ${Number(cust.shipping.price || 0).toFixed(2).replace('.', ',')})`.replace(/\s+/g, ' ').trim()
+            : '';
+          const paidAddr = cust.address
+            ? `\nEntrega: ${cust.address}${cust.cep ? ` · CEP ${cust.cep}` : ''}`
+            : cust.cep
+              ? `\nCEP: ${cust.cep}`
+              : '';
           await dispatchCommEvent(
             'order.paid',
             {
               subject: `Pagamento confirmado! Obrigado pelo pedido ${orderNsu} · TiwShirts`,
-              staffSummary: `✅ *PAGAMENTO CONFIRMADO (Webhook InfinitePay)* · Pedido *${orderNsu}* (${cust.name || 'Cliente'}) · R$ ${Number(paidOrder.total || 0).toFixed(2).replace('.', ',')}`,
+              staffSummary: `✅ *PAGAMENTO CONFIRMADO (Webhook InfinitePay)* · Pedido *${orderNsu}* (${cust.name || 'Cliente'}) · R$ ${Number(paidOrder.total || 0).toFixed(2).replace('.', ',')}${paidStaffItems ? `\n\nPeças:\n${paidStaffItems}` : ''}${paidShip ? `\n${paidShip}` : ''}${paidAddr}`,
               recipientPhone: cust.phone,
               recipientEmail: cust.email,
               vars: {
                 name: cust.name || 'Cliente',
                 order_id: orderNsu,
                 total: 'R$ ' + Number(paidOrder.total || 0).toFixed(2).replace('.', ','),
+                items_summary: paidCustomerItems,
                 action_url: `https://tiwshirts.space/obrigado?pedido=${encodeURIComponent(orderNsu)}&st=${encodeURIComponent(statusToken)}`,
               },
             },
@@ -920,6 +1010,16 @@ async function ordersHandler(req, res) {
       subtotalCents += unitCents * qty;
       totalCents += discountedUnitCents * qty;
 
+      const details = resolveItemDetails({
+        sku,
+        name: String(it.name || 'Camiseta TiwShirts').slice(0, 80),
+        size: String(it.size || skuSize || 'M').slice(0, 12),
+        fit: LINE_NAMES[lineId],
+        qty,
+        lead: verifiedLead,
+        availability_status: availabilityStatus,
+      });
+
       normalizedItems.push({
         sku,
         qty,
@@ -928,6 +1028,9 @@ async function ordersHandler(req, res) {
         discounted_unit_cents: discountedUnitCents,
         name: String(it.name || 'Camiseta TiwShirts').slice(0, 80),
         fit: LINE_NAMES[lineId],
+        color: details.color || null,
+        color_name: details.color_name || details.color || null,
+        ...(details.variant_label ? { variant_label: details.variant_label } : {}),
         size: String(it.size || skuSize || 'M').slice(0, 12),
         lead: verifiedLead,
         ...(availabilityStatus ? { availability_status: availabilityStatus } : {}),
@@ -1100,7 +1203,14 @@ async function ordersHandler(req, res) {
       });
     }
 
-    const itemsSummary = normalizedItems.map((i) => `• ${i.qty}x ${i.name} (${i.fit}, ${i.size})`).join('\n');
+    const itemsSummary = formatItemsSummary(normalizedItems);
+    const staffItemsSummary = formatItemsSummary(normalizedItems, { includeSku: true });
+    const staffCityUf = customerData.city
+      ? `${customerData.city}${customerData.uf ? '/' + customerData.uf : ''}`
+      : '';
+    const staffShipText = shippingInfo
+      ? `Frete: ${shippingInfo.company} ${shippingInfo.name} (R$ ${shippingAmount.toFixed(2).replace('.', ',')})`
+      : '';
     const couponLine = validCoupon
       ? `\n*Cupom aplicado:* ${validCoupon.code} (-${discountPct}% · Desc. R$ ${discountAmount.toFixed(2).replace('.', ',')})`
       : '';
@@ -1131,14 +1241,15 @@ async function ordersHandler(req, res) {
         ? `Novo pedido Atacado B2B ${orderId} · ${customerData.store_name || customerData.name}`
         : `Recebemos seu pedido ${orderId} · TiwShirts`,
       staffSummary: isB2BOrder
-        ? `📦 *NOVO PEDIDO ATACADO B2B ${orderId}*: ${totalQty} peças (${totalQty / 12} cx) · R$ ${total.toFixed(2).replace('.', ',')} · ${customerData.store_name || customerData.name} (CNPJ: ${customerData.cnpj || '—'})`
-        : `🛒 *NOVO PEDIDO ${orderId}*: R$ ${total.toFixed(2).replace('.', ',')} (INFINITEPAY) · ${customerData.name}${validCoupon ? ` · Cupom ${validCoupon.code}` : ''}`,
+        ? `📦 *NOVO PEDIDO ATACADO B2B ${orderId}*: ${totalQty} peças (${totalQty / 12} cx) · R$ ${total.toFixed(2).replace('.', ',')} · ${customerData.store_name || customerData.name} (CNPJ: ${customerData.cnpj || '—'})${staffCityUf ? ` · ${staffCityUf}` : ''}${staffItemsSummary ? `\n\nPeças:\n${staffItemsSummary}` : ''}${staffShipText ? `\n${staffShipText}` : ''}`
+        : `🛒 *NOVO PEDIDO ${orderId}*: R$ ${total.toFixed(2).replace('.', ',')} (INFINITEPAY) · ${customerData.name}${staffCityUf ? ` · ${staffCityUf}` : ''}${validCoupon ? ` · Cupom ${validCoupon.code}` : ''}${staffItemsSummary ? `\n\nPeças:\n${staffItemsSummary}` : ''}${staffShipText ? `\n${staffShipText}` : ''}`,
       recipientPhone: customerData.phone,
       recipientEmail: customerData.email,
       vars: {
         name: customerData.name || 'Cliente',
         order_id: orderId,
         total: 'R$ ' + total.toFixed(2).replace('.', ','),
+        items_summary: itemsSummary,
         action_url: checkoutUrl,
       },
     }).catch(() => {});
@@ -1186,5 +1297,7 @@ ordersHandler.verifyOrderStatusToken = verifyOrderStatusToken;
 ordersHandler.classifyGatewayPaymentStatus = classifyGatewayPaymentStatus;
 ordersHandler.buildPurchaseAnalyticsPayload = buildPurchaseAnalyticsPayload;
 ordersHandler.dispatchServerPurchaseEvent = dispatchServerPurchaseEvent;
+ordersHandler.resolveItemDetails = resolveItemDetails;
+ordersHandler.formatItemsSummary = formatItemsSummary;
 
 module.exports = ordersHandler;

@@ -1661,6 +1661,124 @@
       }
     }
 
+    /* ================= ORDER ITEM HELPERS ================= */
+    const ORDER_COLOR_META = {
+      branco: { label: 'Branca', hex: '#f5f5f5' },
+      preto: { label: 'Preta', hex: '#18181b' },
+      offwhite: { label: 'Off-White', hex: '#eae4d7' },
+      'verde-militar': { label: 'Verde', hex: '#3f523a' },
+      'azul-marinho': { label: 'Azul Marinho', hex: '#1e2c44' },
+    };
+    const ORDER_LINE_META = {
+      pf: 'Linha Clássica 30.1',
+      casca: 'Linha OverHeavy 220g',
+      espacoso: 'Linha OverLight Extra G',
+    };
+    const ORDER_TRICOMAS_LABELS = {
+      preto: 'Purple Haze',
+      'azul-marinho': 'Sour Diesel',
+      offwhite: 'OG Kush',
+    };
+    const ORDER_AVAIL_META = {
+      PRONTA_ENTREGA: { label: 'Pronta-Entrega', cls: 'b-paid' },
+      ENVIO_3_DIAS: { label: 'Envio 3d', cls: 'b-prod' },
+      PRE_COMPRA: { label: 'Pré-Compra', cls: 'b-pending' },
+    };
+
+    function parseOrderItem(item) {
+      const it = item && typeof item === 'object' ? item : {};
+      const sku = String(it.sku || '').trim();
+      const parts = sku ? sku.split('_') : [];
+      const productId = String(parts[0] || '').trim().toLowerCase();
+      const lineId = String(parts[1] || '').trim().toLowerCase();
+      const colorId = String(it.color || parts[2] || '').trim().toLowerCase();
+      const colorInfo = ORDER_COLOR_META[colorId] || null;
+      const colorName = String(it.color_name || (colorInfo ? colorInfo.label : '') || (colorId ? colorId.replace(/-/g, ' ') : '')).trim();
+      const variantLabel = String(it.variant_label || (productId === 'tricomas' ? (ORDER_TRICOMAS_LABELS[colorId] || '') : '')).trim();
+      const colorDisplay = variantLabel && colorName
+        ? `${variantLabel} (${colorName})`
+        : (variantLabel || colorName || 'Cor não informada');
+      const fit = String(it.fit || ORDER_LINE_META[lineId] || '').trim();
+      const size = String(it.size || parts[3] || '—').trim().toUpperCase();
+      const qty = Math.max(1, Number(it.qty || 1));
+      const avail = ORDER_AVAIL_META[it.availability_status] || null;
+      const lead = String(it.lead || '').trim();
+      const unitPrice = Number((it.unit_price !== undefined ? it.unit_price : it.price) || 0);
+      return {
+        sku,
+        qty,
+        name: String(it.name || 'Camiseta TiwShirts').trim(),
+        fit,
+        colorId,
+        colorName,
+        colorHex: colorInfo ? colorInfo.hex : null,
+        variantLabel,
+        colorDisplay,
+        size,
+        avail,
+        lead,
+        unitPrice,
+        lineTotal: unitPrice * qty,
+      };
+    }
+
+    function formatOrderItemPlain(item) {
+      const d = parseOrderItem(item);
+      const availPart = d.avail
+        ? (d.lead ? `${d.avail.label} (${d.lead})` : d.avail.label)
+        : (d.lead || '');
+      const meta = [
+        d.fit,
+        d.colorDisplay ? `Cor: ${d.colorDisplay}` : '',
+        `Tam: ${d.size}`,
+        availPart,
+      ].filter(Boolean).join(' | ');
+      return `${d.qty}x ${d.name}${meta ? ' | ' + meta : ''}${d.sku ? ' [' + d.sku + ']' : ''}`;
+    }
+
+    function buildOrderProductionSheet(o) {
+      const cust = o.customer || {};
+      const items = Array.isArray(o.items) ? o.items : [];
+      const st = STATUS_MAP[o.status || 'aguardando_pagamento'] || { label: o.status || '—' };
+      const addr = cust.street
+        ? [
+            `${cust.street}${cust.number ? ', ' + cust.number : ''}${cust.complement ? ' (' + cust.complement + ')' : ''}`,
+            cust.neighborhood || '',
+            cust.city ? `${cust.city}${cust.uf ? '/' + cust.uf : ''}` : '',
+          ].filter(Boolean).join(' - ')
+        : (cust.address || '—');
+      const shipLine = cust.shipping
+        ? `${cust.shipping.company || ''} ${cust.shipping.name || ''} (${fmtMoney(cust.shipping.price || 0)})`.trim()
+        : '—';
+      const itemLines = items.length
+        ? items.map((it) => `• ${formatOrderItemPlain(it)}`).join('\n')
+        : '• Nenhum item registrado';
+      return [
+        `FICHA DE PRODUÇÃO — TIWSHIRTS`,
+        `Pedido: ${o.order_id}`,
+        `Data: ${fmtDate(o.created_at)}`,
+        `Status: ${st.label}`,
+        ``,
+        `PEÇAS:`,
+        itemLines,
+        ``,
+        `CLIENTE & ENTREGA:`,
+        `Nome: ${cust.name || '—'}`,
+        `CPF: ${cust.cpf || '—'}`,
+        `WhatsApp: ${cust.phone || '—'}`,
+        `Endereço: ${addr}`,
+        `CEP: ${cust.cep || '—'}`,
+        `Frete: ${shipLine}`,
+        `Total pago: ${fmtMoney(o.total)}`,
+      ].join('\n');
+    }
+
+    function copyOrderProductionSheet(orderId) {
+      const o = ordersCache.find((x) => x.order_id === orderId);
+      if (!o) return;
+      copyText(buildOrderProductionSheet(o), 'Ficha de produção copiada!');
+    }
+
     /* ================= OVERVIEW ================= */
     function renderOverview() {
       const isPaidStatus = (s) => s === 'pago' || s === 'producao' || s === 'enviado';
@@ -1713,16 +1831,24 @@
         });
       });
       toShipOrders.forEach((o) => {
+        const itemsShort = (Array.isArray(o.items) ? o.items : []).map((it) => {
+          const d = parseOrderItem(it);
+          return `${d.qty}x ${d.name} · ${d.colorDisplay} · Tam ${d.size}`;
+        }).join(' / ');
         actions.push({
           title: `Separar/Enviar pedido ${o.order_id} (${(o.customer && o.customer.name) || 'Cliente'})`,
-          sub: `${fmtMoney(o.total)} · Status: ${(STATUS_MAP[o.status] || {}).label || o.status}`,
+          sub: `${itemsShort ? itemsShort + ' · ' : ''}${fmtMoney(o.total)} · Status: ${(STATUS_MAP[o.status] || {}).label || o.status}`,
           btns: `<button class="btn btn-primary btn-xs" onclick="openOrderDrawer('${escJsAttr(o.order_id)}')">Abrir Pedido →</button>`,
         });
       });
       unpaidOrders.slice(0, 5).forEach((o) => {
+        const itemsShort = (Array.isArray(o.items) ? o.items : []).map((it) => {
+          const d = parseOrderItem(it);
+          return `${d.qty}x ${d.name} · ${d.colorDisplay} · Tam ${d.size}`;
+        }).join(' / ');
         actions.push({
           title: `Confirmar pagamento de ${o.order_id} (${(o.customer && o.customer.name) || 'Cliente'})`,
-          sub: `${fmtMoney(o.total)} via ${String(o.payment_method || 'pix').toUpperCase()} · ${fmtDate(o.created_at)}`,
+          sub: `${itemsShort ? itemsShort + ' · ' : ''}${fmtMoney(o.total)} via ${String(o.payment_method || 'pix').toUpperCase()} · ${fmtDate(o.created_at)}`,
           btns: `<button class="btn btn-primary btn-xs" onclick="updateOrderStatus('${escJsAttr(o.order_id)}','pago')">Marcar Pago</button> <button class="btn btn-xs" onclick="openOrderDrawer('${escJsAttr(o.order_id)}')">Detalhes</button>`,
         });
       });
@@ -1798,7 +1924,8 @@
         if (orderStatusFilter !== 'all' && st !== orderStatusFilter) return false;
         if (!q) return true;
         const cust = o.customer || {};
-        const hay = [o.order_id, cust.name, cust.phone, cust.email, o.coupon_code, cust.address, cust.street, cust.city, cust.cep].join(' ').toLowerCase();
+        const itemsText = (Array.isArray(o.items) ? o.items : []).map(formatOrderItemPlain).join(' ');
+        const hay = [o.order_id, cust.name, cust.phone, cust.email, o.coupon_code, cust.address, cust.street, cust.city, cust.cep, itemsText].join(' ').toLowerCase();
         return hay.includes(q);
       });
     }
@@ -1841,8 +1968,24 @@
             <div class="muted">${esc(cust.phone || cust.email || '—')}</div>
           </td>
           <td>
-            <div style="font-size:12px;">${items.slice(0, 2).map((i) => `${Number(i.qty || 1)}x ${esc(i.name)} (${esc(i.size)})`).join('<br>')}</div>
-            ${items.length > 2 ? `<div class="muted">+ ${items.length - 2} item(ns)</div>` : ''}
+            <div style="display:flex;flex-direction:column;gap:6px;min-width:210px;">
+              ${items.slice(0, 3).map((i) => {
+                const d = parseOrderItem(i);
+                const swatch = d.colorHex
+                  ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${d.colorHex};border:1px solid rgba(255,255,255,0.4);vertical-align:middle;margin-right:4px;"></span>`
+                  : '';
+                return `<div style="line-height:1.3;">
+                  <div style="font-size:12.5px;"><strong>${d.qty}x ${esc(d.name)}</strong></div>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:3px;font-size:11px;color:var(--text-dim);">
+                    <span class="badge b-muted" style="padding:1px 6px;font-size:9.5px;color:var(--text);">Tam ${esc(d.size)}</span>
+                    <span style="display:inline-flex;align-items:center;">${swatch}${esc(d.colorDisplay)}</span>
+                    ${d.fit ? `<span class="muted">· ${esc(d.fit)}</span>` : ''}
+                    ${d.avail ? `<span class="badge ${d.avail.cls}" style="padding:1px 6px;font-size:9px;">${esc(d.avail.label)}</span>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+              ${items.length > 3 ? `<div class="muted">+ ${items.length - 3} item(ns)</div>` : ''}
+            </div>
           </td>
           <td>
             <div class="money-green">${fmtMoney(o.total)}</div>
@@ -1959,9 +2102,37 @@
         </div>
 
         <div class="detail-block">
-          <h4>Peças &amp; Valores</h4>
-          ${items.map((i) => `<div class="kv-row"><span><strong>${Number(i.qty || 1)}x</strong> ${esc(i.name)} <span class="muted">(${esc(i.fit || '')} · ${esc(i.size)})</span></span><span class="mono">${fmtMoney((i.unit_price || i.price || 0) * (i.qty || 1))}</span></div>`).join('')}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <h4 style="margin:0;">Peças &amp; Valores</h4>
+            <button type="button" class="btn btn-xs btn-sand" onclick="copyOrderProductionSheet('${escJsAttr(o.order_id)}')">Copiar Ficha de Produção</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+            ${items.map((i) => {
+              const d = parseOrderItem(i);
+              const swatch = d.colorHex
+                ? `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${d.colorHex};border:1px solid rgba(255,255,255,0.45);vertical-align:middle;margin-right:4px;"></span>`
+                : '';
+              const availLabel = d.avail
+                ? (d.lead ? `${d.avail.label} · ${d.lead}` : d.avail.label)
+                : (d.lead || '');
+              return `<div style="background:var(--bg);border:1px solid var(--border-strong);border-radius:8px;padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div style="font-size:13px;font-weight:700;color:var(--text);">${d.qty}x ${esc(d.name)}</div>
+                  <div class="mono" style="font-weight:700;white-space:nowrap;">${fmtMoney(d.lineTotal)}</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;">
+                  <span class="badge b-muted" style="color:var(--text);border-color:rgba(255,255,255,0.22);">Tam: ${esc(d.size)}</span>
+                  <span class="badge b-muted" style="color:var(--text);border-color:rgba(255,255,255,0.22);text-transform:none;">${swatch}Cor: ${esc(d.colorDisplay)}</span>
+                  ${d.fit ? `<span class="badge b-muted" style="text-transform:none;">${esc(d.fit)}</span>` : ''}
+                  ${availLabel ? `<span class="badge ${d.avail ? d.avail.cls : 'b-muted'}">${esc(availLabel)}</span>` : ''}
+                </div>
+                <div class="muted" style="font-family:var(--mono);font-size:10.5px;margin-top:6px;">SKU: ${esc(d.sku || '—')} · ${fmtMoney(d.unitPrice)}/un</div>
+              </div>`;
+            }).join('')}
+          </div>
+          ${o.subtotal !== undefined && o.subtotal !== null ? `<div class="kv-row"><span class="dim">Subtotal peças</span><span class="mono">${fmtMoney(o.subtotal)}</span></div>` : ''}
           ${o.coupon_code ? `<div class="kv-row"><span class="dim">Cupom ${esc(o.coupon_code)}</span><span class="mono" style="color:var(--danger);">- ${fmtMoney(o.discount_amount)}</span></div>` : ''}
+          ${cust.shipping && Number(cust.shipping.price || 0) > 0 ? `<div class="kv-row"><span class="dim">Frete (${esc(cust.shipping.company || '')} ${esc(cust.shipping.name || '')})</span><span class="mono">${fmtMoney(cust.shipping.price)}</span></div>` : ''}
           <div class="kv-row" style="padding-top:8px;"><strong>Total Cobrado</strong><strong class="money-green" style="font-size:15px;">${fmtMoney(o.total)}</strong></div>
           ${o.coupon_code ? `
             <div class="kv-row">
@@ -3241,8 +3412,15 @@
     function exportOrdersCsv() {
       const list = getFilteredOrders();
       downloadCsv('tiwshirts-pedidos.csv',
-        ['Pedido', 'Data', 'Status', 'Cliente', 'WhatsApp', 'CEP', 'Endereco', 'Cupom', 'Subtotal', 'Desconto', 'Total', 'Comissao', 'StatusComissao'],
-        list.map((o) => [o.order_id, fmtDate(o.created_at), o.status, o.customer?.name, o.customer?.phone, o.customer?.cep, o.customer?.address, o.coupon_code || '', o.subtotal || o.total, o.discount_amount || 0, o.total, o.commission_amount || 0, o.commission_status || ''])
+        ['Pedido', 'Data', 'Status', 'Cliente', 'WhatsApp', 'CEP', 'Endereco', 'Pecas', 'Frete', 'Cupom', 'Subtotal', 'Desconto', 'Total', 'Comissao', 'StatusComissao'],
+        list.map((o) => {
+          const items = Array.isArray(o.items) ? o.items : [];
+          const pecas = items.map(formatOrderItemPlain).join(' || ');
+          const ship = o.customer && o.customer.shipping
+            ? `${o.customer.shipping.company || ''} ${o.customer.shipping.name || ''} (R$ ${Number(o.customer.shipping.price || 0).toFixed(2)})`.trim()
+            : '';
+          return [o.order_id, fmtDate(o.created_at), o.status, o.customer?.name, o.customer?.phone, o.customer?.cep, o.customer?.address, pecas, ship, o.coupon_code || '', o.subtotal || o.total, o.discount_amount || 0, o.total, o.commission_amount || 0, o.commission_status || ''];
+        })
       );
     }
 
