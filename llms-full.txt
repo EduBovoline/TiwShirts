@@ -51,6 +51,7 @@
 - Manual do Usuário (https://tiwshirts.space/manual): Guia interativo sobre ciência da cannabis, redução de danos e legislação.
 - Blog TiwShirts (https://tiwshirts.space/blog): Redação editorial dividida em 4 canais temáticos:
   - Cultura & Contracultura:
+    - https://tiwshirts.space/blog/relatorio-la-guardia-1944-comissao-shafer-1972-historia-proibicao
     - https://tiwshirts.space/blog/indian-hemp-drugs-commission-1894-bhang-ganja-charas
     - https://tiwshirts.space/blog/cannabis-na-antiguidade-yanghai-jirzankal-herodoto-rota-da-seda
     - https://tiwshirts.space/blog/cannabis-no-jazz-anos-1930-louis-armstrong-marihuana-tax-act-1937
@@ -62,6 +63,7 @@
     - https://tiwshirts.space/blog/marcha-da-maconha-adpf-187-liberdade-de-expressao-cultura-de-rua
     - https://tiwshirts.space/blog/como-a-maconha-foi-proibida-no-brasil-pito-do-pango-1938
   - Medicina & Ciência:
+    - https://tiwshirts.space/blog/cannabis-adolescencia-cerebro-psicose-thc-alta-potencia
     - https://tiwshirts.space/blog/cannabis-gravidez-amamentacao-thc-leite-materno-riscos
     - https://tiwshirts.space/blog/sindrome-hiperemese-canabinoide-shc-nausea-banho-quente-evidencias
     - https://tiwshirts.space/blog/tolerancia-thc-receptores-cb1-pausa-neuroimagem-pet
@@ -87,6 +89,7 @@
     - https://tiwshirts.space/blog/modelagem-oversized-vs-plus-size-g1-g2-g3-como-escolher-caimento
     - https://tiwshirts.space/blog/algodao-30-1-vs-suedine-220g-como-escolher-camiseta-streetwear
   - Política & Direitos:
+    - https://tiwshirts.space/blog/exame-toxicologico-trabalho-clt-lgpd-justa-causa-motorista
     - https://tiwshirts.space/blog/associacoes-cannabis-medicinal-brasil-sandbox-rdc-1014-justica-federal
     - https://tiwshirts.space/blog/rdc-1015-2026-anvisa-receita-branca-dentistas-cfm-cannabis-medicinal
     - https://tiwshirts.space/blog/viajar-com-cannabis-medicinal-aviao-brasil-anvisa-anac
