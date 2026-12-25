@@ -51,6 +51,7 @@
 - Manual do Usuário (https://tiwshirts.space/manual): Guia interativo sobre ciência da cannabis, redução de danos e legislação.
 - Blog TiwShirts (https://tiwshirts.space/blog): Redação editorial dividida em 4 canais temáticos:
   - Cultura & Contracultura:
+    - https://tiwshirts.space/blog/convencao-unica-onu-1961-reclassificacao-cannabis-2020-oms
     - https://tiwshirts.space/blog/relatorio-la-guardia-1944-comissao-shafer-1972-historia-proibicao
     - https://tiwshirts.space/blog/indian-hemp-drugs-commission-1894-bhang-ganja-charas
     - https://tiwshirts.space/blog/cannabis-na-antiguidade-yanghai-jirzankal-herodoto-rota-da-seda
@@ -77,6 +78,7 @@
     - https://tiwshirts.space/blog/sistema-endocanabinoide-cb1-cb2-efeito-comitiva-tricomas
     - https://tiwshirts.space/blog/cannabis-medicinal-no-brasil-como-funciona-o-acesso
   - Malha & Modelagem:
+    - https://tiwshirts.space/blog/viscose-modal-elastano-vs-100-algodao-camiseta-durabilidade
     - https://tiwshirts.space/blog/certificacoes-texteis-oeko-tex-gots-bci-algodao-camiseta
     - https://tiwshirts.space/blog/malha-suedine-dupla-frontura-interlock-vs-meia-malha-single-jersey
     - https://tiwshirts.space/blog/torcao-costura-malha-tubular-biopolimento-camiseta-algodao
@@ -89,6 +91,7 @@
     - https://tiwshirts.space/blog/modelagem-oversized-vs-plus-size-g1-g2-g3-como-escolher-caimento
     - https://tiwshirts.space/blog/algodao-30-1-vs-suedine-220g-como-escolher-camiseta-streetwear
   - Política & Direitos:
+    - https://tiwshirts.space/blog/cannabis-medicinal-veterinaria-brasil-anvisa-cfmv-rdc-936-caes-gatos
     - https://tiwshirts.space/blog/exame-toxicologico-trabalho-clt-lgpd-justa-causa-motorista
     - https://tiwshirts.space/blog/associacoes-cannabis-medicinal-brasil-sandbox-rdc-1014-justica-federal
     - https://tiwshirts.space/blog/rdc-1015-2026-anvisa-receita-branca-dentistas-cfm-cannabis-medicinal
